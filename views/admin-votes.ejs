@@ -24,7 +24,7 @@
               <% } else { %><span class="badge badge-featured">已结束</span><% } %>
             </td>
             <td><%= v.vote_count %></td>
-            <td><a href="/admin/votes/<%= v.id %>" class="btn-sm">查看统计</a></td>
+            <td><a href="/admin/votes/<%= v.id %>" class="btn-sm">查看统计</a> <a href="/admin/votes/<%= v.id %>/edit" class="btn-sm">编辑</a></td>
           </tr>
           <% }) %>
         </tbody>

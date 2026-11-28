@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <h1>修改投票时间</h1>
+
+  <div class="card">
+    <h2><%= vote.title %></h2>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/admin/votes/<%= vote.id %>/edit">
+      <label>开始时间</label>
+      <input type="datetime-local" name="start_time" value="<%= start_value %>" required>
+
+      <label>结束时间</label>
+      <input type="datetime-local" name="end_time" value="<%= end_value %>" required>
+
+      <p class="muted">修改后立即生效，投票状态会按服务器当前时间重新判定。开始时间必须早于结束时间。</p>
+      <button type="submit" class="btn btn-primary">保存</button>
+    </form>
+  </div>
+  <p><a href="/admin/votes/<%= vote.id %>">返回投票统计</a></p>
+</div>
+<%- include('partials/footer') %>

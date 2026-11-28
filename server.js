@@ -36,11 +36,23 @@ function nowStr() {
 }
 
 // 把 datetime-local 输入（YYYY-MM-DDTHH:MM）转成统一时间格式 YYYY-MM-DD HH:MM:SS
+// 用正则白名单 + Date 真实性校验，非法输入（不补零、13月、2月30日等）返回空串
 function normalizeTime(v) {
   const s = str(v);
-  if (!s) return '';
-  const t = s.replace('T', ' ');
-  return t.length === 16 ? t + ':00' : t;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+  if (!m) return '';
+  const year = +m[1], month = +m[2], day = +m[3], hour = +m[4], minute = +m[5], second = +(m[6] || '0');
+  const d = new Date(year, month - 1, day, hour, minute, second);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day ||
+      d.getHours() !== hour || d.getMinutes() !== minute || d.getSeconds() !== second) {
+    return '';
+  }
+  return `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6] || '00'}`;
+}
+
+// 把 "YYYY-MM-DD HH:MM:SS" 转回 datetime-local 输入需要的 "YYYY-MM-DDTHH:MM"
+function toLocal(t) {
+  return typeof t === 'string' && t.length >= 16 ? t.slice(0, 16).replace(' ', 'T') : '';
 }
 
 // 判断投票状态：未开始 / 进行中 / 已结束（按服务器时间，字符串比较）
@@ -835,6 +847,45 @@ app.get('/admin/votes/:id', requireAdmin, requirePasswordChanged, (req, res) => 
   const total = counts['支持'] + counts['反对'] + counts['中立'];
 
   res.render('admin-vote-detail', { user: req.session.user, title: '投票统计', vote, status: voteStatus(vote), counts, total });
+});
+
+// 修改投票起止时间表单
+app.get('/admin/votes/:id/edit', requireAdmin, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/votes');
+  const vote = db.prepare('SELECT id, title, start_time, end_time FROM votes WHERE id = ?').get(id);
+  if (!vote) return res.redirect('/admin/votes');
+  res.render('vote-edit', {
+    user: req.session.user, title: '修改投票时间', vote, error: null,
+    start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
+  });
+});
+
+// 修改投票起止时间（校验开始早于结束）
+app.post('/admin/votes/:id/edit', requireAdmin, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/votes');
+  const vote = db.prepare('SELECT id, title, start_time, end_time FROM votes WHERE id = ?').get(id);
+  if (!vote) return res.redirect('/admin/votes');
+
+  const start_time = normalizeTime(req.body.start_time);
+  const end_time = normalizeTime(req.body.end_time);
+
+  if (!start_time || !end_time) {
+    return res.render('vote-edit', {
+      user: req.session.user, title: '修改投票时间', vote, error: '请填写开始和结束时间',
+      start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
+    });
+  }
+  if (start_time >= end_time) {
+    return res.render('vote-edit', {
+      user: req.session.user, title: '修改投票时间', vote, error: '开始时间必须早于结束时间',
+      start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
+    });
+  }
+
+  db.prepare('UPDATE votes SET start_time = ?, end_time = ? WHERE id = ?').run(start_time, end_time, id);
+  res.redirect('/admin/votes/' + id);
 });
 
 // ===== 投票 - 学生端 =====
