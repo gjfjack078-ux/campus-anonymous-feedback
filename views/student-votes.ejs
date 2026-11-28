@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <h1>投票</h1>
+
+  <div class="card">
+    <% if (votes.length === 0) { %>
+      <p class="muted">当前没有投票。</p>
+    <% } else { %>
+      <% votes.forEach(function(v) { %>
+        <div class="comment">
+          <div class="post-head">
+            <strong><%= v.title %></strong>
+            <% if (v.status === 'pending') { %><span class="badge badge-zone">未开始</span>
+            <% } else if (v.status === 'active') { %><span class="badge badge-admin">进行中</span>
+            <% } else { %><span class="badge badge-featured">已结束</span><% } %>
+            <% if (v.voted) { %><span class="badge badge-zone">已投票</span><% } %>
+          </div>
+          <p class="muted">开始：<%= v.start_time %> · 结束：<%= v.end_time %></p>
+          <a href="/student/votes/<%= v.id %>">查看详情</a>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

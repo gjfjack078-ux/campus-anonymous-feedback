@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <h1>管理后台</h1>
+  <p class="muted">当前登录：<%= user.username %>（<%= user.role === 'super' ? '顶级管理员' : '普通管理员' %>）</p>
+  <div class="card">
+    <h2>日常内容管理</h2>
+    <ul>
+      <li><a href="/admin/posts">帖子管理</a>（删除、收藏/取消收藏）</li>
+      <li><a href="/admin/comments">评论管理</a>（删除）</li>
+      <li><a href="/admin/featured">精选内容管理</a></li>
+      <li><a href="/admin/letters">私密信件管理</a>（查看/回复发给我的信件）</li>
+      <li><a href="/admin/votes">投票管理</a>（创建投票、查看统计）</li>
+    </ul>
+  </div>
+  <% if (user.role === 'super') { %>
+  <div class="card">
+    <h2>账户管理</h2>
+    <ul>
+      <li><a href="/admin/students">学生账户管理</a>（批量导入、重置密码）</li>
+      <li><a href="/admin/admins">管理员账户管理</a>（增加、停用）</li>
+    </ul>
+  </div>
+  <% } %>
+  <div class="card">
+    <p class="muted">后续阶段将加入：更多功能。</p>
+  </div>
+</div>
+<%- include('partials/footer') %>

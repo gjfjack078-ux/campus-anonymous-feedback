@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container narrow">
+  <div class="card">
+    <h2>发布帖子</h2>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/student/posts">
+      <label>发布到</label>
+      <div class="radio-group">
+        <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> 学习交流区</label>
+        <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>> 生活交流区</label>
+      </div>
+      <label>内容（不超过 800 字）</label>
+      <textarea name="content" maxlength="800" rows="6" required></textarea>
+      <label class="radio"><input type="checkbox" name="is_anonymous" value="1" checked> 匿名发布（显示网名，不显示真实姓名）</label>
+      <button type="submit" class="btn btn-primary">发布</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

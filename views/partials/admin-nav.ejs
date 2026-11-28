@@ -1,0 +1,12 @@
+<div class="topnav">
+  <a href="/admin">后台首页</a>
+  <a href="/admin/posts">帖子管理</a>
+  <a href="/admin/comments">评论管理</a>
+  <a href="/admin/featured">精选管理</a>
+  <a href="/admin/letters">私密信件</a>
+  <a href="/admin/votes">投票管理</a>
+  <% if (user && user.role === 'super') { %>
+    <a href="/admin/students">学生账户管理</a>
+    <a href="/admin/admins">管理员账户管理</a>
+  <% } %>
+</div>

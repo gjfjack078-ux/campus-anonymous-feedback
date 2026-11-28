@@ -1,0 +1,117 @@
+-- 校园匿名交流与意见反馈平台 - 数据库结构
+
+-- 学生账户
+CREATE TABLE IF NOT EXISTS students (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_no TEXT NOT NULL UNIQUE,          -- 学号（唯一）
+  real_name TEXT NOT NULL,                  -- 真实姓名
+  password_hash TEXT NOT NULL,              -- 密码哈希
+  nickname TEXT,                            -- 网名（6 字以内）
+  must_change_password INTEGER NOT NULL DEFAULT 1,  -- 1=需首次改密
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+-- 管理员账户
+CREATE TABLE IF NOT EXISTS admins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,            -- 管理员登录账号
+  display_name TEXT,                        -- 显示名（学生写信时看到，如「学工办·王老师」）
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'normal',      -- super=顶级管理员 / normal=普通管理员
+  must_change_password INTEGER NOT NULL DEFAULT 1,
+  is_active INTEGER NOT NULL DEFAULT 1,     -- 1=启用 0=停用
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+-- 帖子
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,                 -- 作者（内部关联，仅学生本人可见）
+  zone TEXT NOT NULL,                       -- study=学习交流区 / life=生活交流区
+  content TEXT NOT NULL,                    -- 正文（<=800 字）
+  is_anonymous INTEGER NOT NULL DEFAULT 1,  -- 1=匿名 0=实名
+  display_name TEXT NOT NULL,               -- 展示名（匿名=网名快照，实名=真实姓名）
+  deleted_at TEXT,                          -- 软删除时间（NULL=未删除）
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (user_id) REFERENCES students(id)
+);
+
+-- 评论（一级评论，含管理员回复）
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  user_id INTEGER,                          -- 学生评论作者
+  admin_id INTEGER,                         -- 管理员回复者
+  content TEXT NOT NULL,                    -- 评论内容（<=300 字）
+  is_anonymous INTEGER NOT NULL DEFAULT 1,
+  display_name TEXT NOT NULL,
+  is_admin_reply INTEGER NOT NULL DEFAULT 0,
+  deleted_at TEXT,                          -- 软删除时间（NULL=未删除）
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (post_id) REFERENCES posts(id),
+  FOREIGN KEY (user_id) REFERENCES students(id),
+  FOREIGN KEY (admin_id) REFERENCES admins(id)
+);
+
+-- 精选（收藏）
+CREATE TABLE IF NOT EXISTS featured (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (post_id) REFERENCES posts(id)
+);
+
+-- 私密信件（对话线程）
+CREATE TABLE IF NOT EXISTS letters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_user_id INTEGER NOT NULL,          -- 写信学生
+  receiver_admin_id INTEGER NOT NULL,       -- 接收管理员
+  category TEXT NOT NULL,                   -- 心理 / 生活权益 / 学习方面 / 其他
+  is_anonymous INTEGER NOT NULL DEFAULT 1,
+  closed INTEGER NOT NULL DEFAULT 0,        -- 1=已关闭
+  deleted_by_student INTEGER NOT NULL DEFAULT 0,  -- 学生软删除
+  deleted_by_admin INTEGER NOT NULL DEFAULT 0,    -- 管理员软删除
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (sender_user_id) REFERENCES students(id),
+  FOREIGN KEY (receiver_admin_id) REFERENCES admins(id)
+);
+
+-- 私密信件消息
+CREATE TABLE IF NOT EXISTS letter_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  letter_id INTEGER NOT NULL,
+  sender_type TEXT NOT NULL,                -- student / admin
+  sender_user_id INTEGER,                   -- 学生发送时
+  sender_admin_id INTEGER,                  -- 管理员发送时
+  content TEXT NOT NULL,
+  is_anonymous INTEGER NOT NULL DEFAULT 1,
+  display_name TEXT NOT NULL,
+  is_read INTEGER NOT NULL DEFAULT 0,       -- 接收方是否已读
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (letter_id) REFERENCES letters(id)
+);
+
+-- 投票
+-- 时间统一使用格式 YYYY-MM-DD HH:MM:SS，判断投票状态时用字符串比较，务必保持此格式一致
+CREATE TABLE IF NOT EXISTS votes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT,                         -- 说明（可选）
+  start_time TEXT NOT NULL,                 -- 开始时间，格式 YYYY-MM-DD HH:MM:SS
+  end_time TEXT NOT NULL,                   -- 结束时间，格式 YYYY-MM-DD HH:MM:SS
+  created_by_admin_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (created_by_admin_id) REFERENCES admins(id)
+);
+
+-- 投票记录（一人一票）
+CREATE TABLE IF NOT EXISTS vote_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  vote_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  choice TEXT NOT NULL,                     -- 支持 / 反对 / 中立
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(vote_id, user_id),
+  FOREIGN KEY (vote_id) REFERENCES votes(id),
+  FOREIGN KEY (user_id) REFERENCES students(id)
+);

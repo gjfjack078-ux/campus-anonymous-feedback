@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <h1>我的私密信件</h1>
+  <p><a href="/student/letters/new" class="btn btn-primary">写私密信件</a></p>
+
+  <div class="card">
+    <% if (letters.length === 0) { %>
+      <p class="muted">还没有信件，点上方「写私密信件」向管理员反馈意见吧。</p>
+    <% } else { %>
+      <% letters.forEach(function(l) { %>
+        <div class="comment">
+          <div class="post-head">
+            <strong>发给：<%= l.admin_display_name %></strong>
+            <span class="badge badge-zone"><%= l.category %></span>
+            <% if (l.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
+            <% if (l.unread_count > 0) { %><span class="badge badge-featured"><%= l.unread_count %> 条新回复</span><% } %>
+            <span class="muted"><%= l.last_time || l.created_at %></span>
+          </div>
+          <p><%= (l.last_content || '').length > 60 ? l.last_content.slice(0, 60) + '…' : (l.last_content || '') %></p>
+          <a href="/student/letters/<%= l.id %>">查看详情</a>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

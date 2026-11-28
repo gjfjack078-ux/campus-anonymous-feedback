@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <div class="card">
+    <div class="post-head">
+      <strong>来自：<%= letter.sender_display_name %></strong>
+      <span class="badge badge-zone"><%= letter.category %></span>
+      <% if (letter.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
+      <span class="muted"><%= letter.created_at %></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>对话记录（<%= messages.length %> 条）</h2>
+    <% messages.forEach(function(m) { %>
+      <div class="comment">
+        <div class="post-head">
+          <% if (m.sender_type === 'admin') { %>
+            <strong>我（管理员）</strong>
+          <% } else { %>
+            <strong><%= m.display_name %></strong>
+          <% } %>
+          <span class="muted"><%= m.created_at %></span>
+        </div>
+        <p><%= m.content %></p>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (!letter.closed) { %>
+  <div class="card">
+    <h2>回复</h2>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/admin/letters/<%= letter.id %>/reply">
+      <label>回复内容（不超过 1000 字）</label>
+      <textarea name="content" maxlength="1000" rows="4" required></textarea>
+      <button type="submit" class="btn btn-primary">发送回复</button>
+    </form>
+  </div>
+  <div class="card">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/close" onsubmit="return confirm('确认关闭这封信？关闭后双方都不能再回复')" style="display:inline;">
+      <button type="submit" class="btn-sm">关闭信件</button>
+    </form>
+  </div>
+  <% } else { %>
+  <div class="card"><p class="muted">该信件已关闭。</p></div>
+  <% } %>
+
+  <div class="card">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/delete" onsubmit="return confirm('确认删除这封信？删除后你的列表里将不再显示（学生端仍保留）')">
+      <button type="submit" class="btn-sm">删除信件</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <div class="card">
+    <div class="post-head">
+      <span class="badge badge-zone"><%= post.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
+      <span class="post-author"><%= post.display_name %></span>
+      <span class="muted"><%= post.created_at %></span>
+    </div>
+    <p class="post-content"><%= post.content %></p>
+    <div class="action-row">
+      <% if (isFeatured) { %>
+      <form method="POST" action="/admin/posts/<%= post.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+        <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
+        <button type="submit" class="btn-sm">取消收藏</button>
+      </form>
+      <% } else { %>
+      <form method="POST" action="/admin/posts/<%= post.id %>/feature" onsubmit="return confirm('确认收藏该帖子？')">
+        <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
+        <button type="submit" class="btn-sm">收藏</button>
+      </form>
+      <% } %>
+      <form method="POST" action="/admin/posts/<%= post.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')">
+        <input type="hidden" name="redirect" value="/admin/posts">
+        <button type="submit" class="btn-sm">删除帖子</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>评论（<%= comments.length %>）</h2>
+    <% if (comments.length === 0) { %><p class="muted">暂无评论。</p><% } %>
+    <% comments.forEach(function(c) { %>
+      <div class="comment">
+        <div class="post-head">
+          <span class="post-author"><%= c.display_name %></span>
+          <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
+          <span class="muted"><%= c.created_at %></span>
+          <form method="POST" action="/admin/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')" style="display:inline;">
+            <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
+            <button type="submit" class="btn-sm">删除</button>
+          </form>
+        </div>
+        <p><%= c.content %></p>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="card">
+    <h2>以管理员身份回复</h2>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/admin/posts/<%= post.id %>/reply">
+      <label>回复内容（不超过 300 字）</label>
+      <textarea name="content" maxlength="300" rows="3" required></textarea>
+      <button type="submit" class="btn btn-primary">发表回复</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

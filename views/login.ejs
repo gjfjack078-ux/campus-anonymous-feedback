@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="container narrow">
+  <div class="card">
+    <h2>学生登录</h2>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <form method="POST" action="/login">
+      <label>学号</label>
+      <input type="text" name="student_no" required autocomplete="username">
+      <label>密码</label>
+      <input type="password" name="password" required autocomplete="current-password">
+      <button type="submit" class="btn btn-primary">登录</button>
+    </form>
+    <p class="muted">管理员请前往 <a href="/admin/login">管理员登录</a></p>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1 style="margin:0;"><%= title %></h1>
+    <a href="/student/posts/new?zone=<%= zone %>" class="btn">发帖</a>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="card"><p class="muted">暂无帖子，来发第一帖吧。</p></div>
+  <% } %>
+
+  <% posts.forEach(function(p) { %>
+    <div class="card">
+      <div class="post-head">
+        <span class="post-author"><%= p.display_name %></span>
+        <span class="muted"><%= p.created_at %> · <%= p.comment_count %> 条评论</span>
+      </div>
+      <p class="post-content"><%= p.content %></p>
+      <a href="/student/posts/<%= p.id %>">查看详情</a>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

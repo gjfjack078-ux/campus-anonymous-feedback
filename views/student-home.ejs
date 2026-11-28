@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <h1>欢迎，<%= user.realName %>（网名：<%= user.nickname || '未设置' %>）</h1>
+  <div class="card">
+    <h2>交流区</h2>
+    <p><a href="/student/zone/study">进入学习交流区</a></p>
+    <p><a href="/student/zone/life">进入生活交流区</a></p>
+  </div>
+  <div class="card">
+    <h2>精选专区</h2>
+    <p><a href="/student/featured">查看管理员精选的优质帖子</a></p>
+  </div>
+  <div class="card">
+    <h2>私密信件</h2>
+    <p><a href="/student/letters/new">给指定管理员写私密信件</a> · <a href="/student/letters">查看我的信件</a></p>
+  </div>
+  <div class="card">
+    <h2>投票</h2>
+    <p><a href="/student/votes">参与投票、查看结果</a></p>
+  </div>
+  <div class="card">
+    <p class="muted">后续阶段将加入：更多功能。</p>
+  </div>
+</div>
+<%- include('partials/footer') %>

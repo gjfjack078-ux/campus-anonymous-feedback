@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <h1><%= vote.title %></h1>
+
+  <div class="card">
+    <% if (vote.description) { %><p><%= vote.description %></p><% } %>
+    <p class="muted">开始：<%= vote.start_time %> · 结束：<%= vote.end_time %></p>
+  </div>
+
+  <% if (status === 'pending') { %>
+    <div class="card"><p class="muted">投票尚未开始，请等待开始时间。</p></div>
+  <% } else if (status === 'active' && !voted) { %>
+    <div class="card">
+      <h2>请选择你的投票（每人仅一次，提交后不可修改）</h2>
+      <form method="POST" action="/student/votes/<%= vote.id %>">
+        <label class="radio"><input type="radio" name="choice" value="支持" required> 支持</label>
+        <label class="radio"><input type="radio" name="choice" value="反对"> 反对</label>
+        <label class="radio"><input type="radio" name="choice" value="中立"> 中立</label>
+        <button type="submit" class="btn btn-primary">提交投票</button>
+      </form>
+    </div>
+  <% } else if (status === 'active' && voted) { %>
+    <div class="card"><p class="muted">你已投票，感谢参与。投票进行中暂不显示统计结果。</p></div>
+  <% } else { %>
+    <div class="card">
+      <h2>投票结果</h2>
+      <table class="table">
+        <thead><tr><th>选项</th><th>票数</th><th>占比</th></tr></thead>
+        <tbody>
+          <% ['支持','反对','中立'].forEach(function(c) { %>
+          <tr>
+            <td><%= c %></td>
+            <td><%= counts[c] %></td>
+            <td><%= total === 0 ? '—' : Math.round(counts[c] / total * 100) + '%' %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <% if (total === 0) { %><p class="muted">暂无投票（比例约定按 1 : 1 : 1 展示）。</p><% } %>
+    </div>
+  <% } %>
+
+  <p><a href="/student/votes">返回投票列表</a></p>
+</div>
+<%- include('partials/footer') %>

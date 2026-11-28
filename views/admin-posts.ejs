@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <h1>帖子管理</h1>
+
+  <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div class="card">
+    <h2>全部帖子（共 <%= posts.length %> 篇）</h2>
+    <% if (posts.length === 0) { %>
+      <p class="muted">暂无帖子。</p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr><th>区域</th><th>作者</th><th>内容</th><th>评论</th><th>精选</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <% posts.forEach(function(p) { %>
+          <tr>
+            <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
+            <td><%= p.display_name %></td>
+            <td><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+            <td><%= p.comment_count %></td>
+            <td><%= p.is_featured ? '是' : '—' %></td>
+            <td>
+              <div class="action-row">
+                <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
+                <% if (p.is_featured) { %>
+                <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+                  <input type="hidden" name="redirect" value="/admin/posts">
+                  <button type="submit" class="btn-sm">取消收藏</button>
+                </form>
+                <% } else { %>
+                <form method="POST" action="/admin/posts/<%= p.id %>/feature" onsubmit="return confirm('确认收藏该帖子？')">
+                  <input type="hidden" name="redirect" value="/admin/posts">
+                  <button type="submit" class="btn-sm">收藏</button>
+                </form>
+                <% } %>
+                <form method="POST" action="/admin/posts/<%= p.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')">
+                  <input type="hidden" name="redirect" value="/admin/posts">
+                  <button type="submit" class="btn-sm">删除</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

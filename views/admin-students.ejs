@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <h1>学生账户管理</h1>
+
+  <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div class="card">
+    <h2>批量导入学生</h2>
+    <p class="muted">上传 xlsx 或 csv 文件，两列分别为：<b>学号、姓名</b>（可含表头）。导入后学生使用学号和初始密码 <b><%= initialPassword %></b> 登录。</p>
+    <form method="POST" action="/admin/students/import" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".xlsx,.xls,.csv" required>
+      <button type="submit" class="btn btn-primary">导入</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>学生列表（共 <%= students.length %> 人）</h2>
+    <table class="table">
+      <thead>
+        <tr><th>学号</th><th>姓名</th><th>网名</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <% students.forEach(function(s) { %>
+        <tr>
+          <td><%= s.student_no %></td>
+          <td><%= s.real_name %></td>
+          <td><%= s.nickname || '未设置' %></td>
+          <td><%= s.must_change_password ? '待改密' : '正常' %></td>
+          <td>
+            <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
+              <button type="submit" class="btn-sm">重置密码</button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% if (students.length === 0) { %><p class="muted">暂无学生，请先批量导入。</p><% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<%- include('partials/admin-nav') %>
+<div class="container">
+  <h1>投票管理</h1>
+  <p><a href="/admin/votes/new" class="btn btn-primary">创建投票</a></p>
+
+  <div class="card">
+    <% if (votes.length === 0) { %>
+      <p class="muted">还没有投票，点上方「创建投票」发起一次投票。</p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr><th>标题</th><th>开始时间</th><th>结束时间</th><th>状态</th><th>票数</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          <% votes.forEach(function(v) { %>
+          <tr>
+            <td><%= v.title %></td>
+            <td><%= v.start_time %></td>
+            <td><%= v.end_time %></td>
+            <td>
+              <% if (v.status === 'pending') { %><span class="badge badge-zone">未开始</span>
+              <% } else if (v.status === 'active') { %><span class="badge badge-admin">进行中</span>
+              <% } else { %><span class="badge badge-featured">已结束</span><% } %>
+            </td>
+            <td><%= v.vote_count %></td>
+            <td><a href="/admin/votes/<%= v.id %>" class="btn-sm">查看统计</a></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>
