@@ -7,3 +7,6 @@ npm-debug.log*
 
 # 安装包属于发布产物，走 GitHub Releases，不进代码仓库
 发布/*.zip
+
+# 「备份数据.bat」生成的数据库备份，属于本机数据，不入库
+backups/
