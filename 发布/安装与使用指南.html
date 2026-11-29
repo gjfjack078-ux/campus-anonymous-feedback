@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校园匿名交流与意见反馈平台 · 安装与使用指南</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --soft:#f6f8fa; --accent:#0969da; --warn:#fff8e6; --warn-line:#d4a72c; --ok:#dafbe1; --ok-line:#2da44e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.75; font-size:15.5px; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 26px 0 8px; }
+  p, li { margin: 6px 0; }
+  .sub { color: var(--muted); margin-bottom: 22px; }
+  code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size: 14px; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; border: none; padding: 0; font-size: 14.5px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 14px 0; background: var(--soft); }
+  .warn { background: var(--warn); border-color: var(--warn-line); }
+  .ok { background: var(--ok); border-color: var(--ok-line); }
+  .step { display:flex; gap: 12px; margin: 10px 0; }
+  .step .n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--accent); color:#fff; font-weight:600; text-align:center; line-height: 28px; margin-top: 3px; }
+  .step .c { flex: 1; }
+  .expect { color: #1a7f37; }
+  .expect::before { content: "✓ 应该看到："; font-weight: 600; }
+  .toc { columns: 2; font-size: 14.5px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .small { font-size: 13.5px; color: var(--muted); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 36px 0; }
+  @media print { body { font-size: 12.5px; } main { padding: 0; } h2 { break-after: avoid; } pre, table, .box { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>校园匿名交流与意见反馈平台 · 安装与使用指南</h1>
+<p class="sub">给拿到这个压缩包的你 · 适用 Windows 10 / 11 · 全部做完约 10 分钟，其中真正要动手的只有 4 条命令</p>
+
+<div class="box ok">
+<strong>最短路径（会电脑操作的话，看这一段就够了）：</strong><br>
+① 安装 Node.js（LTS 版，官网一路下一步）→ ② 解压，进入 <code>campus-site</code> 文件夹 → ③ 在地址栏输入 <code>powershell</code> 回车 → ④ 依次执行 <code>npm.cmd install</code>、<code>npm.cmd start</code> → ⑤ 浏览器打开 <code>http://localhost:3000</code>，点「管理员登录」，账号 <code>admin</code>，密码 <code>admin123</code>。<br>
+<span class="small">第一次做建议还是从第 1 节往下看，每一步都写了"应该看到什么"。</span>
+</div>
+
+<h2>目录</h2>
+<div class="toc">
+<a href="#s0">0. 这个压缩包是什么</a><br>
+<a href="#s1">1. 安装 Node.js</a><br>
+<a href="#s2">2. 解压</a><br>
+<a href="#s3">3. 安装依赖</a><br>
+<a href="#s4">4. 启动网站</a><br>
+<a href="#s5">5. 第一次登录（超级管理员）</a><br>
+<a href="#s6">6. 导入学生账号</a><br>
+<a href="#s7">7. 创建老师（管理员）账号</a><br>
+<a href="#s8">8. 网站怎么用（简版）</a><br>
+<a href="#s9">9. 停止、下次再启动</a><br>
+<a href="#s10">10. 常见问题</a><br>
+<a href="#s11">11. 让手机在同一 Wi-Fi 下访问</a><br>
+<a href="#s12">12. 数据、重置、再拷给别人</a><br>
+<a href="#s13">13. 完整手册在哪里</a>
+</div>
+
+<h2 id="s0">0. 这个压缩包是什么</h2>
+<ul>
+  <li>一个小型网站的全部代码（用一种叫 Node.js 的技术写的）。它运行在<strong>你自己的电脑上</strong>，用浏览器访问，不需要买服务器、不需要域名。</li>
+  <li>只有第 3 步"安装依赖"需要联网，其他时候完全离线可用。</li>
+  <li>所有数据（账号、帖子、信件、投票）都存在你电脑里的一个文件 <code>db\data.db</code> 里，和其他任何人无关。</li>
+  <li>解压后的文件夹里有：<code>server.js</code>（程序）、<code>package.json</code>（说明清单）、<code>db</code>、<code>views</code>、<code>public</code>、<code>middleware</code>（程序零件，不用动）、<code>docs</code>（文档）。</li>
+</ul>
+
+<h2 id="s1">1. 安装 Node.js（一次性，约 3 分钟）</h2>
+<p>Node.js 相当于让这个网站跑起来的"发动机"。装一次就行。</p>
+<div class="step"><div class="n">1</div><div class="c">打开官网 <a href="https://nodejs.org/zh-cn">https://nodejs.org/zh-cn</a>，下载页面上标着 <strong>LTS</strong> 的那个版本（Windows 安装包，<code>.msi</code>）。</div></div>
+<div class="step"><div class="n">2</div><div class="c">双击安装，一路点「下一步」，<strong>保持所有默认勾选</strong>（尤其不要取消 "Add to PATH"）。最后点「Install」。</div></div>
+<div class="step"><div class="n">3</div><div class="c">装完以后验证：按键盘上的 <code>Win</code> 键，输入 <code>powershell</code>，回车，会弹出一个蓝色窗口。在里面输入下面这行，回车：</div></div>
+<pre><code>node -v</code></pre>
+<p class="expect">一行版本号，例如 <code>v22.14.0</code> 或 <code>v26.13.0</code>（只要第一段数字 ≥ 22 就行）。</p>
+<div class="box warn">
+<strong>如果显示「'node' 不是内部或外部命令」：</strong>先关掉这个 PowerShell 窗口重新开一个再试（安装后要重开窗口才认得）；还不行就重启电脑；再不行就卸载 Node.js 重新装一遍，注意默认勾选别动。<br>
+<strong>如果版本低于 22（比如 v18、v20）：</strong>这个网站用了 Node 自带的数据库功能，旧版本没有。去官网下载 LTS 版直接覆盖安装即可。
+</div>
+
+<h2 id="s2">2. 解压</h2>
+<div class="step"><div class="n">1</div><div class="c">右键压缩包 →「全部解压」（Windows 11 也可能是「解压全部…」）。</div></div>
+<div class="step"><div class="n">2</div><div class="c">解压位置随便，但建议<strong>路径简单一点</strong>，比如 <code>D:\</code> 或桌面。不要放进 OneDrive / 百度网盘 / 坚果云这类会自动同步的文件夹，也不要放在带 <code># % &amp; @</code> 等特殊符号的路径里。</div></div>
+<div class="step"><div class="n">3</div><div class="c">解压后得到一个 <code>campus-site</code> 文件夹。打开它。</div></div>
+<p class="expect">能看到 <code>server.js</code>、<code>package.json</code>、<code>README.txt</code>、<code>安装与使用指南.html</code>（就是你现在看的这个）以及 <code>db</code>、<code>docs</code>、<code>middleware</code>、<code>public</code>、<code>views</code> 几个文件夹。</p>
+
+<h2 id="s3">3. 安装依赖（一次性，需要联网，约 1 分钟）</h2>
+<p>"依赖"就是网站用到的别人写好的零件，要从网上下载一次。</p>
+<div class="step"><div class="n">1</div><div class="c">打开 <code>campus-site</code> 文件夹后，用鼠标点一下文件资源管理器<strong>上方的地址栏</strong>（显示着路径的那一长条），把里面的内容全删掉，输入 <code>powershell</code>，回车。</div></div>
+<p class="expect">弹出一个 PowerShell 窗口，并且它已经"站在"这个文件夹里了（窗口标题里能看到 campus-site）。这一步等价于"打开终端并进入文件夹"。</p>
+<div class="step"><div class="n">2</div><div class="c">在窗口里输入下面这行，回车，等它跑完：</div></div>
+<pre><code>npm.cmd install</code></pre>
+<p class="expect">最后一行类似 <code>added 96 packages in 3s</code>，没有红色的 "ERR"。</p>
+<div class="box warn">
+<strong>注意命令是 <code>npm.cmd</code>，不是 <code>npm</code>。</strong> Windows 默认不让 <code>npm</code> 这个脚本运行，输 <code>npm</code> 会报「无法加载文件 …npm.ps1，因为在此系统上禁止运行脚本」。<code>npm.cmd</code> 是同一个东西的另一种写法。<br><br>
+<strong>如果下载很慢或超时</strong>（显示 npm ERR! network 之类），换国内镜像再装一次：<br>
+<pre style="margin:8px 0 0;"><code>npm.cmd install --registry=https://registry.npmmirror.com</code></pre>
+</div>
+<p class="small">装完后文件夹里会多出一个 <code>node_modules</code> 文件夹，这就是下载下来的零件，别动它。</p>
+
+<h2 id="s4">4. 启动网站</h2>
+<div class="step"><div class="n">1</div><div class="c">在<strong>同一个</strong> PowerShell 窗口里输入：</div></div>
+<pre><code>npm.cmd start</code></pre>
+<div class="step"><div class="n">2</div><div class="c">看窗口里的输出。</div></div>
+<p class="expect">出现这一行：</p>
+<pre><code>校园匿名交流与意见反馈平台已启动：http://localhost:3000</code></pre>
+<div class="box warn">
+中间会夹着两行 <code>ExperimentalWarning: SQLite is an experimental feature…</code> ——<strong>这不是错误</strong>，意思是"Node 自带的数据库功能还带着实验性标签"，功能是正常的，当它不存在。
+</div>
+<div class="step"><div class="n">3</div><div class="c"><strong>这个 PowerShell 窗口不要关</strong>，关了网站就停了。可以把它最小化。网站运行期间它会滚动显示访问记录，正常。</div></div>
+<div class="step"><div class="n">4</div><div class="c">第一次启动时，Windows 可能弹出「Windows 安全中心警报」问是否允许 Node.js 访问网络。点「允许访问」。这一步只影响"手机能不能连进来"（第 11 节），不想点取消也完全不影响你自己在电脑上用。</div></div>
+<div class="step"><div class="n">5</div><div class="c">打开浏览器（Edge 或 Chrome），地址栏输入：</div></div>
+<pre><code>http://localhost:3000</code></pre>
+<p class="expect">看到「学生登录」页面，有「学号」「密码」两个输入框，左上有「管理员登录」链接。网站活了。</p>
+
+<h2 id="s5">5. 第一次登录（超级管理员）</h2>
+<div class="step"><div class="n">1</div><div class="c">点「管理员登录」。「管理员账号」填 <code>admin</code>，「密码」填 <code>admin123</code>，点「登录」。</div></div>
+<p class="expect">跳到「首次登录 - 修改初始密码」页面。</p>
+<div class="step"><div class="n">2</div><div class="c">「新密码（至少 6 位）」和「确认新密码」填一样的新密码，点「保存并进入平台」。</div></div>
+<p class="expect">进入「管理后台」，右上角「管理员：admin」。顶部导航：后台首页 / 帖子管理 / 评论管理 / 精选管理 / 私密信件 / 投票管理 / 学生账户管理 / 管理员账户管理 / 退出登录。</p>
+<p class="small">以后都用你自己设的新密码登录。<code>admin123</code> 只在全新数据库时有效。</p>
+
+<h2 id="s6">6. 导入学生账号</h2>
+<p>学生不能自己注册，由你（超级管理员）批量导入。先做一个名单文件，两种格式任选：</p>
+<table>
+<tr><th>格式</th><th>怎么做</th></tr>
+<tr><td><strong>xlsx</strong>（Excel / WPS 表格）</td><td>新建表格，A 列学号、B 列姓名，第一行可以写「学号」「姓名」当表头（不写也行），保存为 .xlsx。<strong>学号只能是数字或字母</strong>。</td></tr>
+<tr><td><strong>csv</strong>（记事本就行）</td><td>打开记事本，粘贴下面的内容，保存为 <code>students.csv</code>：</td></tr>
+</table>
+<pre><code>学号,姓名
+20260001,张三
+20260002,李四
+20260003,王五</code></pre>
+<div class="step"><div class="n">1</div><div class="c">顶部点「学生账户管理」。</div></div>
+<div class="step"><div class="n">2</div><div class="c">「批量导入学生」区域 → 点「选择文件」→ 选名单文件 → 点「导入」。</div></div>
+<p class="expect">「导入完成：成功 3 条，失败 0 条」。下方「学生列表（共 3 人）」，状态都是「待改密」。</p>
+<p>导入后每个学生的初始密码是 <code>123456</code>，他们第一次登录时必须改密码并起一个网名（匿名时显示的名字）。</p>
+<h3>导入失败时的提示</h3>
+<table>
+<tr><th>提示</th><th>意思</th></tr>
+<tr><td>第 N 行：学号或姓名为空</td><td>那一行少填了</td></tr>
+<tr><td>第 N 行：学号「xx」含非法字符</td><td>学号里有空格、横线、中文等</td></tr>
+<tr><td>第 N 行：学号 xx 在文件内重复</td><td>文件里同一学号出现两次</td></tr>
+<tr><td>第 N 行：学号 xx 已存在</td><td>这个学号之前导过，跳过即可</td></tr>
+</table>
+
+<h2 id="s7">7. 创建老师（管理员）账号</h2>
+<div class="step"><div class="n">1</div><div class="c">顶部点「管理员账户管理」。</div></div>
+<div class="step"><div class="n">2</div><div class="c">「增加普通管理员」里填三栏：「登录账号」（字母或数字，如 <code>wanglaoshi</code>）、「显示名」（学生写信时看到的名字，如 <code>学工办·王老师</code>）、「初始密码（至少 6 位）」。</div></div>
+<div class="step"><div class="n">3</div><div class="c">点「创建管理员」。</div></div>
+<p class="expect">「管理员列表」多了一行，角色「普通管理员」，状态「启用」。老师第一次登录同样要改密码。</p>
+<p class="small">在同一个页面可以「重置密码」（学生密码变回 123456）、「停用 / 启用」管理员。被停用的管理员立即无法登录。</p>
+
+<h2 id="s8">8. 网站怎么用（简版）</h2>
+<table>
+<tr><th style="width:14%">角色</th><th>登录地址</th><th>能做什么</th></tr>
+<tr><td>学生</td><td><code>http://localhost:3000/login</code></td><td>首次登录改密并起网名 → 学习 / 生活交流区发帖（可勾"匿名发布"，显示网名不显示真名）→ 评论、删自己的内容 → 精选专区（老师收藏的帖子）→ 私密信件（匿名给指定老师写信，多轮往来）→ 投票（支持 / 反对 / 中立，一人一票，进行中看不到票数）</td></tr>
+<tr><td>老师（普通管理员）</td><td><code>http://localhost:3000/admin/login</code></td><td>帖子管理（以管理员身份回复、收藏、删除）→ 评论管理 → 精选管理 → 私密信件（只能看到发给自己的，回复 / 关闭）→ 投票管理（创建、看汇总统计、改起止时间）</td></tr>
+<tr><td>你（超级管理员）</td><td>同上</td><td>老师的全部功能 + 学生账户管理（导入、重置密码）+ 管理员账户管理（新建、停用）</td></tr>
+</table>
+<div class="box">
+<strong>想同时登录两个身份测试？</strong>按 <code>Ctrl + Shift + N</code> 开一个无痕窗口，无痕窗口和普通窗口的登录互不影响。比如普通窗口登录老师，无痕窗口登录学生。<br>
+<strong>每次重启网站后，所有人都要重新登录</strong>，这是正常现象。
+</div>
+
+<h2 id="s9">9. 停止、下次再启动</h2>
+<ul>
+  <li><strong>停止：</strong>回到那个 PowerShell 窗口，按 <code>Ctrl + C</code>。如果问「终止批处理操作吗 (Y/N)?」，按 <code>Y</code> 再回车。然后窗口可以关了。</li>
+  <li><strong>下次启动：</strong>重新进 <code>campus-site</code> 文件夹，地址栏输 <code>powershell</code> 回车，<strong>只需要</strong> <code>npm.cmd start</code>（不用再 install）。所有数据都还在。</li>
+  <li>直接关电脑也会自动停掉网站，数据不会丢。</li>
+</ul>
+
+<h2 id="s10">10. 常见问题</h2>
+<table>
+<tr><th style="width:40%">你看到的</th><th>怎么办</th></tr>
+<tr><td><code>npm : 无法加载文件 …npm.ps1，因为在此系统上禁止运行脚本</code></td><td>你输的是 <code>npm</code>，改成 <code>npm.cmd</code></td></tr>
+<tr><td><code>'node' 不是内部或外部命令</code></td><td>Node.js 没装好，或者装完没重开 PowerShell 窗口。见第 1 节</td></tr>
+<tr><td><code>Cannot find module 'express'</code>（或别的模块名）</td><td>没做第 3 节。在 <code>campus-site</code> 文件夹里执行 <code>npm.cmd install</code></td></tr>
+<tr><td><code>Cannot find module 'node:sqlite'</code></td><td>Node.js 版本太老（低于 22）。<code>node -v</code> 看一下，去官网装 LTS</td></tr>
+<tr><td><code>Error: listen EADDRINUSE :::3000</code></td><td>3000 端口被占，通常是<strong>另一个窗口里的网站没关</strong>。找到那个窗口按 <code>Ctrl + C</code>。实在找不到：在这个 PowerShell 里执行 <code>Get-NetTCPConnection -LocalPort 3000 -State Listen</code>，看 OwningProcess 那一列的数字，再执行 <code>Stop-Process -Id 那个数字</code></td></tr>
+<tr><td>浏览器「无法访问此网站」/「拒绝连接」</td><td>网站没启动，或者 PowerShell 窗口被关了。回到第 4 节</td></tr>
+<tr><td><code>ExperimentalWarning: SQLite is an experimental feature</code></td><td>不是错误，忽略</td></tr>
+<tr><td>登录时提示「学号或密码错误」</td><td>学生还没导入，或学号输错。初始密码是 <code>123456</code></td></tr>
+<tr><td>登录时提示「账号或密码错误，或账户已停用」</td><td>管理员密码错，或这个管理员被超级管理员停用了</td></tr>
+<tr><td><code>npm.cmd install</code> 卡住 / npm ERR! network</td><td>网络问题，用第 3 节里的国内镜像命令重试</td></tr>
+<tr><td>改了代码页面没变化</td><td><code>Ctrl + C</code> 停掉再 <code>npm.cmd start</code></td></tr>
+</table>
+
+<h2 id="s11">11. 让手机在同一 Wi-Fi 下访问</h2>
+<ol>
+  <li>手机和电脑连同一个 Wi-Fi。</li>
+  <li>在运行网站的 PowerShell 里执行 <code>ipconfig</code>，找到「无线局域网适配器 WLAN」下面的「IPv4 地址」，形如 <code>192.168.1.23</code>。</li>
+  <li>手机浏览器打开 <code>http://192.168.1.23:3000</code>（换成你的 IP）。</li>
+</ol>
+<p class="small">打不开的话：确认第 4 节的防火墙弹窗点了「允许访问」；校园网经常开启"设备隔离"，同学之间互相访问不了，换成手机开热点、电脑连热点就能访问。</p>
+
+<h2 id="s12">12. 数据、重置、再拷给别人</h2>
+<ul>
+  <li><strong>数据在哪：</strong><code>campus-site\db\data.db</code>，就这一个文件。想备份就复制它。</li>
+  <li><strong>恢复出厂</strong>（删掉全部账号和内容，回到只有 admin / admin123）：先 <code>Ctrl + C</code> 停掉网站 → 删除 <code>db\data.db</code> → 再 <code>npm.cmd start</code>。不可恢复，删前想清楚。</li>
+  <li><strong>再拷给别人：</strong>把 <code>campus-site</code> 文件夹压缩发出去即可，但先删掉两样：<code>node_modules</code> 文件夹（别人装依赖时会自动重新生成）和 <code>db\data.db</code>（这是你的全部学生数据，不要外传）。对方拿到的是一份独立副本，和你的网站没有任何连接。</li>
+</ul>
+
+<h2 id="s13">13. 完整手册在哪里</h2>
+<p><code>docs\使用与测试操作手册.md</code> 是完整的说明：每个页面每个按钮、42 步的全流程测试剧本、三个"匿名是真的匿名"演示实验、所有字数限制和地址速查表。用记事本或 VS Code 打开即可（它用 Markdown 写的，表格在记事本里看起来是一堆竖线，不影响阅读）。</p>
+<p class="small">docs 文件夹里还有开发计划、验证文档和每阶段的审批报告，想了解这个项目是怎么一步步做出来的可以翻。</p>
+
+<hr>
+<p class="small">版本：v1.0 · 打包日期：2026-11-28 · 适用环境：Windows 10/11 + Node.js ≥ 22.5 + 任意现代浏览器</p>
+
+</main>
+</body>
+</html>
