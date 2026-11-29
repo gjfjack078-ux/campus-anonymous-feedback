@@ -32,7 +32,7 @@
               <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
                 <button type="submit" class="btn-sm">重置密码</button>
               </form>
-              <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm('确认删除学生 <%= s.student_no %>（<%= s.real_name %>）？删除后不可恢复。')">
+              <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm(<%= JSON.stringify('确认删除学生 ' + s.student_no + '（' + s.real_name + '）？删除后不可恢复。') %>)">
                 <button type="submit" class="btn-sm danger">删除</button>
               </form>
             </div>

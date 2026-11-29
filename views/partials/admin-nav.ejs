@@ -10,3 +10,6 @@
     <a href="/admin/admins">管理员账户管理</a>
   <% } %>
 </div>
+<% if (typeof backHref !== 'undefined' && backHref) { %>
+<div class="container"><a class="back-link" href="<%= backHref %>">← 返回</a></div>
+<% } %>

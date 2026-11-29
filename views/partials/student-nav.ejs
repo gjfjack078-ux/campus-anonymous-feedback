@@ -6,3 +6,6 @@
   <a href="/student/letters">私密信件</a>
   <a href="/student/votes">投票</a>
 </div>
+<% if (typeof backHref !== 'undefined' && backHref) { %>
+<div class="container"><a class="back-link" href="<%= backHref %>">← 返回</a></div>
+<% } %>
