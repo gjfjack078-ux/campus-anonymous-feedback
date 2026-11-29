@@ -39,6 +39,7 @@
 | `scripts\重启网站.bat` | 关闭后重新启动（改代码后用） |
 | `scripts\查看状态.bat` | 显示运行状态、PID、数据文件大小、Node 版本 |
 | `scripts\备份数据.bat` | 把 `db/data.db` 复制到 `backups/`（文件名带时间戳） |
+| `scripts\恢复出厂.bat` | 删除全部数据回到出厂状态（需输入 Y 确认；自动先停站、再备份到 `backups/`，再删 `data.db`） |
 
 **方式二：命令行**
 
