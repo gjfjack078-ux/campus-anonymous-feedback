@@ -96,9 +96,9 @@ app.use(session({
 
 // 渲染学生账户管理页（复用）
 function renderAdminStudents(res, req, message, error) {
-  const students = db.prepare('SELECT * FROM students ORDER BY id').all();
+  const students = db.prepare('SELECT id, student_no, real_name, must_change_password FROM students ORDER BY id').all();
   res.render('admin-students', {
-    user: req.session.user, title: '学生账户管理', students,
+    user: req.session.user, title: '学生账户管理', students, backHref: '/admin',
     message: message || null, error: error || null, initialPassword: INITIAL_PASSWORD
   });
 }
@@ -107,7 +107,7 @@ function renderAdminStudents(res, req, message, error) {
 function renderAdminAdmins(res, req, message, error) {
   const admins = db.prepare('SELECT * FROM admins ORDER BY id').all();
   res.render('admin-admins', {
-    user: req.session.user, title: '管理员账户管理', admins,
+    user: req.session.user, title: '管理员账户管理', admins, backHref: '/admin',
     message: message || null, error: error || null
   });
 }
@@ -297,13 +297,13 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
     WHERE p.zone = ? AND p.deleted_at IS NULL
     ORDER BY p.id DESC
   `).all(zone);
-  res.render('zone-list', { user: req.session.user, title: ZONE_NAMES[zone], zone, posts });
+  res.render('zone-list', { user: req.session.user, title: ZONE_NAMES[zone], zone, posts, backHref: '/student' });
 });
 
 // 发布帖子页
 app.get('/student/posts/new', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = req.query.zone === 'life' ? 'life' : 'study';
-  res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: null });
+  res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: null, backHref: '/student/zone/' + zone });
 });
 
 // 创建帖子
@@ -313,13 +313,13 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, (req, res) =>
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
 
   if (zone !== 'study' && zone !== 'life') {
-    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone: 'study', error: '请选择发布区域' });
+    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone: 'study', error: '请选择发布区域', backHref: '/student/zone/study' });
   }
   if (!content) {
-    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: '内容不能为空' });
+    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: '内容不能为空', backHref: '/student/zone/' + zone });
   }
   if (content.length > 800) {
-    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: '内容不能超过 800 字' });
+    return res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: '内容不能超过 800 字', backHref: '/student/zone/' + zone });
   }
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
@@ -333,7 +333,7 @@ app.get('/student/posts/:id', requireStudent, requirePasswordChanged, (req, res)
   const id = parseInt(req.params.id, 10);
   const detail = buildPostDetail(id, req.session.user);
   if (!detail) return res.status(404).send('帖子不存在');
-  res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: null });
+  res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: null, backHref: '/student/zone/' + detail.post.zone });
 });
 
 // 发表评论
@@ -345,10 +345,10 @@ app.post('/student/posts/:id/comments', requireStudent, requirePasswordChanged, 
   if (!detail) return res.status(404).send('帖子不存在');
 
   if (!content) {
-    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能为空' });
+    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能为空', backHref: '/student/zone/' + detail.post.zone });
   }
   if (content.length > 300) {
-    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能超过 300 字' });
+    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能超过 300 字', backHref: '/student/zone/' + detail.post.zone });
   }
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
@@ -393,7 +393,7 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
   if (zone) { sql += ' AND p.zone = ?'; params.push(zone); }
   sql += ' ORDER BY f.id DESC';
   const featured = db.prepare(sql).all(...params);
-  res.render('featured-list', { user: req.session.user, title: '精选专区', featured, zone });
+  res.render('featured-list', { user: req.session.user, title: '精选专区', featured, zone, backHref: '/student' });
 });
 
 // ===== 学生 - 私密信件 =====
@@ -409,13 +409,13 @@ app.get('/student/letters', requireStudent, requirePasswordChanged, (req, res) =
     WHERE l.sender_user_id = ? AND l.deleted_by_student = 0
     ORDER BY l.id DESC
   `).all(req.session.user.id);
-  res.render('student-letters', { user: req.session.user, title: '我的私密信件', letters });
+  res.render('student-letters', { user: req.session.user, title: '我的私密信件', letters, backHref: '/student' });
 });
 
 // 写信页
 app.get('/student/letters/new', requireStudent, requirePasswordChanged, (req, res) => {
   const admins = db.prepare('SELECT id, display_name FROM admins WHERE is_active = 1 ORDER BY id').all();
-  res.render('letter-new', { user: req.session.user, title: '写私密信件', admins, categories: LETTER_CATEGORIES, error: null });
+  res.render('letter-new', { user: req.session.user, title: '写私密信件', admins, categories: LETTER_CATEGORIES, error: null, backHref: '/student/letters' });
 });
 
 // 发送信件
@@ -426,7 +426,7 @@ app.post('/student/letters', requireStudent, requirePasswordChanged, (req, res) 
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
 
   const admins = db.prepare('SELECT id, display_name FROM admins WHERE is_active = 1 ORDER BY id').all();
-  const renderErr = (error) => res.render('letter-new', { user: req.session.user, title: '写私密信件', admins, categories: LETTER_CATEGORIES, error });
+  const renderErr = (error) => res.render('letter-new', { user: req.session.user, title: '写私密信件', admins, categories: LETTER_CATEGORIES, error, backHref: '/student/letters' });
 
   if (!db.prepare('SELECT id FROM admins WHERE id = ? AND is_active = 1').get(receiver_admin_id)) {
     return renderErr('请选择接收管理员');
@@ -458,7 +458,7 @@ app.get('/student/letters/:id', requireStudent, requirePasswordChanged, (req, re
   const detail = buildStudentLetter(id, req.session.user.id);
   if (!detail) return res.status(403).send('无权查看该信件');
   db.prepare("UPDATE letter_messages SET is_read = 1 WHERE letter_id = ? AND sender_type = 'admin' AND is_read = 0").run(id);
-  res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: null });
+  res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: null, backHref: '/student/letters' });
 });
 
 // 学生回复信件
@@ -470,10 +470,10 @@ app.post('/student/letters/:id/reply', requireStudent, requirePasswordChanged, (
 
   const content = str(req.body.content);
   if (!content) {
-    return res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: '回复内容不能为空' });
+    return res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: '回复内容不能为空', backHref: '/student/letters' });
   }
   if (content.length > LETTER_CONTENT_MAX) {
-    return res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: '回复内容不能超过 ' + LETTER_CONTENT_MAX + ' 字' });
+    return res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: '回复内容不能超过 ' + LETTER_CONTENT_MAX + ' 字', backHref: '/student/letters' });
   }
 
   const display_name = detail.letter.is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
@@ -505,7 +505,7 @@ app.get('/admin/posts', requireAdmin, requirePasswordChanged, (req, res) => {
     WHERE p.deleted_at IS NULL
     ORDER BY p.id DESC
   `).all();
-  res.render('admin-posts', { user: req.session.user, title: '帖子管理', posts, error: null, message: null });
+  res.render('admin-posts', { user: req.session.user, title: '帖子管理', posts, error: null, message: null, backHref: '/admin' });
 });
 
 // 管理员 - 帖子详情（不含 user_id）
@@ -513,7 +513,7 @@ app.get('/admin/posts/:id', requireAdmin, requirePasswordChanged, (req, res) => 
   const id = parseInt(req.params.id, 10);
   const detail = buildAdminPostDetail(id);
   if (!detail) return res.status(404).send('帖子不存在');
-  res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: null, message: null });
+  res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: null, message: null, backHref: '/admin/posts' });
 });
 
 // 管理员回复帖子（一级评论，显示管理员身份，不匿名）
@@ -524,10 +524,10 @@ app.post('/admin/posts/:id/reply', requireAdmin, requirePasswordChanged, (req, r
   if (!detail) return res.status(404).send('帖子不存在');
 
   if (!content) {
-    return res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: '回复内容不能为空', message: null });
+    return res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: '回复内容不能为空', message: null, backHref: '/admin/posts' });
   }
   if (content.length > 300) {
-    return res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: '回复内容不能超过 300 字', message: null });
+    return res.render('admin-post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, comments: detail.comments, isFeatured: detail.isFeatured, error: '回复内容不能超过 300 字', message: null, backHref: '/admin/posts' });
   }
 
   const admin = db.prepare('SELECT display_name, username FROM admins WHERE id = ?').get(req.session.user.id);
@@ -572,7 +572,7 @@ app.get('/admin/comments', requireAdmin, requirePasswordChanged, (req, res) => {
     WHERE c.deleted_at IS NULL
     ORDER BY c.id DESC
   `).all();
-  res.render('admin-comments', { user: req.session.user, title: '评论管理', comments });
+  res.render('admin-comments', { user: req.session.user, title: '评论管理', comments, backHref: '/admin' });
 });
 
 // 管理员删除评论
@@ -591,7 +591,7 @@ app.get('/admin/featured', requireAdmin, requirePasswordChanged, (req, res) => {
     WHERE p.deleted_at IS NULL
     ORDER BY f.id DESC
   `).all();
-  res.render('admin-featured', { user: req.session.user, title: '精选内容管理', featured });
+  res.render('admin-featured', { user: req.session.user, title: '精选内容管理', featured, backHref: '/admin' });
 });
 
 // ===== 管理员 - 私密信件管理 =====
@@ -608,7 +608,7 @@ app.get('/admin/letters', requireAdmin, requirePasswordChanged, (req, res) => {
     WHERE l.receiver_admin_id = ? AND l.deleted_by_admin = 0
     ORDER BY l.id DESC
   `).all(req.session.user.id);
-  res.render('admin-letters', { user: req.session.user, title: '私密信件管理', letters });
+  res.render('admin-letters', { user: req.session.user, title: '私密信件管理', letters, backHref: '/admin' });
 });
 
 // 信件详情（仅指定接收管理员本人）
@@ -617,7 +617,7 @@ app.get('/admin/letters/:id', requireAdmin, requirePasswordChanged, (req, res) =
   const detail = buildAdminLetter(id, req.session.user.id);
   if (!detail) return res.status(403).send('无权查看该信件');
   db.prepare("UPDATE letter_messages SET is_read = 1 WHERE letter_id = ? AND sender_type = 'student' AND is_read = 0").run(id);
-  res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: null });
+  res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: null, backHref: '/admin/letters' });
 });
 
 // 管理员回复信件
@@ -629,10 +629,10 @@ app.post('/admin/letters/:id/reply', requireAdmin, requirePasswordChanged, (req,
 
   const content = str(req.body.content);
   if (!content) {
-    return res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: '回复内容不能为空' });
+    return res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: '回复内容不能为空', backHref: '/admin/letters' });
   }
   if (content.length > LETTER_CONTENT_MAX) {
-    return res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: '回复内容不能超过 ' + LETTER_CONTENT_MAX + ' 字' });
+    return res.render('admin-letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, error: '回复内容不能超过 ' + LETTER_CONTENT_MAX + ' 字', backHref: '/admin/letters' });
   }
 
   const admin = db.prepare('SELECT display_name, username FROM admins WHERE id = ?').get(req.session.user.id);
@@ -658,7 +658,7 @@ app.post('/admin/letters/:id/close', requireAdmin, requirePasswordChanged, (req,
 
 // ===== 顶级管理员 - 学生账户管理 =====
 app.get('/admin/students', requireSuper, requirePasswordChanged, (req, res) => {
-  renderAdminStudents(res, req, null, null);
+  renderAdminStudents(res, req, req.query.message || null, req.query.error || null);
 });
 
 // 批量导入学生（xlsx / csv）
@@ -745,6 +745,37 @@ app.post('/admin/students/:id/reset-password', requireSuper, requirePasswordChan
   res.redirect('/admin/students');
 });
 
+// 删除学生（仅限没有任何内容记录的学生，彻底删除；有记录则拒绝，避免外键错误与连带删除内容）
+app.post('/admin/students/:id/delete', requireSuper, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/students');
+  const student = db.prepare('SELECT id, student_no, real_name FROM students WHERE id = ?').get(id);
+  if (!student) return res.redirect('/admin/students');
+
+  // 复查 5 处内容计数与删除放在同一事务里，防止「检查完还没删，学生这期间发了帖」的竞态
+  db.exec('BEGIN');
+  try {
+    const counts = [
+      db.prepare('SELECT COUNT(*) AS c FROM posts WHERE user_id = ?').get(id).c,
+      db.prepare('SELECT COUNT(*) AS c FROM comments WHERE user_id = ?').get(id).c,
+      db.prepare('SELECT COUNT(*) AS c FROM letters WHERE sender_user_id = ?').get(id).c,
+      db.prepare('SELECT COUNT(*) AS c FROM letter_messages WHERE sender_user_id = ?').get(id).c,
+      db.prepare('SELECT COUNT(*) AS c FROM vote_records WHERE user_id = ?').get(id).c
+    ];
+    if (counts.some(c => c > 0)) {
+      db.exec('ROLLBACK');
+      return res.redirect('/admin/students?error=' + encodeURIComponent('该学生已有发帖 / 评论 / 信件 / 投票记录，不能删除。'));
+    }
+    db.prepare('DELETE FROM students WHERE id = ?').run(id);
+    db.exec('COMMIT');
+    console.log('[删除学生] id=' + id + ' no=' + student.student_no);
+    return res.redirect('/admin/students?message=' + encodeURIComponent('已删除学生 ' + student.student_no + '（' + student.real_name + '）'));
+  } catch (e) {
+    db.exec('ROLLBACK');
+    return res.redirect('/admin/students?error=' + encodeURIComponent('删除失败，请重试。'));
+  }
+});
+
 // ===== 顶级管理员 - 管理员账户管理 =====
 app.get('/admin/admins', requireSuper, requirePasswordChanged, (req, res) => {
   renderAdminAdmins(res, req, null, null);
@@ -801,12 +832,12 @@ app.get('/admin/votes', requireAdmin, requirePasswordChanged, (req, res) => {
       status: voteStatus(v),
       vote_count: db.prepare('SELECT COUNT(*) AS c FROM vote_records WHERE vote_id = ?').get(v.id).c
     }));
-  res.render('admin-votes', { user: req.session.user, title: '投票管理', votes });
+  res.render('admin-votes', { user: req.session.user, title: '投票管理', votes, backHref: '/admin' });
 });
 
 // 创建投票表单
 app.get('/admin/votes/new', requireAdmin, requirePasswordChanged, (req, res) => {
-  res.render('vote-new', { user: req.session.user, title: '创建投票', error: null });
+  res.render('vote-new', { user: req.session.user, title: '创建投票', error: null, backHref: '/admin/votes' });
 });
 
 // 创建投票（校验标题、时间）
@@ -817,16 +848,16 @@ app.post('/admin/votes', requireAdmin, requirePasswordChanged, (req, res) => {
   const end_time = normalizeTime(req.body.end_time);
 
   if (!title) {
-    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '请填写投票标题' });
+    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '请填写投票标题', backHref: '/admin/votes' });
   }
   if (title.length > 100) {
-    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '投票标题不能超过 100 字' });
+    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '投票标题不能超过 100 字', backHref: '/admin/votes' });
   }
   if (!start_time || !end_time) {
-    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '请填写开始和结束时间' });
+    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '请填写开始和结束时间', backHref: '/admin/votes' });
   }
   if (start_time >= end_time) {
-    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '开始时间必须早于结束时间' });
+    return res.render('vote-new', { user: req.session.user, title: '创建投票', error: '开始时间必须早于结束时间', backHref: '/admin/votes' });
   }
 
   db.prepare('INSERT INTO votes (title, description, start_time, end_time, created_by_admin_id) VALUES (?, ?, ?, ?, ?)')
@@ -846,7 +877,7 @@ app.get('/admin/votes/:id', requireAdmin, requirePasswordChanged, (req, res) => 
     .forEach(r => { counts[r.choice] = r.c; });
   const total = counts['支持'] + counts['反对'] + counts['中立'];
 
-  res.render('admin-vote-detail', { user: req.session.user, title: '投票统计', vote, status: voteStatus(vote), counts, total });
+  res.render('admin-vote-detail', { user: req.session.user, title: '投票统计', vote, status: voteStatus(vote), counts, total, backHref: '/admin/votes' });
 });
 
 // 修改投票起止时间表单
@@ -856,7 +887,7 @@ app.get('/admin/votes/:id/edit', requireAdmin, requirePasswordChanged, (req, res
   const vote = db.prepare('SELECT id, title, start_time, end_time FROM votes WHERE id = ?').get(id);
   if (!vote) return res.redirect('/admin/votes');
   res.render('vote-edit', {
-    user: req.session.user, title: '修改投票时间', vote, error: null,
+    user: req.session.user, title: '修改投票时间', vote, error: null, backHref: '/admin/votes/' + id,
     start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
   });
 });
@@ -873,13 +904,13 @@ app.post('/admin/votes/:id/edit', requireAdmin, requirePasswordChanged, (req, re
 
   if (!start_time || !end_time) {
     return res.render('vote-edit', {
-      user: req.session.user, title: '修改投票时间', vote, error: '请填写开始和结束时间',
+      user: req.session.user, title: '修改投票时间', vote, error: '请填写开始和结束时间', backHref: '/admin/votes/' + id,
       start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
     });
   }
   if (start_time >= end_time) {
     return res.render('vote-edit', {
-      user: req.session.user, title: '修改投票时间', vote, error: '开始时间必须早于结束时间',
+      user: req.session.user, title: '修改投票时间', vote, error: '开始时间必须早于结束时间', backHref: '/admin/votes/' + id,
       start_value: toLocal(vote.start_time), end_value: toLocal(vote.end_time)
     });
   }
@@ -903,7 +934,7 @@ app.get('/student/votes', requireStudent, requirePasswordChanged, (req, res) => 
       status: voteStatus(v),
       voted: !!db.prepare('SELECT id FROM vote_records WHERE vote_id = ? AND user_id = ?').get(v.id, req.session.user.id)
     }));
-  res.render('student-votes', { user: req.session.user, title: '投票', votes });
+  res.render('student-votes', { user: req.session.user, title: '投票', votes, backHref: '/student' });
 });
 
 // 投票详情（未开始 / 进行中未投 / 已投 / 已结束分别展示）
@@ -924,7 +955,7 @@ app.get('/student/votes/:id', requireStudent, requirePasswordChanged, (req, res)
     total = counts['支持'] + counts['反对'] + counts['中立'];
   }
 
-  res.render('student-vote-detail', { user: req.session.user, title: '投票详情', vote, status, voted, counts, total });
+  res.render('student-vote-detail', { user: req.session.user, title: '投票详情', vote, status, voted, counts, total, backHref: '/student/votes' });
 });
 
 // 提交投票（仅进行中、未投过、选项合法才写入）

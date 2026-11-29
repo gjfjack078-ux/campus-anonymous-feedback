@@ -63,6 +63,10 @@ a { color: #3498db; }
 /* 小按钮 */
 .btn-sm { padding: 6px 12px; background: #3498db; color: #fff; border-radius: 6px; }
 .btn-sm:hover { background: #2980b9; }
+.btn-sm.danger { background: #e74c3c; }
+.btn-sm.danger:hover { background: #c0392b; }
+.row-actions { display: flex; gap: 8px; }
+.back-link { display: inline-block; margin: 12px 0 4px; font-size: 14px; text-decoration: none; }
 
 /* 成功提示 */
 .alert-success { background: #eafaf1; color: #27ae60; border: 1px solid #b7ebd0; }

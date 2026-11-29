@@ -19,19 +19,23 @@
     <h2>学生列表（共 <%= students.length %> 人）</h2>
     <table class="table">
       <thead>
-        <tr><th>学号</th><th>姓名</th><th>网名</th><th>状态</th><th>操作</th></tr>
+        <tr><th>学号</th><th>姓名</th><th>状态</th><th>操作</th></tr>
       </thead>
       <tbody>
         <% students.forEach(function(s) { %>
         <tr>
           <td><%= s.student_no %></td>
           <td><%= s.real_name %></td>
-          <td><%= s.nickname || '未设置' %></td>
           <td><%= s.must_change_password ? '待改密' : '正常' %></td>
           <td>
-            <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
-              <button type="submit" class="btn-sm">重置密码</button>
-            </form>
+            <div class="row-actions">
+              <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
+                <button type="submit" class="btn-sm">重置密码</button>
+              </form>
+              <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm('确认删除学生 <%= s.student_no %>（<%= s.real_name %>）？删除后不可恢复。')">
+                <button type="submit" class="btn-sm danger">删除</button>
+              </form>
+            </div>
           </td>
         </tr>
         <% }) %>
