@@ -23,16 +23,19 @@
         <div class="choice-grid">
           <label class="choice-card">
             <input type="radio" name="choice" value="支持" required>
+            <span class="cc-check"><%- icon('check', 13) %></span>
             <span class="cc-icon cc-green"><%- icon('thumbs-up', 24) %></span>
             <span class="cc-label">支持</span>
           </label>
           <label class="choice-card">
             <input type="radio" name="choice" value="反对">
+            <span class="cc-check"><%- icon('check', 13) %></span>
             <span class="cc-icon cc-red"><%- icon('thumbs-down', 24) %></span>
             <span class="cc-label">反对</span>
           </label>
           <label class="choice-card">
             <input type="radio" name="choice" value="中立">
+            <span class="cc-check"><%- icon('check', 13) %></span>
             <span class="cc-icon cc-gray"><%- icon('minus', 24) %></span>
             <span class="cc-label">中立</span>
           </label>
@@ -42,7 +45,7 @@
     </div>
   <% } else if (status === 'active' && voted) { %>
     <div class="card voted-card reveal">
-      <%- icon('check-circle', 40) %>
+      <span class="voted-ic"><%- icon('check-circle', 40) %></span>
       <h2>已投票</h2>
       <p class="muted">感谢参与。投票进行中暂不显示统计结果，结束后可见。</p>
     </div>

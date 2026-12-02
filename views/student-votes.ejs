@@ -13,7 +13,7 @@
     </div>
   <% } else { %>
     <% votes.forEach(function(v) { %>
-      <a class="vote-card<%= v.status === 'active' ? ' is-active' : '' %> reveal" href="/student/votes/<%= v.id %>">
+      <a class="vote-card<%= v.status === 'active' ? ' is-active' : '' %>" href="/student/votes/<%= v.id %>">
         <div class="vc-body">
           <div class="vc-title"><%= v.title %><% if (v.voted) { %><span class="status-badge st-voted">已投票</span><% } %></div>
           <div class="vc-status">

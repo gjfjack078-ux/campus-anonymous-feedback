@@ -5,10 +5,12 @@
   <div class="aurora-blob aurora-blob-2"></div>
   <div class="aurora-blob aurora-blob-3"></div>
 </div>
+<!-- 背景微粒：极淡紫色光点缓慢上浮，鼠标靠近被轻轻推开 -->
+<canvas id="homeParticles" class="home-particles" aria-hidden="true"></canvas>
 <%- include('partials/student-nav', { active: 'home' }) %>
 <div class="container">
-  <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板） -->
-  <section class="hero-grid reveal">
+  <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板）；逐字浮现由 main.js 处理 -->
+  <section class="hero-grid">
     <div class="hero-left">
       <h1 class="hero-title">你好，<%= user.nickname || user.realName %></h1>
       <p class="hero-sub">今天想说点什么？</p>
@@ -65,7 +67,7 @@
 
   <!-- 最新动态：左最新帖子 / 右我的信件 -->
   <section class="latest-grid">
-    <div class="latest-col reveal">
+    <div class="latest-col">
       <h2 class="latest-title"><%- icon('message', 18) %> 最新帖子</h2>
       <% if (latestPosts.length === 0) { %>
         <div class="latest-empty"><%- icon('inbox', 48) %><p>还没有帖子，来发第一帖吧</p></div>
@@ -81,7 +83,7 @@
         <% }) %>
       <% } %>
     </div>
-    <div class="latest-col reveal">
+    <div class="latest-col">
       <h2 class="latest-title"><%- icon('envelope', 18) %> 我的信件</h2>
       <% if (myLetters.length === 0) { %>
         <div class="latest-empty"><%- icon('envelope', 48) %><p>还没有信件，向管理员写一封吧</p></div>
@@ -102,4 +104,5 @@
 
   <footer class="page-footer">© 2026 校园匿名交流与意见反馈平台 · 让每一次发声都被温柔以待</footer>
 </div>
+<script src="/home-particles.js?v=1" defer></script>
 <%- include('partials/footer') %>

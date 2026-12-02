@@ -10,11 +10,15 @@
   <a class="np-item<%= navActive === 'letters' ? ' active' : '' %>" href="/student/letters">私密信件</a>
   <a class="np-item<%= navActive === 'votes' ? ' active' : '' %>" href="/student/votes">投票</a>
 </nav>
-<!-- 移动端（<640px）：底部固定导航，中间凸起发帖按钮 -->
+<!-- 移动端（<640px）：底部固定导航，中间凸起发帖按钮；当前项高亮由 navActive 推导 -->
+<% var bnActive = navActive === 'home' ? 'home'
+       : (navActive === 'letters' ? 'letters'
+       : (navActive === 'me' ? 'me'
+       : ((navActive === 'study' || navActive === 'life') ? 'zone' : ''))); %>
 <nav class="bottom-nav" aria-label="移动端主导航">
-  <a href="/student"><%- icon('home', 22) %><span>首页</span></a>
-  <a href="/student/zone/study"><%- icon('message', 22) %><span>交流</span></a>
+  <a href="/student"<%= bnActive === 'home' ? ' class="on"' : '' %>><%- icon('home', 22) %><span>首页</span></a>
+  <a href="/student/zone/study"<%= bnActive === 'zone' ? ' class="on"' : '' %>><%- icon('message', 22) %><span>交流</span></a>
   <a href="/student/posts/new" class="bn-compose" aria-label="发帖"><%- icon('plus', 24) %></a>
-  <a href="/student/letters"><%- icon('envelope', 22) %><span>信件</span></a>
-  <a href="/student/me"><%- icon('user', 22) %><span>我的</span></a>
+  <a href="/student/letters"<%= bnActive === 'letters' ? ' class="on"' : '' %>><%- icon('envelope', 22) %><span>信件</span></a>
+  <a href="/student/me"<%= bnActive === 'me' ? ' class="on"' : '' %>><%- icon('user', 22) %><span>我的</span></a>
 </nav>

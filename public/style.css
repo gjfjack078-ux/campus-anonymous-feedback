@@ -50,8 +50,9 @@ a:hover { color: var(--primary-dark); }
 }
 .topbar .user-info { display: flex; align-items: center; gap: 12px; }
 .topbar .user-info span { font-size: 14px; }
-.topbar a { color: #fff; opacity: 0.9; }
-.topbar a:hover { opacity: 1; }
+/* 仅管理员深色顶栏内的链接用白字；学生端玻璃顶栏的下拉菜单不受影响 */
+.topbar:not(.topbar-student) a { color: #fff; opacity: 0.9; }
+.topbar:not(.topbar-student) a:hover { opacity: 1; }
 
 /* ===== 布局容器 ===== */
 .container { max-width: 960px; margin: 24px auto; padding: 0 20px; }
@@ -238,7 +239,7 @@ label.radio input { margin-right: 4px; }
 }
 .switch .track::after {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-  border-radius: 50%; background: #fff; transition: transform .2s;
+  border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
 }
 .switch input:checked + .track { background: var(--primary); }
 .switch input:checked + .track::after { transform: translateX(20px); }
@@ -1052,7 +1053,7 @@ body.page-leaving .auth-wrap {
   background-attachment: fixed;
   min-height: 100vh;
 }
-.student-scope .container { max-width: 1040px; }
+.student-scope .container { max-width: 1040px; animation: fade-up .35s cubic-bezier(.22,.61,.36,1) both; }
 
 /* ---- 卡片：16px 圆角 / 1px 浅灰边 / 柔和阴影 / hover 上浮 ---- */
 .student-scope .card {
@@ -1170,7 +1171,11 @@ body.page-leaving .auth-wrap {
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { animation: none; }
-  .student-scope * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .student-scope * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 /* ---- chip 筛选 ---- */
@@ -1193,9 +1198,10 @@ body.page-leaving .auth-wrap {
   display: flex; align-items: center; gap: 4px; margin-bottom: 18px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
   padding: 4px 6px 4px 16px; box-shadow: 0 1px 6px rgba(60, 45, 120, 0.05);
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color .2s, box-shadow .2s, padding .2s;
 }
-.search-inline:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.14); }
+.search-inline:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.14); padding: 4px 10px 4px 20px; }
+.search-inline:focus-within .si-icon { color: var(--primary); }
 .search-inline .si-icon { color: var(--text-muted); display: inline-flex; }
 .search-inline input {
   flex: 1; border: none; outline: none; background: none; font-size: 14px;
@@ -1250,6 +1256,7 @@ body.page-leaving .auth-wrap {
   font-size: 15px; font-weight: 500; cursor: pointer;
   box-shadow: 0 6px 18px rgba(124, 92, 255, 0.35);
   transition: transform .15s, box-shadow .15s;
+  position: relative; overflow: hidden;
 }
 .btn-compose:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(124, 92, 255, 0.45); }
 .btn-compose:active { transform: translateY(1px); }
@@ -1293,11 +1300,11 @@ body.page-leaving .auth-wrap {
   padding: 0 6px; border-radius: 999px; background: var(--primary); color: #fff;
   font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 2px 8px rgba(124, 92, 255, 0.4);
-  animation: badge-pulse 2s ease-out 1; /* 仅一次脉动，不循环 */
+  animation: badge-breathe 2s ease-in-out infinite; /* 轻轻放大再复原，不闪烁 */
 }
-@keyframes badge-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.55); }
-  100% { box-shadow: 0 0 0 12px rgba(124, 92, 255, 0); }
+@keyframes badge-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
 }
 /* 六种淡色底（淡紫 / 淡绿 / 淡黄 / 淡粉 / 淡蓝 / 淡橙），hover 时底色加深 */
 .c-purple { background: #ece7ff; color: #6a45f0; }
@@ -1342,6 +1349,7 @@ body.page-leaving .auth-wrap {
 .unread-dot {
   position: absolute; top: 12px; right: 8px; width: 8px; height: 8px;
   border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 3px rgba(255, 92, 122, 0.15);
+  animation: dot-pulse 2s ease-in-out infinite; /* 每 2 秒轻轻脉动一次 */
 }
 .page-footer { text-align: center; color: #b9b4cc; font-size: 12px; margin: 34px 0 10px; }
 
@@ -1475,9 +1483,9 @@ body.page-leaving .auth-wrap {
 .lb-img {
   max-width: min(86vw, 1000px); max-height: 78vh; border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  transition: transform .2s ease, opacity .2s ease;
 }
-.lb-img.is-in { animation: lb-in .2s ease; }
-@keyframes lb-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+.lb-img.no-trans { transition: none; }
 .lb-btn {
   position: absolute; display: flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
@@ -1583,6 +1591,7 @@ body.lb-lock { overflow: hidden; }
 /* ---- 投票详情：三张大选项卡 ---- */
 .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
 .choice-card {
+  position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 24px 12px; border: 2px solid var(--border); border-radius: 16px;
   background: var(--surface); cursor: pointer; transition: all .18s;
@@ -1596,7 +1605,7 @@ body.lb-lock { overflow: hidden; }
 .cc-red { background: #ffe7ec; color: var(--danger); }
 .cc-gray { background: #f1f0f6; color: #8a86a3; }
 .cc-label { font-size: 15px; font-weight: 600; }
-.choice-card:hover { border-color: #c9bdfa; transform: translateY(-2px); }
+.choice-card:hover { border-color: #c9bdfa; transform: translateY(-2px); background: #f7f5fd; }
 .choice-card.on { border-color: var(--primary); background: #f5f0ff; box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.14); }
 .choice-card:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18); }
 
@@ -1739,5 +1748,251 @@ body.lb-lock { overflow: hidden; }
 @media (max-width: 639px) {
   .me-actions { width: 100%; justify-content: stretch; }
   .me-actions .btn { flex: 1; justify-content: center; }
+}
+
+/* ============================================================
+   ===== 动效增强 v6（页面过渡 / 悬停光斑 / 涟漪 / 滚动渐显 …） =====
+   ============================================================ */
+
+/* ---- 2. 卡片悬停光斑：跟随鼠标的白色柔光，离开淡出 ---- */
+.post-item, .vote-card, .mc-item { position: relative; }
+.spot-on::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 68%);
+  opacity: 0; transition: opacity .25s ease; pointer-events: none;
+}
+.spot-on:hover::after { opacity: .2; }
+
+/* ---- 3. 按钮点击涟漪：从点击处扩散 0.4s ---- */
+button, .btn { position: relative; overflow: hidden; }
+.ripple-ink {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(124, 92, 255, .25);
+  transform: scale(0); animation: ink-out .4s ease-out forwards;
+}
+@keyframes ink-out { to { transform: scale(1); opacity: 0; } }
+
+/* ---- 4. 滚动渐显（main.js IntersectionObserver） ---- */
+.sr { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
+.sr-in { opacity: 1; transform: none; }
+
+/* ---- 5. 回到顶部：弹性弹入 ---- */
+.back-top.is-pop { animation: pop-spring .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pop-spring { from { transform: scale(.4); opacity: 0; } }
+
+/* ---- 7. 问候语逐字浮现 + 副标语随后淡入 ---- */
+.ht-ch { display: inline-block; opacity: 0; animation: ht-in .4s ease forwards; }
+.student-scope .hero-sub { opacity: 0; animation: ht-in .4s ease .42s forwards; }
+@keyframes ht-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 8. 入口卡片从下方 16px 错落入场 ---- */
+.entry-card.reveal { animation-name: fade-up16; }
+@keyframes fade-up16 {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 9. 入口图标微动：翻页 / 轻晃 / 闪烁 / 弹跳 / 打勾 ---- */
+.entry-card .ec-icon .icn { transform-origin: center; }
+.entry-card.c-purple:hover .ec-icon .icn { animation: ic-flip .3s ease; }      /* 书本翻一页 */
+.entry-card.c-green:hover  .ec-icon .icn { animation: ic-sway .3s ease; }      /* 叶子轻晃 */
+.entry-card.c-blue:hover   .ec-icon .icn { animation: ic-sway .3s ease; }      /* 信封轻晃 */
+.entry-card.c-yellow:hover .ec-icon .icn { animation: ic-twinkle .3s ease; }   /* 星星闪一下 */
+.entry-card.c-pink:hover   .ec-icon .icn { animation: ic-bounce .3s ease; }    /* 收藏弹一下 */
+.entry-card.c-orange:hover .ec-icon .icn { animation: ic-tick .3s ease; }      /* 投票勾一下 */
+@keyframes ic-flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes ic-sway {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+@keyframes ic-twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: .55; }
+}
+@keyframes ic-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes ic-tick {
+  0% { transform: scale(1); }
+  40% { transform: scale(.72); }
+  100% { transform: scale(1); }
+}
+
+/* ---- 11. 发帖按钮：每 6 秒一道高光扫过 ---- */
+.btn-compose::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+  transform: skewX(-20deg); animation: btn-sheen 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---- 12. 首页背景微粒画布 ---- */
+.home-particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ---- 13. chip 筛选：指示条平滑滑动 ---- */
+.chip-row.has-slider { position: relative; }
+.chip-row.has-slider .chip { position: relative; z-index: 1; }
+.chip-row.has-slider .chip-on { background: transparent; }
+.chip-slider {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  background: var(--primary); border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(124, 92, 255, .3);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), width .3s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---- 15. 列表卡片右侧箭头：hover 滑入 ---- */
+.pi-arrow {
+  align-self: center; flex: none; color: var(--primary);
+  opacity: 0; transform: translateX(-8px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.post-item:hover .pi-arrow { opacity: 1; transform: translateX(4px); }
+
+/* ---- 17/18. 点赞心跳 + 光点迸散 / 收藏星星旋转闪光 ---- */
+.act-ic.hb { animation: ic-heartbeat .35s ease; }
+@keyframes ic-heartbeat {
+  0% { transform: scale(1); }
+  30% { transform: scale(.8); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.act-ic.spin-pop { animation: ic-star-spin .45s ease, ic-star-flash .45s ease; }
+@keyframes ic-star-spin {
+  0% { transform: rotate(0) scale(1); }
+  60% { transform: rotate(360deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes ic-star-flash {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 7px rgba(230, 168, 35, .9)); }
+}
+.spark {
+  position: fixed; z-index: 9998; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--primary); opacity: .9; pointer-events: none;
+  animation: spark-fly .5s ease-out forwards;
+}
+@keyframes spark-fly {
+  to { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.3); opacity: 0; }
+}
+
+/* ---- 20. 新评论：底部滑入 + 1 秒淡紫高亮褪去 ---- */
+.comment-new { animation: c-new-in .35s ease both, c-new-flash 1.2s ease both; border-radius: 8px; }
+@keyframes c-new-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes c-new-flash {
+  0% { background-color: rgba(124, 92, 255, .12); }
+  100% { background-color: transparent; }
+}
+
+/* ---- 21. ⋯ 菜单项从上到下依次淡入；关闭整体淡出 ---- */
+.menu-pop[open] .menu-list > * { animation: mi-in .22s ease both; }
+.menu-pop[open] .menu-list > *:nth-child(2) { animation-delay: 45ms; }
+.menu-pop[open] .menu-list > *:nth-child(3) { animation-delay: 90ms; }
+.menu-list.is-closing { opacity: 0; transition: opacity .15s ease; }
+@keyframes mi-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* ---- 23. 信件右栏：切换时先淡出再淡入 ---- */
+.letter-pane { transition: opacity .15s ease; }
+.letter-pane.pane-fade { opacity: 0; }
+
+/* ---- 25. 自己的气泡从右下滑入 ---- */
+.msg-row.mine.msg-in { animation-name: msg-fade-r; }
+@keyframes msg-fade-r {
+  from { opacity: 0; transform: translate(14px, 10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 26. 「对方暂无新回复」小提示 ---- */
+.typing-hint {
+  align-self: flex-start; margin: 6px 0 0 38px; padding: 4px 12px;
+  font-size: 12px; color: var(--text-muted); background: #f1f0f6;
+  border-radius: 999px; width: max-content;
+  opacity: 0; animation: mi-in .3s ease .3s forwards; transition: opacity .4s ease;
+}
+.typing-hint.is-out { opacity: 0; }
+
+/* ---- 27. 未读红点脉动 ---- */
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+}
+
+/* ---- 28. 投票选项：左上角勾选图标从 0 放大到 1 ---- */
+.cc-check {
+  position: absolute; top: 10px; left: 10px; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transform: scale(0);
+  transition: opacity .2s ease, transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+.choice-card.on .cc-check { opacity: 1; transform: scale(1); }
+
+/* ---- 30. 倒计时小时数字上下翻动 ---- */
+.cd-h { display: inline-block; }
+.cd-h.cd-flip { animation: cd-flip .4s ease; }
+@keyframes cd-flip {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-6px); opacity: .4; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ---- 31. 已投票：勾选放大 + 一圈向外扩散的光环 ---- */
+.voted-ic { position: relative; display: inline-flex; line-height: 0; }
+.voted-ic .icn { animation: check-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+.voted-ic::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid rgba(46, 204, 154, .55);
+  animation: halo-out .6s ease-out .15s both;
+}
+@keyframes check-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+@keyframes halo-out {
+  from { transform: scale(.5); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* ---- 32. 底部导航：当前项上浮放大 + 指示条滑动 ---- */
+.bottom-nav a svg { transition: transform .25s ease; }
+.bottom-nav a.on { color: var(--primary); font-weight: 500; }
+.bottom-nav a.on svg { transform: translateY(-2px) scale(1.1); }
+.bn-ind {
+  position: absolute; bottom: 5px; left: 0; width: 20px; height: 3px;
+  border-radius: 2px; background: var(--primary);
+  transition: transform .25s cubic-bezier(.4, 0, .2, 1), opacity .2s;
+}
+
+/* ---- 33. 下拉刷新感（纯视觉） ---- */
+.pull-hint {
+  position: fixed; top: 10px; left: 50%; transform: translate(-50%, 0);
+  z-index: 300; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface); box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .2s ease; pointer-events: none;
+}
+.ph-spin {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(124, 92, 255, .25); border-top-color: var(--primary);
+  animation: spin .7s linear infinite;
+}
+
+/* ---- 本组动效的减少动态效果处理 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .spot-on::after { display: none; }
+  .btn-compose::after { display: none; }
+  .ec-badge, .unread-dot { animation: none; }
+  .ht-ch, .student-scope .hero-sub, .typing-hint { animation: none; opacity: 1; }
+  .voted-ic .icn, .voted-ic::after { animation: none; }
+  .lb-img { transition: none; }
 }
 

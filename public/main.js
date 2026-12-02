@@ -26,7 +26,7 @@
     setTimeout(function () {
       el.classList.add('is-leaving');
       setTimeout(function () { el.remove(); }, 450);
-    }, 2600);
+    }, 2500);
   }
   // 服务端渲染的成功提示条 → 悬浮 toast，并把原提示条移除
   document.querySelectorAll('.alert-success').forEach(function (el) {
@@ -130,10 +130,12 @@
   refreshTimes();
   setInterval(refreshTimes, 30000);
 
-  /* ---------- 统一入场动画：页头 0ms，内容依次 80ms ---------- */
+  /* ---------- 统一入场动画：页头 0ms，内容依次错落（入口卡片 60ms，其余 80ms） ---------- */
   if (!reduced) {
-    document.querySelectorAll('.reveal').forEach(function (el, i) {
-      el.style.animationDelay = (i * 80) + 'ms';
+    var revealDelay = 0;
+    document.querySelectorAll('.reveal').forEach(function (el) {
+      el.style.animationDelay = revealDelay + 'ms';
+      revealDelay += el.classList.contains('entry-card') ? 60 : 80;
     });
   }
 
@@ -216,12 +218,13 @@
           btn.setAttribute('aria-pressed', d.active ? 'true' : 'false');
           var svg = btn.querySelector('.act-ic svg');
           if (svg) svg.classList.toggle('is-fill', d.active);
-          // 图标 300ms 缩放弹动
+          // 图标动效：点赞=心跳 + 迸出光点，收藏=旋转一圈 + 黄色闪光
           var ic = btn.querySelector('.act-ic');
           if (ic && !reduced) {
-            ic.classList.remove('pop');
+            ic.classList.remove('pop', 'hb', 'spin-pop');
             void ic.offsetWidth;
-            ic.classList.add('pop');
+            if (kind === 'like') { ic.classList.add('hb'); spawnSparks(ic); }
+            else { ic.classList.add('spin-pop'); }
           }
         })
         .catch(function () { showToast('操作失败，请重试'); })
@@ -345,6 +348,33 @@
     }
   });
 
+  /* ---------- 信件对话区：气泡依次入场 + 「对方暂无新回复」小提示 ---------- */
+  function initLetterArea(root) {
+    var conv = (root || document).querySelector('.letter-conv');
+    if (!conv) return;
+    if (!reduced) {
+      conv.querySelectorAll('.msg-row').forEach(function (r, i) {
+        if (r.__bIn) return;
+        r.__bIn = true;
+        r.style.animationDelay = (i * 60) + 'ms';
+        r.classList.add('msg-in');
+        r.addEventListener('animationend', function () { r.style.animationDelay = ''; }, { once: true });
+      });
+    }
+    // 自己刚发完话等待回复时，纯前端小提示，2 秒后淡出
+    var rows = conv.querySelectorAll('.msg-row');
+    if (!rows.length || conv.querySelector('.typing-hint')) return;
+    if (!rows[rows.length - 1].classList.contains('mine')) return;
+    var h = document.createElement('div');
+    h.className = 'typing-hint';
+    h.textContent = '对方暂无新回复';
+    conv.appendChild(h);
+    setTimeout(function () {
+      h.classList.add('is-out');
+      setTimeout(function () { h.remove(); }, 450);
+    }, 2000);
+  }
+
   /* ---------- 信件两栏：桌面端点击左栏条目在右栏直接展示对话 ---------- */
   var pane = document.getElementById('letterPane');
   var isDesk = window.matchMedia('(min-width: 768px)');
@@ -352,22 +382,25 @@
     document.querySelectorAll('.letter-item').forEach(function (item) {
       item.addEventListener('click', function (e) {
         e.preventDefault();
-        pane.classList.add('is-loading');
+        pane.classList.add('pane-fade'); // 先淡出 150ms
         fetch(item.getAttribute('href'))
           .then(function (r) { return r.text(); })
           .then(function (html) {
             var doc = new DOMParser().parseFromString(html, 'text/html');
             var detail = doc.getElementById('letterDetail');
-            pane.innerHTML = '';
-            if (detail) pane.appendChild(detail);
-            window.__reinit(pane);
-            var scroll = pane.querySelector('.msg-scroll');
-            if (scroll) scroll.scrollTop = scroll.scrollHeight;
-            // 历史地址同步，刷新后仍停留该信件
-            try { history.replaceState(null, '', item.getAttribute('href')); } catch (err) {}
+            setTimeout(function () {
+              pane.innerHTML = '';
+              if (detail) pane.appendChild(detail);
+              window.__reinit(pane);
+              initLetterArea(pane); // 气泡依次入场 + 小提示
+              var scroll = pane.querySelector('.msg-scroll');
+              if (scroll) scroll.scrollTop = scroll.scrollHeight;
+              // 历史地址同步，刷新后仍停留该信件
+              try { history.replaceState(null, '', item.getAttribute('href')); } catch (err) {}
+              pane.classList.remove('pane-fade'); // 再淡入 150ms
+            }, reduced ? 0 : 150);
           })
-          .catch(function () { window.location = item.getAttribute('href'); })
-          .then(function () { pane.classList.remove('is-loading'); });
+          .catch(function () { window.location = item.getAttribute('href'); });
       });
     });
   }
@@ -399,7 +432,8 @@
         }
         window.__reinit(document);
         var scroll = document.querySelector('.msg-scroll');
-        if (scroll) scroll.scrollTop = scroll.scrollHeight;
+        if (scroll) scroll.scrollTo({ top: scroll.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+        // 只让新气泡滑入：自己的从右下，对方的从下
         var msgs = document.querySelectorAll('.msg-row');
         var last = msgs[msgs.length - 1];
         if (last && !reduced) last.classList.add('msg-in');
@@ -410,10 +444,11 @@
       });
   }, false);
 
-  /* ---------- 独立信件详情页：进入自动滚到对话底部 ---------- */
+  /* ---------- 独立信件详情页：进入自动滚到对话底部 + 气泡入场 ---------- */
   var initScroll = document.querySelector('.msg-scroll');
   if (initScroll && initScroll.querySelector('.msg-row')) {
     initScroll.scrollTop = initScroll.scrollHeight;
+    initLetterArea(document);
   }
 
   /* ---------- 投票：选项卡片选中态 + 结果进度条 600ms 动画 ---------- */
@@ -438,7 +473,7 @@
     });
   });
 
-  /* ---------- 投票倒计时：精确到 分/秒，每秒刷新 ---------- */
+  /* ---------- 投票倒计时：精确到 分/秒，每秒刷新；小时变化时数字翻动 ---------- */
   function tickCountdown(el) {
     var end = new Date(String(el.getAttribute('data-end')).replace(' ', 'T'));
     var ms = end.getTime() - Date.now();
@@ -447,7 +482,9 @@
     var d = Math.floor(s / 86400); s -= d * 86400;
     var h = Math.floor(s / 3600); s -= h * 3600;
     var m = Math.floor(s / 60); s -= m * 60;
-    el.textContent = d + ' 天 ' + h + ' 时 ' + m + ' 分 ' + s + ' 秒';
+    var flip = (el.__lastH !== undefined && el.__lastH !== h && !reduced) ? ' cd-flip' : '';
+    el.__lastH = h;
+    el.innerHTML = d + ' 天 <span class="cd-h' + flip + '">' + h + '</span> 时 ' + m + ' 分 ' + s + ' 秒';
   }
   document.querySelectorAll('.cd[data-end]').forEach(function (el) {
     tickCountdown(el);
@@ -473,6 +510,7 @@
           if (list && d.html) {
             list.insertAdjacentHTML('beforeend', d.html);
             refreshTimes();
+            initScrollReveal(); // 新追加的卡片同样滚动渐显
           }
           if (d.hasMore) {
             btn.setAttribute('data-page', page + 1);
@@ -494,10 +532,266 @@
   topBtn.innerHTML = '<svg class="icn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
   document.body.appendChild(topBtn);
   topBtn.hidden = true;
-  function syncTopBtn() { topBtn.hidden = window.scrollY < window.innerHeight; }
+  function syncTopBtn() {
+    var show = window.scrollY >= window.innerHeight;
+    if (show && topBtn.hidden) {
+      topBtn.hidden = false;
+      if (!reduced) { // 弹性弹入
+        topBtn.classList.remove('is-pop');
+        void topBtn.offsetWidth;
+        topBtn.classList.add('is-pop');
+      }
+    } else if (!show) {
+      topBtn.hidden = true;
+    }
+  }
   window.addEventListener('scroll', syncTopBtn, { passive: true });
   syncTopBtn();
   topBtn.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   });
+
+  /* ============================================================
+     ===== 动效增强 v6 =====
+     ============================================================ */
+
+  /* ---------- 4. 滚动渐显：列表卡片进入视口才淡入上浮（同批 40ms 错落） ---------- */
+  var SR_SEL = '.post-item, .vote-card, .letter-item, .latest-item';
+  var srIO = ('IntersectionObserver' in window && !reduced)
+    ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en, i) {
+          if (!en.isIntersecting) return;
+          srIO.unobserve(en.target);
+          var el = en.target;
+          el.style.transitionDelay = (i * 40) + 'ms';
+          el.classList.add('sr-in');
+          el.addEventListener('transitionend', function h(e) {
+            if (e.target !== el || e.propertyName !== 'opacity') return;
+            el.classList.remove('sr', 'sr-in');
+            el.style.transitionDelay = '';
+            el.removeEventListener('transitionend', h);
+          });
+        });
+      }, { rootMargin: '0px 0px -30px 0px', threshold: 0.05 })
+    : null;
+  function initScrollReveal(root) {
+    (root || document).querySelectorAll(SR_SEL).forEach(function (el) {
+      if (el.__srSeen) return;
+      el.__srSeen = true;
+      if (srIO) { el.classList.add('sr'); srIO.observe(el); }
+    });
+  }
+  initScrollReveal();
+
+  /* ---------- 2. 卡片悬停光斑：跟随鼠标位置的白色柔光 ---------- */
+  var SPOT_SEL = '.post-item, .entry-card, .vote-card, .letter-item, .mc-item, .latest-item';
+  document.addEventListener('mousemove', function (e) {
+    var card = e.target.closest ? e.target.closest(SPOT_SEL) : null;
+    document.querySelectorAll('.spot-on').forEach(function (el) {
+      if (el !== card) el.classList.remove('spot-on');
+    });
+    if (!card || reduced) return;
+    var r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    card.classList.add('spot-on');
+  }, { passive: true });
+
+  /* ---------- 3. 按钮点击涟漪：从点击位置扩散 0.4s ---------- */
+  document.addEventListener('click', function (e) {
+    if (reduced) return;
+    var b = e.target.closest('button, .btn, .bn-compose');
+    if (!b || b.disabled) return;
+    var r = b.getBoundingClientRect();
+    var d = Math.max(r.width, r.height) * 2.2;
+    var s = document.createElement('span');
+    s.className = 'ripple-ink';
+    s.style.width = s.style.height = d + 'px';
+    s.style.left = (e.clientX - r.left - d / 2) + 'px';
+    s.style.top = (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(s);
+    s.addEventListener('animationend', function () { s.remove(); });
+  });
+
+  /* ---------- 17. 点赞光点迸散（从图标位置向外飘散淡出） ---------- */
+  function spawnSparks(ic) {
+    if (reduced) return;
+    var r = ic.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (var i = 0; i < 5; i++) {
+      var s = document.createElement('span');
+      s.className = 'spark';
+      var ang = (Math.PI * 2 * i) / 5 + Math.random() * 0.6;
+      var dist = 16 + Math.random() * 16;
+      s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      document.body.appendChild(s);
+      s.addEventListener('animationend', function () { this.remove(); });
+    }
+  }
+
+  /* ---------- 13. chip 筛选：选中底色滑动到新 chip ---------- */
+  (function () {
+    var row = document.querySelector('.chip-row');
+    if (!row || reduced) return;
+    var chips = row.querySelectorAll('.chip');
+    var active = row.querySelector('.chip-on');
+    if (!chips.length || !active) return;
+    row.classList.add('has-slider');
+    var slider = document.createElement('span');
+    slider.className = 'chip-slider';
+    row.appendChild(slider);
+    function move(el) {
+      slider.style.width = el.offsetWidth + 'px';
+      slider.style.height = el.offsetHeight + 'px';
+      slider.style.transform = 'translate(' + el.offsetLeft + 'px,' + el.offsetTop + 'px)';
+    }
+    move(active);
+    window.addEventListener('resize', function () {
+      var a = row.querySelector('.chip-on');
+      if (a) move(a);
+    });
+    chips.forEach(function (c) {
+      c.addEventListener('click', function (e) {
+        e.preventDefault();
+        var old = row.querySelector('.chip-on');
+        if (old) old.classList.remove('chip-on');
+        c.classList.add('chip-on');
+        move(c);
+        setTimeout(function () { window.location.href = c.href; }, 300);
+      });
+    });
+  })();
+
+  /* ---------- 7. 首页问候语逐字浮现 ---------- */
+  (function () {
+    var t = document.querySelector('.hero-title');
+    if (!t || reduced || t.__chDone) return;
+    t.__chDone = true;
+    var text = t.textContent;
+    t.textContent = '';
+    Array.prototype.forEach.call(text, function (ch, i) {
+      var s = document.createElement('span');
+      s.className = 'ht-ch';
+      s.style.animationDelay = (i * 50) + 'ms';
+      s.textContent = ch;
+      t.appendChild(s);
+    });
+  })();
+
+  /* ---------- 21. ⋯ 菜单：再点一次关闭时整体淡出 ---------- */
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest ? e.target.closest('.menu-pop > summary') : null;
+    if (!sum) return;
+    var pop = sum.parentElement;
+    if (!pop.hasAttribute('open')) return;
+    e.preventDefault();
+    var list = pop.querySelector('.menu-list');
+    if (list && !reduced) {
+      list.classList.add('is-closing');
+      setTimeout(function () {
+        list.classList.remove('is-closing');
+        pop.removeAttribute('open');
+      }, 150);
+    } else {
+      pop.removeAttribute('open');
+    }
+  });
+
+  /* ---------- 32. 移动端底部导航：指示条滑动 + 当前项高亮后跳转 ---------- */
+  (function () {
+    var bn = document.querySelector('.bottom-nav');
+    if (!bn) return;
+    var ind = document.createElement('span');
+    ind.className = 'bn-ind';
+    bn.appendChild(ind);
+    function move(el) {
+      if (!el) { ind.style.opacity = '0'; return; }
+      ind.style.opacity = '1';
+      ind.style.transform = 'translateX(' + (el.offsetLeft + el.offsetWidth / 2 - 10) + 'px)';
+    }
+    move(bn.querySelector('a.on'));
+    window.addEventListener('resize', function () { move(bn.querySelector('a.on')); });
+    bn.querySelectorAll('a:not(.bn-compose)').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (reduced) return;
+        e.preventDefault();
+        var old = bn.querySelector('a.on');
+        if (old) old.classList.remove('on');
+        a.classList.add('on');
+        move(a);
+        setTimeout(function () { window.location.href = a.href; }, 220);
+      });
+    });
+  })();
+
+  /* ---------- 33. 下拉刷新感（列表页顶部下拉出现旋转小圈，纯视觉） ---------- */
+  (function () {
+    var pullEl = null, startY = null;
+    document.addEventListener('touchstart', function (e) {
+      if (window.scrollY > 0) { startY = null; return; }
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (startY === null) return;
+      var dy = e.touches[0].clientY - startY;
+      if (dy > 12 && window.scrollY <= 0) {
+        if (!pullEl) {
+          pullEl = document.createElement('div');
+          pullEl.className = 'pull-hint';
+          pullEl.innerHTML = '<span class="ph-spin"></span>';
+          document.body.appendChild(pullEl);
+        }
+        pullEl.style.opacity = Math.min(1, dy / 80);
+        pullEl.style.transform = 'translate(-50%,' + Math.min(26, dy / 3) + 'px)';
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      startY = null;
+      if (pullEl) {
+        var pe = pullEl;
+        pullEl = null;
+        setTimeout(function () {
+          pe.style.opacity = '0';
+          setTimeout(function () { pe.remove(); }, 250);
+        }, 400);
+      }
+    });
+  })();
+
+  /* ---------- 20. 新评论：提交后回到详情页，最后一条滑入并高亮 1 秒 ---------- */
+  document.addEventListener('submit', function (e) {
+    if (e.target instanceof HTMLFormElement && e.target.hasAttribute('data-new-comment')) {
+      try { sessionStorage.setItem('flashComment', '1'); } catch (err) {}
+    }
+  }, true);
+  try {
+    if (sessionStorage.getItem('flashComment') === '1') {
+      sessionStorage.removeItem('flashComment');
+      var cs = document.querySelectorAll('.card .comment');
+      var nc = cs[cs.length - 1];
+      if (nc && !reduced) nc.classList.add('comment-new');
+    }
+  } catch (e) {}
+
+  /* ---------- 29. 投票结果：百分比数字从 0 滚动到目标值（与进度条同步 600ms） ---------- */
+  (function () {
+    var pcts = document.querySelectorAll('.vr-pct');
+    if (!pcts.length || reduced) return;
+    pcts.forEach(function (el) {
+      var target = parseInt(el.textContent, 10) || 0;
+      var t0 = null, DUR = 600;
+      el.textContent = '0%';
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / DUR);
+        k = 1 - Math.pow(1 - k, 3); // easeOutCubic，与进度条缓动一致
+        el.textContent = Math.round(target * k) + '%';
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  })();
 })();

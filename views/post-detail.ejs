@@ -88,7 +88,7 @@
   <section class="card reveal">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/student/posts/<%= post.id %>/comments" enctype="multipart/form-data">
+    <form method="POST" action="/student/posts/<%= post.id %>/comments" enctype="multipart/form-data" data-new-comment>
       <label>内容（不超过 300 字）</label>
       <textarea name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"></textarea>
       <div class="switch-row">
@@ -126,5 +126,5 @@
   </div>
 </div>
 
-<script src="/lightbox.js?v=4" defer></script>
+<script src="/lightbox.js?v=6" defer></script>
 <%- include('partials/footer') %>
