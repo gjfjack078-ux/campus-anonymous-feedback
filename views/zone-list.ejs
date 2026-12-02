@@ -22,7 +22,7 @@
 
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">
-      <%- icon('inbox', 48) %>
+      <%- emptyArt('post') %>
       <p>暂无帖子，来发第一帖吧。</p>
       <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
     </div>

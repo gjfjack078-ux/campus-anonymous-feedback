@@ -31,7 +31,7 @@
     <h2 class="latest-title"><%- icon('message', 18) %> 我的帖子</h2>
     <% if (myPosts.length === 0) { %>
       <div class="empty-state">
-        <%- icon('inbox', 48) %>
+        <%- emptyArt('post') %>
         <p>还没有发过帖子。</p>
         <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
       </div>

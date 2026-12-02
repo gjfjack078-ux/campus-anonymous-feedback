@@ -50,7 +50,7 @@
   <section class="card reveal">
     <h2>评论（<%= comments.length %>）</h2>
     <% if (comments.length === 0) { %>
-      <div class="comment-empty"><%- icon('message', 36) %><p>还没有评论，来说第一句吧。</p></div>
+      <div class="comment-empty"><%- emptyArt('chat', true) %><p>还没有评论，来说第一句吧。</p></div>
     <% } %>
     <% comments.forEach(function(c) { %>
       <div class="comment<%= c.is_admin_reply ? ' is-admin' : '' %>">

@@ -15,7 +15,7 @@
           <span class="post-author">发给 <%= letter.admin_display_name %></span>
           <time class="pi-time" data-time="<%= letter.created_at %>"><%= letter.created_at %></time>
         </div>
-        <span class="chip chip-zone"><%= letter.category %></span>
+        <span class="chip chip-zone<%= ({ '心理': ' cat-psy', '生活权益': ' cat-life', '学习方面': ' cat-study' })[letter.category] || '' %>"><%= letter.category %></span>
         <% if (letter.closed) { %><span class="chip chip-closed">已关闭</span><% } else { %><span class="chip chip-open">进行中</span><% } %>
         <details class="menu-pop post-menu">
           <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>

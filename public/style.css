@@ -2298,3 +2298,44 @@ html[data-theme="dark"] .spot-on:hover::after { opacity: .08; }
 /* 首页问候语：原动画用固定亮色 keyframes，深色下停用动画并改用亮紫文字 */
 html[data-theme="dark"] .student-scope .hero-title { animation: none; color: #a68eff; }
 
+
+/* ============================================================
+   ===== 空状态场景插画 + 信纸质感 + 信件类别配色 =====
+   ============================================================ */
+
+/* ---- 场景插画（icons.ejs emptyArt） ---- */
+.empty-art { display: block; margin: 0 auto 10px; width: 150px; height: 120px; color: var(--primary); }
+.empty-art.empty-art-sm { width: 116px; height: 93px; margin-bottom: 4px; }
+.ea-float { animation: ea-float 3.4s ease-in-out infinite; }
+.ea-d1 { animation-delay: .5s; }
+.ea-d2 { animation-delay: 1.6s; }
+.ea-d3 { animation-delay: 2.4s; }
+@keyframes ea-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty-art * { animation: none !important; }
+}
+
+/* ---- 信纸质感：信件对话区铺淡淡横线（像一本摊开的信纸） ---- */
+.msg-scroll {
+  background-image: repeating-linear-gradient(180deg,
+    transparent 0, transparent 27px,
+    rgba(124, 92, 255, 0.09) 27px, rgba(124, 92, 255, 0.09) 28px);
+  border-radius: 12px;
+}
+html[data-theme="dark"] .msg-scroll {
+  background-image: repeating-linear-gradient(180deg,
+    transparent 0, transparent 27px,
+    rgba(157, 134, 255, 0.13) 27px, rgba(157, 134, 255, 0.13) 28px);
+}
+
+/* ---- 信件类别配色：心理=粉 / 生活权益=绿 / 学习方面=蓝 / 其他=灰 ---- */
+.chip.cat-psy   { background: #ffe7f1; color: #e0559a; }
+.chip.cat-life  { background: #e2f5ea; color: #1e9e6e; }
+.chip.cat-study { background: #e2efff; color: #3f7ee0; }
+html[data-theme="dark"] .chip.cat-psy   { background: #3c2238; color: #ff8ac8; }
+html[data-theme="dark"] .chip.cat-life  { background: #17352c; color: #4fd6a8; }
+html[data-theme="dark"] .chip.cat-study { background: #1c2c4a; color: #6ea8ff; }
+

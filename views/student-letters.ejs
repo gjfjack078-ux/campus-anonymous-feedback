@@ -11,7 +11,7 @@
     <aside class="letter-list reveal">
       <% if (letters.length === 0) { %>
         <div class="empty-state">
-          <%- icon('envelope', 48) %>
+          <%- emptyArt('mail') %>
           <p>还没有信件，向管理员写一封吧。</p>
           <a class="btn btn-primary" href="/student/letters/new"><%- icon('pencil', 16) %> 写私密信件</a>
         </div>
@@ -25,7 +25,7 @@
                 <time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time>
               </div>
               <div class="lit-line">
-                <span class="chip chip-zone"><%= l.category %></span>
+                <span class="chip chip-zone<%= ({ '心理': ' cat-psy', '生活权益': ' cat-life', '学习方面': ' cat-study' })[l.category] || '' %>"><%= l.category %></span>
                 <% if (l.closed) { %><span class="lit-status is-closed">已关闭</span><% } %>
               </div>
               <p class="lit-last"><%= l.last_content || '' %></p>
@@ -39,7 +39,7 @@
     <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
     <section class="letter-pane" id="letterPane">
       <div class="pane-placeholder">
-        <%- icon('envelope', 48) %>
+        <%- emptyArt('mail', true) %>
         <p>选择左侧信件，在这里查看对话</p>
       </div>
     </section>
