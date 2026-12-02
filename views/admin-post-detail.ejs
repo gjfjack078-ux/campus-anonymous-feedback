@@ -8,21 +8,28 @@
       <span class="muted"><%= post.created_at %></span>
     </div>
     <p class="post-content"><%= post.content %></p>
+    <% if (post.images && post.images.length) { %>
+      <div class="image-grid">
+        <% post.images.forEach(function(img) { %>
+          <img src="<%= img %>" alt="帖子图片">
+        <% }) %>
+      </div>
+    <% } %>
     <div class="action-row">
       <% if (isFeatured) { %>
-      <form method="POST" action="/admin/posts/<%= post.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+      <form method="POST" action="/admin/posts/<%= post.id %>/unfeature" data-confirm="确认取消收藏该帖子？" data-confirm-btn="取消收藏">
         <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
         <button type="submit" class="btn-sm">取消收藏</button>
       </form>
       <% } else { %>
-      <form method="POST" action="/admin/posts/<%= post.id %>/feature" onsubmit="return confirm('确认收藏该帖子？')">
+      <form method="POST" action="/admin/posts/<%= post.id %>/feature" data-confirm="确认收藏该帖子？" data-confirm-btn="收藏">
         <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
         <button type="submit" class="btn-sm">收藏</button>
       </form>
       <% } %>
-      <form method="POST" action="/admin/posts/<%= post.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')">
+      <form method="POST" action="/admin/posts/<%= post.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除">
         <input type="hidden" name="redirect" value="/admin/posts">
-        <button type="submit" class="btn-sm">删除帖子</button>
+        <button type="submit" class="btn-sm danger">删除帖子</button>
       </form>
     </div>
   </div>
@@ -36,12 +43,19 @@
           <span class="post-author"><%= c.display_name %></span>
           <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
           <span class="muted"><%= c.created_at %></span>
-          <form method="POST" action="/admin/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')" style="display:inline;">
+          <form method="POST" action="/admin/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除" style="display:inline;">
             <input type="hidden" name="redirect" value="/admin/posts/<%= post.id %>">
-            <button type="submit" class="btn-sm">删除</button>
+            <button type="submit" class="btn-sm danger">删除</button>
           </form>
         </div>
         <p><%= c.content %></p>
+        <% if (c.images && c.images.length) { %>
+          <div class="image-grid">
+            <% c.images.forEach(function(img) { %>
+              <img src="<%= img %>" alt="评论图片">
+            <% }) %>
+          </div>
+        <% } %>
       </div>
     <% }) %>
   </div>

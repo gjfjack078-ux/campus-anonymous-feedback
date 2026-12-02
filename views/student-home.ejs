@@ -1,26 +1,51 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'has-particles' }) %>
+<canvas id="particles" class="particles-canvas"></canvas>
 <%- include('partials/student-nav') %>
 <div class="container">
-  <h1>欢迎，<%= user.realName %>（网名：<%= user.nickname || '未设置' %>）</h1>
-  <div class="card">
-    <h2>交流区</h2>
-    <p><a href="/student/zone/study">进入学习交流区</a></p>
-    <p><a href="/student/zone/life">进入生活交流区</a></p>
+  <div class="hero">
+    <div class="hero-title">欢迎，<%= user.nickname || user.realName %></div>
+    <div class="hero-sub">今天想说点什么？</div>
   </div>
-  <div class="card">
-    <h2>精选专区</h2>
-    <p><a href="/student/featured">查看管理员精选的优质帖子</a></p>
-  </div>
-  <div class="card">
-    <h2>私密信件</h2>
-    <p><a href="/student/letters/new">给指定管理员写私密信件</a> · <a href="/student/letters">查看我的信件</a></p>
-  </div>
-  <div class="card">
-    <h2>投票</h2>
-    <p><a href="/student/votes">参与投票、查看结果</a></p>
-  </div>
-  <div class="card">
-    <p class="muted">后续阶段将加入：更多功能。</p>
+
+  <div class="dashboard">
+    <a class="dash-card" href="/student/zone/study">
+      <div class="dash-icon">📚</div>
+      <div class="dash-title">学习交流区</div>
+      <div class="dash-desc">课程讨论、学习互助</div>
+    </a>
+    <a class="dash-card" href="/student/zone/life">
+      <div class="dash-icon">🌿</div>
+      <div class="dash-title">生活交流区</div>
+      <div class="dash-desc">生活分享、经验交流</div>
+    </a>
+    <a class="dash-card" href="/student/featured">
+      <div class="dash-icon">⭐</div>
+      <div class="dash-title">精选专区</div>
+      <div class="dash-desc">管理员精选的优质帖子</div>
+    </a>
+    <a class="dash-card" href="/student/favorites">
+      <div class="dash-icon">🔖</div>
+      <div class="dash-title">我的收藏</div>
+      <div class="dash-desc">我收藏过的帖子</div>
+    </a>
+    <a class="dash-card" href="/student/letters">
+      <div class="dash-icon">✉️</div>
+      <div class="dash-title">
+        私密信件
+        <% if (unreadLetters > 0) { %><span class="stat-badge"><%= unreadLetters %></span><% } %>
+      </div>
+      <div class="dash-desc"><%= unreadLetters > 0 ? '有 ' + unreadLetters + ' 条未读回复' : '给指定管理员写信反馈' %></div>
+    </a>
+    <a class="dash-card" href="/student/votes">
+      <div class="dash-icon">🗳️</div>
+      <div class="dash-title">
+        投票
+        <% if (activeVotes > 0) { %><span class="stat-badge"><%= activeVotes %></span><% } %>
+      </div>
+      <div class="dash-desc"><%= activeVotes > 0 ? '有 ' + activeVotes + ' 个投票进行中' : '查看投票与结果' %></div>
+    </a>
   </div>
 </div>
+<script src="/particles.js"></script>
+<script>initRomanticParticles('particles');</script>
 <%- include('partials/footer') %>

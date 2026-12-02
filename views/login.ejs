@@ -1,6 +1,76 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'has-line-art' }) %>
+<!-- 贴纸渐变色定义（隐藏） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="stkPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb3d9"/><stop offset="1" stop-color="#ff6ec7"/>
+    </linearGradient>
+    <linearGradient id="stkLav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d3b8ff"/><stop offset="1" stop-color="#a06cff"/>
+    </linearGradient>
+    <linearGradient id="stkMoonG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <linearGradient id="stkPetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd7e8"/><stop offset="1" stop-color="#ff8fb8"/>
+    </linearGradient>
+  </defs>
+</svg>
+<!-- 贴纸装饰：散落四周，入场弹出 + 轻轻浮动 -->
+<div class="stickers" aria-hidden="true">
+  <!-- 玫瑰花贴纸（大） -->
+  <svg class="sticker" viewBox="-20 -20 40 40" width="58" style="left:12%;top:15%;--pop:0;--rot:-8deg">
+    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" d="M-8,-10 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M1.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-2.1,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-13.9,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-17.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0"/>
+    <circle r="5.5" fill="url(#stkMoonG)" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <!-- 新月贴纸 -->
+  <svg class="sticker" viewBox="-13 -13 26 26" width="46" style="left:78%;top:11%;--pop:.15;--rot:10deg">
+    <path fill="url(#stkMoonG)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" d="M4,-10 Q-9,0 4,10 Q-1.5,0 4,-10 Z"/>
+  </svg>
+  <!-- 玫瑰花贴纸（小） -->
+  <svg class="sticker" viewBox="-20 -20 40 40" width="44" style="left:7%;top:60%;--pop:.9;--rot:14deg">
+    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" d="M-8,-10 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M1.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-2.1,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-13.9,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-17.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0"/>
+    <circle r="5.5" fill="url(#stkMoonG)" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <!-- 花瓣贴纸 x4 -->
+  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:20%;top:38%;--pop:.3;--rot:-30deg">
+    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:74%;top:30%;--pop:.45;--rot:25deg">
+    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:68%;top:64%;--pop:.6;--rot:-15deg">
+    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:26%;top:76%;--pop:.75;--rot:40deg">
+    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
+  </svg>
+  <!-- 星星贴纸 x6 -->
+  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:38%;top:9%;--pop:.5;--rot:0deg">
+    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:88%;top:50%;--pop:.65;--rot:0deg">
+    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:58%;top:85%;--pop:.8;--rot:0deg">
+    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:5%;top:34%;--pop:.95;--rot:0deg">
+    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-12 -12 24 24" width="22" style="left:45%;top:88%;--pop:1.05;--rot:0deg">
+    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+  <svg class="sticker" viewBox="-12 -12 24 24" width="22" style="left:32%;top:6%;--pop:1.15;--rot:0deg">
+    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
+  </svg>
+</div>
 <div class="container narrow">
-  <div class="card">
+  <div class="hero">
+    <div class="hero-title">校园匿名交流与意见反馈平台</div>
+    <div class="hero-sub">让每一次发声，都被温柔以待</div>
+  </div>
+  <div class="card glass-card">
     <h2>学生登录</h2>
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
     <form method="POST" action="/login">
@@ -10,7 +80,7 @@
       <input type="password" name="password" required autocomplete="current-password">
       <button type="submit" class="btn btn-primary">登录</button>
     </form>
-    <p class="muted">管理员请前往 <a href="/admin/login">管理员登录</a></p>
+    <p class="muted" style="margin-top:14px;">管理员请前往 <a href="/admin/login">管理员登录</a></p>
   </div>
 </div>
 <%- include('partials/footer') %>

@@ -115,3 +115,56 @@ CREATE TABLE IF NOT EXISTS vote_records (
   FOREIGN KEY (vote_id) REFERENCES votes(id),
   FOREIGN KEY (user_id) REFERENCES students(id)
 );
+
+-- 帖子点赞（一人一赞，重复点赞则取消）
+CREATE TABLE IF NOT EXISTS post_likes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(post_id, user_id),
+  FOREIGN KEY (post_id) REFERENCES posts(id),
+  FOREIGN KEY (user_id) REFERENCES students(id)
+);
+
+-- 帖子收藏（学生个人收藏，区别于管理员精选 featured）
+CREATE TABLE IF NOT EXISTS post_favorites (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(post_id, user_id),
+  FOREIGN KEY (post_id) REFERENCES posts(id),
+  FOREIGN KEY (user_id) REFERENCES students(id)
+);
+
+-- 帖子图片（一个帖子可有多张）
+CREATE TABLE IF NOT EXISTS post_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  file_path TEXT NOT NULL,                  -- 相对 public 的路径，如 /uploads/xxx.jpg
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (post_id) REFERENCES posts(id)
+);
+
+-- 评论图片（一个评论可有多张）
+CREATE TABLE IF NOT EXISTS comment_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  comment_id INTEGER NOT NULL,
+  file_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (comment_id) REFERENCES comments(id)
+);
+
+-- 举报（学生举报帖子或评论，管理员处理）
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  target_type TEXT NOT NULL,                -- post / comment
+  target_id INTEGER NOT NULL,
+  reporter_user_id INTEGER NOT NULL,
+  reason TEXT NOT NULL,                     -- 举报原因
+  status TEXT NOT NULL DEFAULT 'pending',   -- pending=待处理 / handled=已处理 / dismissed=已驳回
+  handled_by_admin_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (reporter_user_id) REFERENCES students(id)
+);

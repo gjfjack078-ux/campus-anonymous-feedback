@@ -1,24 +1,34 @@
 <%- include('partials/header') %>
 <%- include('partials/student-nav') %>
 <div class="container">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h1 style="margin:0;"><%= title %></h1>
-    <a href="/student/posts/new?zone=<%= zone %>" class="btn">发帖</a>
+  <div class="page-head">
+    <h1><%= title %></h1>
+    <a href="/student/posts/new?zone=<%= zone %>" class="btn">＋ 发帖</a>
   </div>
 
+  <form class="search-bar" method="GET" action="/student/search">
+    <input type="search" name="q" placeholder="搜索帖子内容…">
+    <input type="hidden" name="zone" value="<%= zone %>">
+    <button type="submit" class="btn">搜索</button>
+  </form>
+
   <% if (posts.length === 0) { %>
-    <div class="card"><p class="muted">暂无帖子，来发第一帖吧。</p></div>
+    <div class="card empty-state">
+      <div class="empty-icon">💬</div>
+      <p>暂无帖子，来发第一帖吧。</p>
+    </div>
   <% } %>
 
   <% posts.forEach(function(p) { %>
-    <div class="card">
+    <a class="list-card" href="/student/posts/<%= p.id %>">
       <div class="post-head">
         <span class="post-author"><%= p.display_name %></span>
-        <span class="muted"><%= p.created_at %> · <%= p.comment_count %> 条评论</span>
+        <span class="muted"><%= p.created_at %></span>
+        <span class="muted">💬 <%= p.comment_count %></span>
+        <span class="muted">❤️ <%= p.like_count %></span>
       </div>
-      <p class="post-content"><%= p.content %></p>
-      <a href="/student/posts/<%= p.id %>">查看详情</a>
-    </div>
+      <p class="clamp"><%= p.content %></p>
+    </a>
   <% }) %>
 </div>
 <%- include('partials/footer') %>

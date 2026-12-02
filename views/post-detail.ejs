@@ -6,12 +6,50 @@
       <span class="post-author"><%= post.display_name %></span>
       <span class="muted"><%= post.created_at %></span>
       <% if (isOwner) { %>
-        <form method="POST" action="/student/posts/<%= post.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')" style="display:inline;">
-          <button type="submit" class="btn-sm">删除帖子</button>
+        <form method="POST" action="/student/posts/<%= post.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除" style="display:inline;">
+          <button type="submit" class="btn-sm danger">删除帖子</button>
         </form>
       <% } %>
     </div>
     <p class="post-content"><%= post.content %></p>
+
+    <% if (post.images && post.images.length) { %>
+      <div class="image-grid">
+        <% post.images.forEach(function(img) { %>
+          <img src="<%= img %>" alt="帖子图片">
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="post-actions">
+      <form method="POST" action="/student/posts/<%= post.id %>/like">
+        <input type="hidden" name="redirect" value="/student/posts/<%= post.id %>">
+        <button type="submit" class="like-btn <%= post.liked_by_me ? 'active' : '' %>">
+          <%= post.liked_by_me ? '❤️' : '🤍' %> 点赞 <%= post.like_count %>
+        </button>
+      </form>
+      <form method="POST" action="/student/posts/<%= post.id %>/favorite">
+        <input type="hidden" name="redirect" value="/student/posts/<%= post.id %>">
+        <button type="submit" class="favorite-btn <%= post.favorited_by_me ? 'active' : '' %>">
+          <%= post.favorited_by_me ? '⭐' : '☆' %> 收藏 <%= post.favorite_count %>
+        </button>
+      </form>
+
+      <details class="report-box">
+        <summary>举报</summary>
+        <form method="POST" action="/student/posts/<%= post.id %>/report">
+          <select name="reason" required>
+            <option value="">选择举报原因</option>
+            <option>垃圾广告</option>
+            <option>人身攻击</option>
+            <option>色情低俗</option>
+            <option>违法违规</option>
+            <option>其他</option>
+          </select>
+          <button type="submit" class="btn-sm danger">提交举报</button>
+        </form>
+      </details>
+    </div>
   </div>
 
   <div class="card">
@@ -24,12 +62,35 @@
           <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
           <span class="muted"><%= c.created_at %></span>
           <% if (c.canDelete) { %>
-            <form method="POST" action="/student/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')" style="display:inline;">
+            <form method="POST" action="/student/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除" style="display:inline;">
               <button type="submit" class="btn-sm">删除</button>
             </form>
           <% } %>
         </div>
         <p><%= c.content %></p>
+        <% if (c.images && c.images.length) { %>
+          <div class="image-grid">
+            <% c.images.forEach(function(img) { %>
+              <img src="<%= img %>" alt="评论图片">
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="post-actions">
+          <details class="report-box">
+            <summary>举报</summary>
+            <form method="POST" action="/student/comments/<%= c.id %>/report">
+              <select name="reason" required>
+                <option value="">选择举报原因</option>
+                <option>垃圾广告</option>
+                <option>人身攻击</option>
+                <option>色情低俗</option>
+                <option>违法违规</option>
+                <option>其他</option>
+              </select>
+              <button type="submit" class="btn-sm danger">提交举报</button>
+            </form>
+          </details>
+        </div>
       </div>
     <% }) %>
   </div>
@@ -37,10 +98,12 @@
   <div class="card">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/student/posts/<%= post.id %>/comments">
+    <form method="POST" action="/student/posts/<%= post.id %>/comments" enctype="multipart/form-data">
       <label>内容（不超过 300 字）</label>
-      <textarea name="content" maxlength="300" rows="3" required></textarea>
+      <textarea name="content" maxlength="300" data-max="300" rows="3" required></textarea>
       <label class="radio"><input type="checkbox" name="is_anonymous" value="1" checked> 匿名评论</label>
+      <label>添加图片（可选，最多 9 张）</label>
+      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
       <button type="submit" class="btn btn-primary">发表评论</button>
     </form>
   </div>

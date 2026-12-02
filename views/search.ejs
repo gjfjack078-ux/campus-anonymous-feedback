@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav') %>
+<div class="container">
+  <h1>搜索帖子</h1>
+
+  <form class="search-bar" method="GET" action="/student/search">
+    <input type="search" name="q" value="<%= q %>" placeholder="搜索帖子内容…">
+    <select name="zone">
+      <option value="">全部区域</option>
+      <option value="study" <%= zone === 'study' ? 'selected' : '' %>>学习交流区</option>
+      <option value="life" <%= zone === 'life' ? 'selected' : '' %>>生活交流区</option>
+    </select>
+    <button type="submit" class="btn">搜索</button>
+  </form>
+
+  <p class="muted">共找到 <%= posts.length %> 条结果</p>
+
+  <% if (posts.length === 0) { %>
+    <div class="card empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>没有找到相关帖子，换个关键词试试。</p>
+    </div>
+  <% } %>
+
+  <% posts.forEach(function(p) { %>
+    <a class="list-card" href="/student/posts/<%= p.id %>">
+      <div class="post-head">
+        <span class="post-author"><%= p.display_name %></span>
+        <span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
+        <span class="muted"><%= p.created_at %></span>
+        <span class="muted">💬 <%= p.comment_count %></span>
+        <span class="muted">❤️ <%= p.like_count %></span>
+      </div>
+      <p class="clamp"><%= p.content %></p>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>
