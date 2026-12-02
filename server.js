@@ -138,6 +138,19 @@ function safeRedirect(target, fallback) {
   return (typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') && !target.includes('\\')) ? target : fallback;
 }
 
+// 帖子表情回应的六个可选表情（白名单，防止任意字符入库；顺序即页面展示顺序）
+const REACTION_EMOJIS = ['😂', '❤️', '👍', '😮', '😢', '🔥'];
+
+// 组装某帖子的表情回应数据：六个表情各自计数 + 当前用户已点选列表
+function postReactionData(postId, userId) {
+  const counts = {};
+  REACTION_EMOJIS.forEach(function (e) { counts[e] = 0; });
+  db.prepare('SELECT emoji, COUNT(*) AS c FROM post_reactions WHERE post_id = ? GROUP BY emoji').all(postId)
+    .forEach(function (r) { if (counts[r.emoji] !== undefined) counts[r.emoji] = r.c; });
+  const mine = db.prepare('SELECT emoji FROM post_reactions WHERE post_id = ? AND student_id = ?').all(postId, userId).map(r => r.emoji);
+  return { counts, mine };
+}
+
 // 组装学生端帖子详情视图数据：只暴露必要字段，不把 user_id 传给视图层
 function buildPostDetail(postId, user) {
   const rawPost = db.prepare('SELECT * FROM posts WHERE id = ? AND deleted_at IS NULL').get(postId);
@@ -152,7 +165,8 @@ function buildPostDetail(postId, user) {
       is_anonymous: rawPost.is_anonymous, display_name: rawPost.display_name, created_at: rawPost.created_at,
       images: postImages, like_count: likeCount, favorite_count: favoriteCount,
       liked_by_me: !!db.prepare('SELECT id FROM post_likes WHERE post_id = ? AND user_id = ?').get(postId, user.id),
-      favorited_by_me: !!db.prepare('SELECT id FROM post_favorites WHERE post_id = ? AND user_id = ?').get(postId, user.id)
+      favorited_by_me: !!db.prepare('SELECT id FROM post_favorites WHERE post_id = ? AND user_id = ?').get(postId, user.id),
+      reactions: postReactionData(postId, user.id)
     },
     isOwner: rawPost.user_id === user.id,
     comments: rawComments.map(c => ({
@@ -581,6 +595,23 @@ app.post('/api/student/posts/:id/favorite', requireStudent, requirePasswordChang
   }
   const count = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE post_id = ?').get(id).c;
   res.json({ ok: true, active: !existing, count });
+});
+
+// 表情回应切换 JSON 接口：同一表情再点一次取消；返回六表情最新计数与当前用户已选列表
+app.post('/api/student/posts/:id/react/:emoji', requireStudent, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const emoji = str(req.params.emoji);
+  const post = db.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
+  if (!post) return res.status(404).json({ ok: false });
+  if (!REACTION_EMOJIS.includes(emoji)) return res.status(400).json({ ok: false });
+  const existing = db.prepare('SELECT id FROM post_reactions WHERE post_id = ? AND student_id = ? AND emoji = ?')
+    .get(id, req.session.user.id, emoji);
+  if (existing) {
+    db.prepare('DELETE FROM post_reactions WHERE id = ?').run(existing.id);
+  } else {
+    db.prepare('INSERT INTO post_reactions (post_id, student_id, emoji) VALUES (?, ?, ?)').run(id, req.session.user.id, emoji);
+  }
+  res.json({ ok: true, ...postReactionData(id, req.session.user.id) });
 });
 app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res) => {
   const { page, limit, offset } = listPage(req);

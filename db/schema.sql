@@ -177,3 +177,15 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
   FOREIGN KEY (reporter_user_id) REFERENCES students(id)
 );
+
+-- 帖子表情回应（一人对每个表情只能回应一次，再次点击则取消）
+CREATE TABLE IF NOT EXISTS post_reactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id INTEGER NOT NULL,
+  student_id INTEGER NOT NULL,
+  emoji TEXT NOT NULL,                      -- 😂 ❤️ 👍 😮 😢 🔥
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(post_id, student_id, emoji),
+  FOREIGN KEY (post_id) REFERENCES posts(id),
+  FOREIGN KEY (student_id) REFERENCES students(id)
+);

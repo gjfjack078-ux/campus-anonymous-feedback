@@ -45,6 +45,15 @@
         <span class="act-ic"><%- icon('star', 18, post.favorited_by_me ? 'is-fill' : '') %></span><span class="num"><%= post.favorite_count %></span> 收藏
       </button>
     </div>
+
+    <!-- 表情回应：点击切换，再点一次取消（计数与选中态由接口返回局部刷新） -->
+    <div class="reaction-row" data-reactions="<%= post.id %>">
+      <% Object.keys(post.reactions.counts).forEach(function(e) { %>
+        <button type="button" class="react-btn<%= post.reactions.mine.indexOf(e) > -1 ? ' on' : '' %>" data-react="<%= e %>" aria-pressed="<%= post.reactions.mine.indexOf(e) > -1 ? 'true' : 'false' %>" aria-label="回应 <%= e %>">
+          <span class="rc-emoji"><%= e %></span><span class="rc-count"><%= post.reactions.counts[e] || '' %></span>
+        </button>
+      <% }) %>
+    </div>
   </article>
 
   <section class="card reveal">

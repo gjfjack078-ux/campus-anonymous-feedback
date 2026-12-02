@@ -234,6 +234,40 @@
   document.querySelectorAll('[data-like]').forEach(function (b) { bindToggleBtn(b, 'like'); });
   document.querySelectorAll('[data-favorite]').forEach(function (b) { bindToggleBtn(b, 'favorite'); });
 
+  /* ---------- 帖子详情：表情回应切换（局部刷新计数与选中态） ---------- */
+  document.querySelectorAll('.reaction-row').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      var btn = e.target.closest('.react-btn');
+      if (!btn || row.__busy) return;
+      var emoji = btn.getAttribute('data-react');
+      if (!emoji) return;
+      row.__busy = true;
+      fetch('/api/student/posts/' + row.getAttribute('data-reactions') + '/react/' + encodeURIComponent(emoji), { method: 'POST' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) throw new Error('bad');
+          row.querySelectorAll('.react-btn').forEach(function (b) {
+            var em = b.getAttribute('data-react');
+            var c = (d.counts && d.counts[em]) || 0;
+            var cnt = b.querySelector('.rc-count');
+            if (cnt) cnt.textContent = c > 0 ? c : '';
+            var on = (d.mine || []).indexOf(em) > -1;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          // 被点的表情做个小弹跳
+          var ic = btn.querySelector('.rc-emoji');
+          if (ic && !reduced) {
+            ic.classList.remove('bump');
+            void ic.offsetWidth;
+            ic.classList.add('bump');
+          }
+        })
+        .catch(function () { showToast('操作失败，请重试'); })
+        .then(function () { row.__busy = false; });
+    });
+  });
+
   /* ---------- 举报模态框 ---------- */
   var reportModal = document.getElementById('reportModal');
   var reportForm = document.getElementById('reportForm');
