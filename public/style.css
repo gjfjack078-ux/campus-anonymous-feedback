@@ -771,22 +771,15 @@ html.font-fallback .page-auth .brand-name {
   color: #b9b3d6;
   pointer-events: none;
   line-height: 1;
-  transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease;
+  transition: opacity .25s ease, visibility .25s ease, color .2s ease;
 }
-/* 输入标签浮动（has-value 由 JS 兜底：自动填充不会触发 :placeholder-shown 变化） */
+/* 输入标签：输入内容后淡出消失（has-value 由 JS 兜底：自动填充不触发 :placeholder-shown） */
 .float-field input:focus ~ .float-label,
 .float-field input:not(:placeholder-shown) ~ .float-label,
 .float-field.has-value .float-label,
 .float-field input:-webkit-autofill ~ .float-label {
-  top: 9px;
-  font-size: 11px;
-  color: var(--primary);
-  transform: none;
-}
-.float-field input:focus,
-.float-field input:not(:placeholder-shown),
-.float-field.has-value input {
-  padding-top: 12px;
+  opacity: 0;
+  visibility: hidden;
 }
 
 /* 按钮周期性扫光（低调柔和，6 秒一轮）+ 点击水波纹 */
