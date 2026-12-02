@@ -2339,3 +2339,30 @@ html[data-theme="dark"] .chip.cat-psy   { background: #3c2238; color: #ff8ac8; }
 html[data-theme="dark"] .chip.cat-life  { background: #17352c; color: #4fd6a8; }
 html[data-theme="dark"] .chip.cat-study { background: #1c2c4a; color: #6ea8ff; }
 
+
+/* ============================================================
+   ===== 首页热帖榜（近 7 天 点赞+评论 Top3，金银铜序号） =====
+   ============================================================ */
+.hot-col {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px; box-shadow: 0 2px 10px rgba(60, 45, 120, 0.05);
+  margin-top: 26px;
+}
+.hot-col .latest-title .icn { color: #f5a623; }
+.hot-rank {
+  flex: none; width: 24px; height: 24px; margin-top: 2px; border-radius: 8px;
+  display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  font-family: var(--font-title);
+}
+.hot-rank-1 { background: linear-gradient(135deg, #ffd76e, #f5a623); color: #6b4300; box-shadow: 0 2px 8px rgba(245, 166, 35, 0.35); }
+.hot-rank-2 { background: linear-gradient(135deg, #e8eaf1, #b9bfd1); color: #4a4f63; box-shadow: 0 2px 8px rgba(150, 158, 180, 0.3); }
+.hot-rank-3 { background: linear-gradient(135deg, #f0c3a0, #d2946a); color: #5f3512; box-shadow: 0 2px 8px rgba(210, 148, 106, 0.3); }
+.hot-stats { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: var(--text-muted); font-size: 12px; }
+.hot-stats .hs-num { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.hot-stats .hs-num .icn { color: #b3aecb; }
+
+/* 深色模式：银牌底色换深色系，金色铜牌保持 */
+html[data-theme="dark"] .hot-col .latest-title .icn { color: #f0b45c; }
+html[data-theme="dark"] .hot-rank-2 { background: linear-gradient(135deg, #4a4763, #33304a); color: #c6c3dd; }
+html[data-theme="dark"] .hot-stats .hs-num .icn { color: #6d6790; }
+

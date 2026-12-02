@@ -341,7 +341,19 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
     WHERE l.sender_user_id = ? AND l.deleted_by_student = 0
     ORDER BY l.id DESC LIMIT 3
   `).all(req.session.user.id);
-  res.render('student-home', { user: req.session.user, title: '平台首页', unreadLetters, activeVotes, latestPosts, myLetters });
+  // 本周热帖：近 7 天按「点赞 + 评论」热度取前 3（无数据时首页不展示该区块）
+  const hotPosts = db.prepare(`
+    SELECT * FROM (
+      SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+        (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
+        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count
+      FROM posts p
+      WHERE p.deleted_at IS NULL AND p.created_at >= datetime('now', 'localtime', '-7 day')
+    )
+    ORDER BY (like_count + comment_count) DESC, id DESC
+    LIMIT 3
+  `).all();
+  res.render('student-home', { user: req.session.user, title: '平台首页', unreadLetters, activeVotes, latestPosts, myLetters, hotPosts });
 });
 
 // 列表排序白名单：仅调整 ORDER BY（URL 参数 sort：new / comments / likes）

@@ -65,6 +65,26 @@
     </a>
   </div>
 
+  <% if (hotPosts.length > 0) { %>
+  <!-- 本周热帖：近 7 天点赞 + 评论最多的 3 篇（金银铜序号） -->
+  <section class="hot-col reveal">
+    <h2 class="latest-title"><%- icon('flame', 18) %> 本周热帖</h2>
+    <% hotPosts.forEach(function(p, i) { %>
+      <a class="latest-item" href="/student/posts/<%= p.id %>">
+        <span class="hot-rank hot-rank-<%= i + 1 %>"><%= i + 1 %></span>
+        <div class="li-body">
+          <p class="li-content"><%= p.content %></p>
+          <div class="hot-stats">
+            <span class="chip chip-zone"><%= p.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
+            <span class="hs-num"><%- icon('heart', 14) %> <%= p.like_count %></span>
+            <span class="hs-num"><%- icon('message', 14) %> <%= p.comment_count %></span>
+          </div>
+        </div>
+      </a>
+    <% }) %>
+  </section>
+  <% } %>
+
   <!-- 最新动态：左最新帖子 / 右我的信件 -->
   <section class="latest-grid">
     <div class="latest-col">
