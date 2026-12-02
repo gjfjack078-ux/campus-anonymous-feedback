@@ -6,10 +6,34 @@
   <title><%= title %></title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css">
   <script src="/main.js" defer></script>
+  <script>
+  // 霞鹜文楷：改为从 CDN 拉取样式并注入 font-display:swap；
+  // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体，避免字体跳变
+  (function () {
+    var url = 'https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css';
+    var styleEl = null;
+    fetch(url, { mode: 'cors' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (text) {
+        styleEl = document.createElement('style');
+        styleEl.textContent = text.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;');
+        document.head.appendChild(styleEl);
+      })
+      .catch(function () { /* 样式取不到：交给超时降级 */ });
+    setTimeout(function () {
+      var ok = false;
+      try { ok = document.fonts && document.fonts.check('16px "LXGW WenKai"'); } catch (e) { ok = false; }
+      if (!ok) {
+        if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+        document.documentElement.classList.add('font-fallback');
+      }
+    }, 1500);
+  })();
+  </script>
 </head>
 <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+  <% if (typeof hideNav === 'undefined' || !hideNav) { %>
   <div class="topbar">
     <div class="brand">校园匿名交流与意见反馈平台</div>
     <% if (user) { %>
@@ -19,3 +43,4 @@
       </div>
     <% } %>
   </div>
+  <% } %>

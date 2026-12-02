@@ -1,86 +1,84 @@
-<%- include('partials/header', { bodyClass: 'has-line-art' }) %>
-<!-- 贴纸渐变色定义（隐藏） -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="stkPink" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffb3d9"/><stop offset="1" stop-color="#ff6ec7"/>
-    </linearGradient>
-    <linearGradient id="stkLav" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d3b8ff"/><stop offset="1" stop-color="#a06cff"/>
-    </linearGradient>
-    <linearGradient id="stkMoonG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd166"/>
-    </linearGradient>
-    <linearGradient id="stkPetal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd7e8"/><stop offset="1" stop-color="#ff8fb8"/>
-    </linearGradient>
-  </defs>
-</svg>
-<!-- 贴纸装饰：散落四周，入场弹出 + 轻轻浮动 -->
-<div class="stickers" aria-hidden="true">
-  <!-- 玫瑰花贴纸（大） -->
-  <svg class="sticker" viewBox="-20 -20 40 40" width="58" style="left:12%;top:15%;--pop:0;--rot:-8deg">
-    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" d="M-8,-10 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M1.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-2.1,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-13.9,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-17.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0"/>
-    <circle r="5.5" fill="url(#stkMoonG)" stroke="#fff" stroke-width="2"/>
-  </svg>
-  <!-- 新月贴纸 -->
-  <svg class="sticker" viewBox="-13 -13 26 26" width="46" style="left:78%;top:11%;--pop:.15;--rot:10deg">
-    <path fill="url(#stkMoonG)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" d="M4,-10 Q-9,0 4,10 Q-1.5,0 4,-10 Z"/>
-  </svg>
-  <!-- 玫瑰花贴纸（小） -->
-  <svg class="sticker" viewBox="-20 -20 40 40" width="44" style="left:7%;top:60%;--pop:.9;--rot:14deg">
-    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" d="M-8,-10 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M1.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-2.1,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-13.9,8.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 M-17.5,-3.1 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0"/>
-    <circle r="5.5" fill="url(#stkMoonG)" stroke="#fff" stroke-width="2"/>
-  </svg>
-  <!-- 花瓣贴纸 x4 -->
-  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:20%;top:38%;--pop:.3;--rot:-30deg">
-    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:74%;top:30%;--pop:.45;--rot:25deg">
-    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:68%;top:64%;--pop:.6;--rot:-15deg">
-    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-10 -17 20 22" width="34" style="left:26%;top:76%;--pop:.75;--rot:40deg">
-    <path fill="url(#stkPetal)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,3 Q-8,-4 0,-15 Q8,-4 0,3 Z"/>
-  </svg>
-  <!-- 星星贴纸 x6 -->
-  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:38%;top:9%;--pop:.5;--rot:0deg">
-    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:88%;top:50%;--pop:.65;--rot:0deg">
-    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:58%;top:85%;--pop:.8;--rot:0deg">
-    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-12 -12 24 24" width="28" style="left:5%;top:34%;--pop:.95;--rot:0deg">
-    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-12 -12 24 24" width="22" style="left:45%;top:88%;--pop:1.05;--rot:0deg">
-    <path fill="url(#stkPink)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
-  <svg class="sticker" viewBox="-12 -12 24 24" width="22" style="left:32%;top:6%;--pop:1.15;--rot:0deg">
-    <path fill="url(#stkLav)" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10 Z"/>
-  </svg>
+<%- include('partials/header', { bodyClass: 'page-auth', hideNav: true }) %>
+<!-- 极光背景：三个缓慢漂移呼吸的柔和光斑 -->
+<div class="aurora" aria-hidden="true">
+  <div class="aurora-blob aurora-blob-1"></div>
+  <div class="aurora-blob aurora-blob-2"></div>
+  <div class="aurora-blob aurora-blob-3"></div>
 </div>
-<div class="container narrow">
-  <div class="hero">
-    <div class="hero-title">校园匿名交流与意见反馈平台</div>
-    <div class="hero-sub">让每一次发声，都被温柔以待</div>
-  </div>
-  <div class="card glass-card">
-    <h2>学生登录</h2>
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/login">
-      <label>学号</label>
-      <input type="text" name="student_no" required autocomplete="username">
-      <label>密码</label>
-      <input type="password" name="password" required autocomplete="current-password">
-      <button type="submit" class="btn btn-primary">登录</button>
+<!-- 微粒层：被温柔接住的声音 -->
+<canvas id="authParticles" class="auth-particles" aria-hidden="true"></canvas>
+
+<main class="auth-wrap">
+  <!-- 品牌区：纸飞机 + 平台名 + 副标语 -->
+  <section class="auth-brand">
+    <div class="brand-icon a-in" style="animation-delay:0ms">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 2 11 13"/>
+        <path d="M22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </div>
+    <h1 class="brand-name a-in" style="animation-delay:80ms">校园匿名交流与意见反馈平台</h1>
+    <p class="brand-tagline a-in" style="animation-delay:160ms">让每一次发声，都被温柔以待</p>
+  </section>
+
+  <!-- 登录卡片 -->
+  <div class="auth-card a-in" style="animation-delay:240ms">
+    <div class="role-switch">
+      <a class="role-tab is-active" href="/login">学生登录</a>
+      <a class="role-tab" href="/admin/login">管理员登录</a>
+    </div>
+
+    <form method="POST" action="/login" class="auth-form a-in" style="animation-delay:320ms">
+      <div class="auth-field">
+        <span class="field-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="4" width="22" height="16" rx="2"/>
+            <line x1="1" y1="10" x2="23" y2="10"/>
+          </svg>
+        </span>
+        <input type="text" name="student_no" id="loginStudentNo" placeholder="学号" required autocomplete="username" autofocus>
+      </div>
+      <div class="auth-field<%= error ? ' is-error' : '' %>">
+        <span class="field-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <input type="password" name="password" placeholder="密码" required autocomplete="current-password">
+        <button type="button" class="pw-toggle" aria-label="显示密码">
+          <svg class="icon-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+      </div>
+      <% if (error) { %>
+        <p class="field-error" role="alert"><%= error %></p>
+      <% } %>
+      <button type="submit" class="auth-submit">登录</button>
     </form>
-    <p class="muted" style="margin-top:14px;">管理员请前往 <a href="/admin/login">管理员登录</a></p>
+    <p class="auth-hint">首次登录请使用初始密码，系统会引导你修改</p>
   </div>
-</div>
+</main>
+
+<script src="/login-particles.js" defer></script>
+<script>
+// 密码显示 / 隐藏
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var input = btn.parentElement.querySelector('input');
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.classList.toggle('is-shown', show);
+    btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  });
+});
+</script>
 <%- include('partials/footer') %>
