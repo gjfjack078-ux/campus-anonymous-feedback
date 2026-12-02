@@ -15,7 +15,7 @@
     <% votes.forEach(function(v) { %>
       <a class="vote-card<%= v.status === 'active' ? ' is-active' : '' %> reveal" href="/student/votes/<%= v.id %>">
         <div class="vc-body">
-          <div class="vc-title"><%= v.title %><% if (v.voted) { %><span class="chip chip-zone">已投票</span><% } %></div>
+          <div class="vc-title"><%= v.title %><% if (v.voted) { %><span class="status-badge st-voted">已投票</span><% } %></div>
           <div class="vc-status">
             <% if (v.status === 'pending') { %><span class="vs-dot vs-pending"></span><span>未开始</span><% } %>
             <% if (v.status === 'active') { %><span class="vs-dot vs-active"></span><span>进行中</span><% } %>

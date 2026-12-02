@@ -1,12 +1,10 @@
-<%- include('partials/header', { bodyClass: 'page-auth' }) %>
-<!-- 极光光斑层（与登录页同款） -->
+<%- include('partials/header', { bodyClass: 'page-auth page-auth-lite' }) %>
+<!-- 内页弱化背景：只保留很淡的极光光斑（去掉登录页的微粒/流星/纸飞机层） -->
 <div class="aurora" aria-hidden="true">
   <div class="aurora-blob aurora-blob-1"></div>
   <div class="aurora-blob aurora-blob-2"></div>
   <div class="aurora-blob aurora-blob-3"></div>
 </div>
-<!-- 微粒层画布（login-particles.js，含流星与纸飞机巡航） -->
-<canvas id="authParticles" class="auth-particles" aria-hidden="true"></canvas>
 <%- include('partials/student-nav', { active: 'home' }) %>
 <div class="container">
   <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板） -->
@@ -104,5 +102,4 @@
 
   <footer class="page-footer">© 2026 校园匿名交流与意见反馈平台 · 让每一次发声都被温柔以待</footer>
 </div>
-<script src="/login-particles.js?v=3"></script>
 <%- include('partials/footer') %>

@@ -1,0 +1,7 @@
+<%
+// 「加载更多」用的帖子卡片片段：只输出一张张 post-item，不含整页布局。
+// 由 server.js 的 sendPostItems 渲染为 JSON.html 返回给前端追加。
+%>
+<% posts.forEach(function(p) { %>
+<%- include('post-item', { p: p, showZone: (typeof showZone !== 'undefined' ? showZone : false), isFeatured: (typeof isFeatured !== 'undefined' ? isFeatured : false) }) %>
+<% }) %>

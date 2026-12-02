@@ -252,40 +252,83 @@
     });
   }
 
-  /* ---------- 图片选择预览：缩略图 + 每张右上角删除按钮 ---------- */
-  document.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
+  /* ---------- 图片：客户端压缩 + 尺寸提示 + 缩略图预览 + 删除 ---------- */
+  // 对较大图片（JPEG/PNG）在浏览器内压缩到最长边 1600px、JPEG 质量 0.82，减少上传体积。
+  function compressImage(file) {
+    return new Promise(function (resolve) {
+      if (file.size <= 1.5 * 1024 * 1024) return resolve(file);
+      if (file.type !== 'image/jpeg' && file.type !== 'image/png') return resolve(file);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var MAX = 1600;
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (w <= MAX && h <= MAX) return resolve(file);
+        var scale = Math.min(1, MAX / Math.max(w, h));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) {
+          if (!blob || blob.size >= file.size) return resolve(file); // 压缩无收益则保留原图
+          resolve(new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+        }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  function renderPreview(input) {
+    var wrap = input.__previewWrap;
+    var files = Array.prototype.slice.call(input.files || []);
+    wrap.hidden = files.length === 0;
+    wrap.innerHTML = '';
+    files.forEach(function (f, i) {
+      var url = URL.createObjectURL(f);
+      var cell = document.createElement('div');
+      cell.className = 'preview-cell';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = '第 ' + (i + 1) + ' 张预览';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'preview-del';
+      del.setAttribute('aria-label', '删除这张图片');
+      del.innerHTML = '<svg class="icn" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      del.addEventListener('click', function () {
+        var dt = new DataTransfer();
+        Array.prototype.slice.call(input.files || []).forEach(function (keep, j) {
+          if (j !== i) dt.items.add(keep);
+        });
+        input.files = dt.files;
+        renderPreview(input);
+      });
+      cell.appendChild(img);
+      cell.appendChild(del);
+      wrap.appendChild(cell);
+    });
+  }
+
+  document.querySelectorAll('input[type="file"][accept*="image"]').forEach(function (input) {
     var wrap = document.createElement('div');
     wrap.className = 'preview-grid';
     wrap.hidden = true;
     input.insertAdjacentElement('afterend', wrap);
+    input.__previewWrap = wrap;
+    // 尺寸提示
+    var hint = document.createElement('div');
+    hint.className = 'hint-upload';
+    hint.textContent = '单张最大 5MB，最多 9 张；较大图片会自动压缩后再上传。';
+    wrap.insertAdjacentElement('afterend', hint);
     input.addEventListener('change', function () {
       var files = Array.prototype.slice.call(input.files || []);
-      wrap.hidden = files.length === 0;
-      wrap.innerHTML = '';
-      files.forEach(function (f, i) {
-        var url = URL.createObjectURL(f);
-        var cell = document.createElement('div');
-        cell.className = 'preview-cell';
-        var img = document.createElement('img');
-        img.src = url;
-        img.alt = '第 ' + (i + 1) + ' 张预览';
-        var del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'preview-del';
-        del.setAttribute('aria-label', '删除这张图片');
-        del.innerHTML = '<svg class="icn" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-        del.addEventListener('click', function () {
-          // 通过 DataTransfer 从 input.files 里移除该文件
-          var dt = new DataTransfer();
-          Array.prototype.slice.call(input.files || []).forEach(function (keep, j) {
-            if (j !== i) dt.items.add(keep);
-          });
-          input.files = dt.files;
-          input.dispatchEvent(new Event('change'));
-        });
-        cell.appendChild(img);
-        cell.appendChild(del);
-        wrap.appendChild(cell);
+      Promise.all(files.map(compressImage)).then(function (out) {
+        var dt = new DataTransfer();
+        out.forEach(function (f) { dt.items.add(f); });
+        input.files = dt.files;
+        renderPreview(input);
       });
     });
   });
@@ -335,12 +378,10 @@
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-ajax-form')) return;
     if (form.dataset.ajaxSkip === '1') { delete form.dataset.ajaxSkip; return; }
     e.preventDefault();
-    var body = new URLSearchParams();
-    new FormData(form).forEach(function (v, k) { body.append(k, v); });
+    // 用 FormData 直接提交，自动携带图片文件（multipart）
     fetch(form.getAttribute('action'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: body.toString()
+      body: new FormData(form)
     })
       .then(function (r) { return r.text(); })
       .then(function (html) {
@@ -396,6 +437,54 @@
       });
     });
   });
+
+  /* ---------- 投票倒计时：精确到 分/秒，每秒刷新 ---------- */
+  function tickCountdown(el) {
+    var end = new Date(String(el.getAttribute('data-end')).replace(' ', 'T'));
+    var ms = end.getTime() - Date.now();
+    if (ms <= 0) { el.textContent = '已结束'; return; }
+    var s = Math.floor(ms / 1000);
+    var d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    el.textContent = d + ' 天 ' + h + ' 时 ' + m + ' 分 ' + s + ' 秒';
+  }
+  document.querySelectorAll('.cd[data-end]').forEach(function (el) {
+    tickCountdown(el);
+    setInterval(function () { tickCountdown(el); }, 1000);
+  });
+
+  /* ---------- 「加载更多」：fetch 下一页帖子卡片并追加 ---------- */
+  function bindLoadMore(btn) {
+    if (!btn || btn.__bound) return;
+    btn.__bound = true;
+    btn.addEventListener('click', function () {
+      var page = parseInt(btn.getAttribute('data-page'), 10) || 1;
+      var url = new URL(window.location.href);
+      url.searchParams.set('page', page + 1);
+      url.searchParams.set('partial', '1');
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+      fetch(url.toString())
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(function (d) {
+          var wrap = btn.parentNode;
+          var list = document.querySelector('.post-list');
+          if (list && d.html) {
+            list.insertAdjacentHTML('beforeend', d.html);
+            refreshTimes();
+          }
+          if (d.hasMore) {
+            btn.setAttribute('data-page', page + 1);
+          } else {
+            wrap.remove();
+          }
+        })
+        .catch(function () { showToast('加载失败，请重试'); })
+        .then(function () { btn.classList.remove('is-loading'); btn.disabled = false; });
+    });
+  }
+  document.querySelectorAll('.load-more').forEach(bindLoadMore);
 
   /* ---------- 回到顶部浮动按钮（滚动超过一屏才出现） ---------- */
   var topBtn = document.createElement('button');

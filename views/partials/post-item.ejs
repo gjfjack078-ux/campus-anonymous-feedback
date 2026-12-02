@@ -21,6 +21,7 @@
     <div class="pi-stats">
       <span><%- icon('message', 15) %><%= p.comment_count %></span>
       <% if (typeof p.like_count !== 'undefined') { %><span><%- icon('heart', 15) %><%= p.like_count %></span><% } %>
+      <% if (p.first_image) { %><span class="pi-has-img"><%- icon('image', 14) %> 图</span><% } %>
     </div>
   </div>
   <% if (p.first_image) { %>

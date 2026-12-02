@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav', { active: 'me' }) %>
+<div class="container">
+  <div class="page-title reveal">
+    <h1>我的</h1>
+  </div>
+
+  <!-- 身份卡片 -->
+  <section class="card me-card reveal">
+    <div class="me-id">
+      <%- avatarHTML(user.nickname || user.realName, 56) %>
+      <div class="me-id-text">
+        <div class="me-name"><%= user.nickname || user.realName %></div>
+        <div class="me-sub"><%= user.realName %> · 学号 <%= user.studentNo || '' %></div>
+      </div>
+      <div class="me-actions">
+        <a class="btn btn-ghost" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+        <a class="btn btn-ghost me-logout" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
+      </div>
+    </div>
+    <div class="me-stats">
+      <a class="ms-item" href="#my-posts"><span class="ms-num"><%= counts.posts %></span><span class="ms-label">我的帖子</span></a>
+      <a class="ms-item" href="#my-comments"><span class="ms-num"><%= counts.comments %></span><span class="ms-label">我的评论</span></a>
+      <a class="ms-item" href="/student/favorites"><span class="ms-num"><%= counts.favorites %></span><span class="ms-label">我的收藏</span></a>
+      <a class="ms-item" href="/student/letters"><span class="ms-num"><%= counts.letters %></span><span class="ms-label">我的信件<%= counts.unreadLetters > 0 ? ' · ' + counts.unreadLetters + ' 未读' : '' %></span></a>
+    </div>
+  </section>
+
+  <!-- 我的帖子 -->
+  <section class="me-section reveal" id="my-posts">
+    <h2 class="latest-title"><%- icon('message', 18) %> 我的帖子</h2>
+    <% if (myPosts.length === 0) { %>
+      <div class="empty-state">
+        <%- icon('inbox', 48) %>
+        <p>还没有发过帖子。</p>
+        <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
+      </div>
+    <% } else { %>
+      <% myPosts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true }) %>
+      <% }) %>
+    <% } %>
+  </section>
+
+  <!-- 我的评论 -->
+  <section class="me-section reveal" id="my-comments">
+    <h2 class="latest-title"><%- icon('message', 18) %> 我的评论</h2>
+    <% if (myComments.length === 0) { %>
+      <p class="muted">还没有评论过帖子。</p>
+    <% } else { %>
+      <div class="me-comments">
+        <% myComments.forEach(function(c) { %>
+          <a class="mc-item" href="/student/posts/<%= c.post_id %>">
+            <span class="chip chip-zone"><%= c.zone === 'study' ? '学习' : '生活' %></span>
+            <span class="mc-content"><%= c.content %></span>
+            <time class="pi-time" data-time="<%= c.created_at %>"><%= c.created_at %></time>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

@@ -19,9 +19,16 @@
       <a class="btn btn-primary" href="/student/zone/study"><%- icon('message', 16) %> 去交流区</a>
     </div>
   <% } else { %>
-    <% featured.forEach(function(p) { %>
-      <%- include('partials/post-item', { p: p, showZone: true, isFeatured: true }) %>
-    <% }) %>
+    <div class="post-list">
+      <% featured.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true, isFeatured: true }) %>
+      <% }) %>
+    </div>
+    <% if (hasMore) { %>
+      <div class="load-more-wrap">
+        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
+      </div>
+    <% } %>
   <% } %>
 </div>
 <%- include('partials/footer') %>

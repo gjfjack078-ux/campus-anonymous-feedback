@@ -185,7 +185,8 @@ function buildStudentLetter(letterId, userId) {
     WHERE l.id = ? AND l.sender_user_id = ? AND l.deleted_by_student = 0
   `).get(letterId, userId);
   if (!letter) return null;
-  const messages = db.prepare('SELECT id, sender_type, content, is_anonymous, display_name, is_read, created_at FROM letter_messages WHERE letter_id = ? ORDER BY id').all(letterId);
+  const messages = db.prepare('SELECT id, sender_type, content, is_anonymous, display_name, is_read, created_at FROM letter_messages WHERE letter_id = ? ORDER BY id').all(letterId)
+    .map(m => ({ ...m, images: db.prepare('SELECT file_path FROM letter_images WHERE message_id = ? ORDER BY id').all(m.id).map(r => r.file_path) }));
   return { letter, messages };
 }
 
@@ -198,7 +199,8 @@ function buildAdminLetter(letterId, adminId) {
     WHERE l.id = ? AND l.receiver_admin_id = ? AND l.deleted_by_admin = 0
   `).get(letterId, adminId);
   if (!letter) return null;
-  const messages = db.prepare('SELECT id, sender_type, content, is_anonymous, display_name, is_read, created_at FROM letter_messages WHERE letter_id = ? ORDER BY id').all(letterId);
+  const messages = db.prepare('SELECT id, sender_type, content, is_anonymous, display_name, is_read, created_at FROM letter_messages WHERE letter_id = ? ORDER BY id').all(letterId)
+    .map(m => ({ ...m, images: db.prepare('SELECT file_path FROM letter_images WHERE message_id = ? ORDER BY id').all(m.id).map(r => r.file_path) }));
   return { letter, messages };
 }
 
@@ -349,11 +351,30 @@ const LIST_SORTS = {
   likes: 'like_count DESC, p.id DESC'
 };
 
+// 列表分页：每页条数 + 解析页码（>=1）
+const LIST_PAGE_SIZE = 10;
+function listPage(req) {
+  const p = parseInt(req.query.page, 10);
+  const page = Number.isInteger(p) && p >= 1 ? p : 1;
+  return { page, limit: LIST_PAGE_SIZE, offset: (page - 1) * LIST_PAGE_SIZE };
+}
+
+// 「加载更多」：返回只含帖子卡片 HTML 的 JSON（partial=1 时）
+function sendPostItems(res, posts, extra, hasMore) {
+  const view = Object.assign({ posts }, extra || {});
+  app.render('partials/post-items', view, (err, html) => {
+    if (err) return res.status(500).send('渲染失败');
+    res.json({ html, hasMore: !!hasMore });
+  });
+}
+
 // 交流区帖子列表
 app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = req.params.zone;
   if (zone !== 'study' && zone !== 'life') return res.redirect('/student');
   const sortParam = LIST_SORTS[str(req.query.sort)] ? str(req.query.sort) : 'new';
+  const { page, limit, offset } = listPage(req);
+  const total = db.prepare('SELECT COUNT(*) AS c FROM posts WHERE zone = ? AND deleted_at IS NULL').get(zone).c;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
@@ -362,8 +383,14 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
     FROM posts p
     WHERE p.zone = ? AND p.deleted_at IS NULL
     ORDER BY ${LIST_SORTS[sortParam]}
-  `).all(zone);
-  res.render('zone-list', { user: req.session.user, title: ZONE_NAMES[zone], zone, posts, sort: sortParam, backHref: '/student' });
+    LIMIT ? OFFSET ?
+  `).all(zone, limit, offset);
+  const hasMore = page * limit < total;
+  if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
+  res.render('zone-list', {
+    user: req.session.user, title: ZONE_NAMES[zone], zone, posts, sort: sortParam,
+    backHref: '/student', page, hasMore
+  });
 });
 
 // 帖子搜索 / 按分区筛选
@@ -372,6 +399,11 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
   const zone = (req.query.zone === 'study' || req.query.zone === 'life') ? req.query.zone : '';
   // 转义 LIKE 通配符，避免用户输入的 % / _ / \ 影响匹配
   const like = '%' + q.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
+  const { page, limit, offset } = listPage(req);
+  const total = db.prepare(`
+    SELECT COUNT(*) AS c FROM posts p
+    WHERE p.deleted_at IS NULL AND p.content LIKE ? ESCAPE '\\' AND (? = '' OR p.zone = ?)
+  `).get(like, zone, zone).c;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
@@ -382,8 +414,14 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
       AND p.content LIKE ? ESCAPE '\\'
       AND (? = '' OR p.zone = ?)
     ORDER BY p.id DESC
-  `).all(like, zone, zone);
-  res.render('search', { user: req.session.user, title: '搜索帖子', q, zone, posts, backHref: '/student' });
+    LIMIT ? OFFSET ?
+  `).all(like, zone, zone, limit, offset);
+  const hasMore = page * limit < total;
+  if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
+  res.render('search', {
+    user: req.session.user, title: '搜索帖子', q, zone, posts, backHref: '/student',
+    page, hasMore
+  });
 });
 
 // 发布帖子页
@@ -533,6 +571,11 @@ app.post('/api/student/posts/:id/favorite', requireStudent, requirePasswordChang
   res.json({ ok: true, active: !existing, count });
 });
 app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res) => {
+  const { page, limit, offset } = listPage(req);
+  const total = db.prepare(`
+    SELECT COUNT(*) AS c FROM post_favorites f JOIN posts p ON p.id = f.post_id
+    WHERE f.user_id = ? AND p.deleted_at IS NULL
+  `).get(req.session.user.id).c;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
@@ -542,8 +585,14 @@ app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res)
     JOIN posts p ON p.id = f.post_id
     WHERE f.user_id = ? AND p.deleted_at IS NULL
     ORDER BY f.id DESC
-  `).all(req.session.user.id);
-  res.render('favorites', { user: req.session.user, title: '我的收藏', posts, backHref: '/student' });
+    LIMIT ? OFFSET ?
+  `).all(req.session.user.id, limit, offset);
+  const hasMore = page * limit < total;
+  if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
+  res.render('favorites', {
+    user: req.session.user, title: '我的收藏', posts, backHref: '/student',
+    page, hasMore
+  });
 });
 
 // 举报帖子（同一学生对同一帖子只保留一条待处理举报）
@@ -581,6 +630,14 @@ app.post('/student/comments/:id/report', requireStudent, requirePasswordChanged,
 // 精选专区（学生浏览，保留原始交流区域信息，按学习/生活筛选）
 app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = (req.query.zone === 'study' || req.query.zone === 'life') ? req.query.zone : null;
+  const { page, limit, offset } = listPage(req);
+  let countSql = `
+    SELECT COUNT(*) AS c FROM featured f JOIN posts p ON p.id = f.post_id
+    WHERE p.deleted_at IS NULL`;
+  const countParams = [];
+  if (zone) { countSql += ' AND p.zone = ?'; countParams.push(zone); }
+  const total = db.prepare(countSql).get(...countParams).c;
+
   let sql = `
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
@@ -591,9 +648,15 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
     WHERE p.deleted_at IS NULL`;
   const params = [];
   if (zone) { sql += ' AND p.zone = ?'; params.push(zone); }
-  sql += ' ORDER BY f.id DESC';
+  sql += ' ORDER BY f.id DESC LIMIT ? OFFSET ?';
+  params.push(limit, offset);
   const featured = db.prepare(sql).all(...params);
-  res.render('featured-list', { user: req.session.user, title: '精选专区', featured, zone, backHref: '/student' });
+  const hasMore = page * limit < total;
+  if (req.query.partial === '1') return sendPostItems(res, featured, { showZone: true, isFeatured: true }, hasMore);
+  res.render('featured-list', {
+    user: req.session.user, title: '精选专区', featured, zone, backHref: '/student',
+    page, hasMore
+  });
 });
 
 // ===== 学生 - 私密信件 =====
@@ -618,8 +681,8 @@ app.get('/student/letters/new', requireStudent, requirePasswordChanged, (req, re
   res.render('letter-new', { user: req.session.user, title: '写私密信件', admins, categories: LETTER_CATEGORIES, error: null, backHref: '/student/letters' });
 });
 
-// 发送信件
-app.post('/student/letters', requireStudent, requirePasswordChanged, (req, res) => {
+// 发送信件（支持最多 9 张图片）
+app.post('/student/letters', requireStudent, requirePasswordChanged, imageUpload.array('images', 9), (req, res) => {
   const receiver_admin_id = parseInt(str(req.body.receiver_admin_id), 10);
   const category = str(req.body.category);
   const content = str(req.body.content);
@@ -642,8 +705,12 @@ app.post('/student/letters', requireStudent, requirePasswordChanged, (req, res) 
   try {
     const r = db.prepare('INSERT INTO letters (sender_user_id, receiver_admin_id, category, is_anonymous) VALUES (?, ?, ?, ?)')
       .run(req.session.user.id, receiver_admin_id, category, is_anonymous);
-    db.prepare('INSERT INTO letter_messages (letter_id, sender_type, sender_user_id, content, is_anonymous, display_name, is_read) VALUES (?, ?, ?, ?, ?, ?, 0)')
+    const mr = db.prepare('INSERT INTO letter_messages (letter_id, sender_type, sender_user_id, content, is_anonymous, display_name, is_read) VALUES (?, ?, ?, ?, ?, ?, 0)')
       .run(r.lastInsertRowid, 'student', req.session.user.id, content, is_anonymous, display_name);
+    if (req.files && req.files.length) {
+      const ins = db.prepare('INSERT INTO letter_images (message_id, file_path) VALUES (?, ?)');
+      req.files.forEach(f => ins.run(mr.lastInsertRowid, '/uploads/' + f.filename));
+    }
     db.exec('COMMIT');
     res.redirect('/student/letters/' + r.lastInsertRowid);
   } catch (e) {
@@ -661,8 +728,8 @@ app.get('/student/letters/:id', requireStudent, requirePasswordChanged, (req, re
   res.render('letter-detail', { user: req.session.user, title: '信件详情', letter: detail.letter, messages: detail.messages, viewer: 'student', error: null, backHref: '/student/letters' });
 });
 
-// 学生回复信件
-app.post('/student/letters/:id/reply', requireStudent, requirePasswordChanged, (req, res) => {
+// 学生回复信件（支持最多 9 张图片）
+app.post('/student/letters/:id/reply', requireStudent, requirePasswordChanged, imageUpload.array('images', 9), (req, res) => {
   const id = parseInt(req.params.id, 10);
   const detail = buildStudentLetter(id, req.session.user.id);
   if (!detail) return res.status(403).send('无权查看该信件');
@@ -677,8 +744,12 @@ app.post('/student/letters/:id/reply', requireStudent, requirePasswordChanged, (
   }
 
   const display_name = detail.letter.is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
-  db.prepare('INSERT INTO letter_messages (letter_id, sender_type, sender_user_id, content, is_anonymous, display_name, is_read) VALUES (?, ?, ?, ?, ?, ?, 0)')
+  const mr = db.prepare('INSERT INTO letter_messages (letter_id, sender_type, sender_user_id, content, is_anonymous, display_name, is_read) VALUES (?, ?, ?, ?, ?, ?, 0)')
     .run(id, 'student', req.session.user.id, content, detail.letter.is_anonymous, display_name);
+  if (req.files && req.files.length) {
+    const ins = db.prepare('INSERT INTO letter_images (message_id, file_path) VALUES (?, ?)');
+    req.files.forEach(f => ins.run(mr.lastInsertRowid, '/uploads/' + f.filename));
+  }
   res.redirect('/student/letters/' + id);
 });
 
@@ -687,6 +758,36 @@ app.post('/student/letters/:id/delete', requireStudent, requirePasswordChanged, 
   const id = parseInt(req.params.id, 10);
   db.prepare('UPDATE letters SET deleted_by_student = 1 WHERE id = ? AND sender_user_id = ?').run(id, req.session.user.id);
   res.redirect('/student/letters');
+});
+
+// 学生「我的」汇总页：我的帖子 / 我的评论 / 我的收藏 / 我的信件 + 改密 / 退出
+app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
+  const uid = req.session.user.id;
+  const myPosts = db.prepare(`
+    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
+    FROM posts p WHERE p.user_id = ? AND p.deleted_at IS NULL
+    ORDER BY p.id DESC LIMIT 10
+  `).all(uid);
+  const myComments = db.prepare(`
+    SELECT c.id, c.content, c.created_at, c.post_id, p.zone
+    FROM comments c JOIN posts p ON p.id = c.post_id
+    WHERE c.user_id = ? AND c.deleted_at IS NULL AND c.is_admin_reply = 0
+    ORDER BY c.id DESC LIMIT 10
+  `).all(uid);
+  const counts = {
+    posts: db.prepare('SELECT COUNT(*) AS c FROM posts WHERE user_id = ? AND deleted_at IS NULL').get(uid).c,
+    comments: db.prepare('SELECT COUNT(*) AS c FROM comments WHERE user_id = ? AND deleted_at IS NULL AND is_admin_reply = 0').get(uid).c,
+    favorites: db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE user_id = ?').get(uid).c,
+    letters: db.prepare('SELECT COUNT(*) AS c FROM letters WHERE sender_user_id = ? AND deleted_by_student = 0').get(uid).c,
+    unreadLetters: db.prepare(`
+      SELECT COUNT(*) AS c FROM letter_messages m JOIN letters l ON l.id = m.letter_id
+      WHERE l.sender_user_id = ? AND l.deleted_by_student = 0 AND m.sender_type = 'admin' AND m.is_read = 0
+    `).get(uid).c
+  };
+  res.render('student-me', { user: req.session.user, title: '我的', myPosts, myComments, counts, backHref: '/student' });
 });
 
 // ===== 管理员端首页 =====

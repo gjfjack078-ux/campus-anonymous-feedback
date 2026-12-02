@@ -10,12 +10,7 @@
     <% if (vote.description) { %><p><%= vote.description %></p><% } %>
     <p class="muted vc-time"><%- icon('clock', 15) %> <%= vote.start_time %> ~ <%= vote.end_time %></p>
     <% if (status === 'active') { %>
-      <%
-        var endMs = new Date(vote.end_time.replace(' ', 'T')) - new Date();
-        var days = Math.floor(endMs / 86400000);
-        var hours = Math.floor((endMs % 86400000) / 3600000);
-      %>
-      <p class="countdown"><%- icon('clock', 16) %> 距结束还有 <%= days %> 天 <%= hours %> 小时</p>
+      <p class="countdown"><%- icon('clock', 16) %> 距结束还有 <span class="cd" data-end="<%= vote.end_time %>">—</span></p>
     <% } %>
   </div>
 

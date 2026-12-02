@@ -19,10 +19,10 @@
       <label>添加图片（可选，最多 9 张）</label>
       <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">
-        <span class="switch">
+        <label class="switch">
           <input type="checkbox" name="is_anonymous" value="1" checked>
           <span class="track"></span>
-        </span>
+        </label>
         <span class="switch-note">匿名发布（显示网名，不显示真实姓名）</span>
       </div>
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发布</button>

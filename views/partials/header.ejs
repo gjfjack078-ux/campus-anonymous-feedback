@@ -7,8 +7,8 @@
   <title><%= title %></title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- v 参数为缓存版本号：改动 style.css / JS 后递增，强制浏览器拉取新版 -->
-  <link rel="stylesheet" href="/style.css?v=3">
-  <script src="/main.js?v=3" defer></script>
+  <link rel="stylesheet" href="/style.css?v=4">
+  <script src="/main.js?v=4" defer></script>
   <script>
   // 霞鹜文楷：改为从 CDN 拉取样式并注入 font-display:swap；
   // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体，避免字体跳变
@@ -47,6 +47,8 @@
         <%- icon('chevron-right', 14, 'uc-chevron') %>
       </summary>
       <div class="user-dropdown">
+        <a class="ud-item" href="/student/me"><%- icon('user', 16) %> 我的</a>
+        <a class="ud-item" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
         <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
         <a class="ud-item ud-danger" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
       </div>

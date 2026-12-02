@@ -27,9 +27,16 @@
       <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
     </div>
   <% } else { %>
-    <% posts.forEach(function(p) { %>
-      <%- include('partials/post-item', { p: p }) %>
-    <% }) %>
+    <div class="post-list">
+      <% posts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p }) %>
+      <% }) %>
+    </div>
+    <% if (hasMore) { %>
+      <div class="load-more-wrap">
+        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
+      </div>
+    <% } %>
   <% } %>
 </div>
 <%- include('partials/footer') %>

@@ -19,9 +19,9 @@
             <td><%= v.start_time %></td>
             <td><%= v.end_time %></td>
             <td>
-              <% if (v.status === 'pending') { %><span class="badge badge-zone">未开始</span>
-              <% } else if (v.status === 'active') { %><span class="badge badge-admin">进行中</span>
-              <% } else { %><span class="badge badge-featured">已结束</span><% } %>
+              <% if (v.status === 'pending') { %><span class="status-badge st-pending">未开始</span>
+              <% } else if (v.status === 'active') { %><span class="status-badge st-active">进行中</span>
+              <% } else { %><span class="status-badge st-ended">已结束</span><% } %>
             </td>
             <td><%= v.vote_count %></td>
             <td><a href="/admin/votes/<%= v.id %>" class="btn-sm">查看统计</a> <a href="/admin/votes/<%= v.id %>/edit" class="btn-sm">编辑</a></td>

@@ -41,6 +41,13 @@
               <% } else { %><span class="msg-avatar-ph"></span><% } %>
               <div class="msg-bubble">
                 <p><%= m.content %></p>
+                <% if (m.images && m.images.length) { %>
+                  <div class="msg-images">
+                    <% m.images.forEach(function(img) { %>
+                      <img src="<%= img %>" alt="消息图片" loading="lazy" data-lightbox>
+                    <% }) %>
+                  </div>
+                <% } %>
                 <time><%= m.created_at %></time>
               </div>
             </div>
@@ -55,9 +62,11 @@
       <% if (!letter.closed) { %>
         <h2>回复</h2>
         <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-        <form method="POST" action="/student/letters/<%= letter.id %>/reply" data-ajax-form>
+        <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
           <label>回复内容（不超过 1000 字）</label>
           <textarea name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"></textarea>
+          <label>添加图片（可选，最多 9 张）</label>
+          <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
           <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
         </form>
       <% } else { %>
@@ -66,4 +75,5 @@
     </div>
   </div>
 </div>
+<script src="/lightbox.js?v=4" defer></script>
 <%- include('partials/footer') %>

@@ -8,9 +8,9 @@
     <% if (vote.description) { %><p><%= vote.description %></p><% } %>
     <p class="muted">开始：<%= vote.start_time %> · 结束：<%= vote.end_time %></p>
     <p>
-      <% if (status === 'pending') { %><span class="badge badge-zone">未开始</span>
-      <% } else if (status === 'active') { %><span class="badge badge-admin">进行中</span>
-      <% } else { %><span class="badge badge-featured">已结束</span><% } %>
+      <% if (status === 'pending') { %><span class="status-badge st-pending">未开始</span>
+      <% } else if (status === 'active') { %><span class="status-badge st-active">进行中</span>
+      <% } else { %><span class="status-badge st-ended">已结束</span><% } %>
       共 <%= total %> 人参与
     </p>
   </div>

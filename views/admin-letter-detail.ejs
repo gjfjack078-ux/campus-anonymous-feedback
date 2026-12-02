@@ -23,6 +23,13 @@
           <span class="muted"><%= m.created_at %></span>
         </div>
         <p><%= m.content %></p>
+        <% if (m.images && m.images.length) { %>
+          <div class="image-grid grid-3">
+            <% m.images.forEach(function(img) { %>
+              <img src="<%= img %>" alt="消息图片" loading="lazy">
+            <% }) %>
+          </div>
+        <% } %>
       </div>
     <% }) %>
   </div>

@@ -33,9 +33,16 @@
       <a class="btn btn-primary" href="/student/search"><%- icon('x', 16) %> 清除搜索</a>
     </div>
   <% } else { %>
-    <% posts.forEach(function(p) { %>
-      <%- include('partials/post-item', { p: p, showZone: true }) %>
-    <% }) %>
+    <div class="post-list">
+      <% posts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true }) %>
+      <% }) %>
+    </div>
+    <% if (hasMore) { %>
+      <div class="load-more-wrap">
+        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
+      </div>
+    <% } %>
   <% } %>
 </div>
 <%- include('partials/footer') %>

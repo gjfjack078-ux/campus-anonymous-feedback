@@ -156,6 +156,15 @@ CREATE TABLE IF NOT EXISTS comment_images (
   FOREIGN KEY (comment_id) REFERENCES comments(id)
 );
 
+-- 私密信件消息图片（一条消息可有多张）
+CREATE TABLE IF NOT EXISTS letter_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  file_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (message_id) REFERENCES letter_messages(id)
+);
+
 -- 举报（学生举报帖子或评论，管理员处理）
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

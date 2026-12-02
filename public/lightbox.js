@@ -1,12 +1,15 @@
-// 帖子图片灯箱：黑 80% 遮罩 + 居中大图 + 左右箭头 + 计数 + Esc/点遮罩关闭
+// 图片灯箱：黑 80% 遮罩 + 居中大图 + 左右箭头 + 计数 + Esc/点遮罩关闭
 // 图片标记：img[data-lightbox]；打开与切换带 200ms 淡入缩放。
+// 使用事件委托 + 每次实时查询，动态追加的图片（信件 ajax、加载更多）也能点开。
 // 尊重 prefers-reduced-motion（无动画，直接切换）。
 (function () {
   'use strict';
 
-  var imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-lightbox]'));
-  if (!imgs.length) return;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function getImgs() {
+    return Array.prototype.slice.call(document.querySelectorAll('img[data-lightbox]'));
+  }
 
   var box = document.createElement('div');
   box.className = 'lightbox';
@@ -31,19 +34,21 @@
   var lastActive = null;
 
   function show(i) {
+    var imgs = getImgs();
+    if (!imgs.length) return;
     idx = (i + imgs.length) % imgs.length;
-    var src = imgs[idx].getAttribute('src');
     imgEl.classList.remove('is-in');
-    imgEl.src = src;
+    imgEl.src = imgs[idx].getAttribute('src');
     countEl.textContent = (idx + 1) + ' / ' + imgs.length;
-    // 重新触发 200ms 淡入缩放动画
     void imgEl.offsetWidth;
     if (!reduced) imgEl.classList.add('is-in');
   }
 
-  function open(i) {
+  function open(img) {
+    var imgs = getImgs();
+    var i = imgs.indexOf(img);
     lastActive = document.activeElement;
-    show(i);
+    show(i < 0 ? 0 : i);
     box.hidden = false;
     document.body.classList.add('lb-lock');
     box.querySelector('.lb-close').focus();
@@ -56,11 +61,10 @@
     if (lastActive && lastActive.focus) lastActive.focus();
   }
 
-  imgs.forEach(function (el, i) {
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      open(i);
-    });
+  // 事件委托：点击任意 img[data-lightbox] 都打开
+  document.addEventListener('click', function (e) {
+    var img = e.target.closest ? e.target.closest('img[data-lightbox]') : null;
+    if (img) { e.preventDefault(); open(img); }
   });
 
   box.querySelector('.lb-close').addEventListener('click', close);
