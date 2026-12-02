@@ -29,6 +29,20 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 // 投票固定三选项
 const VOTE_CHOICES = ['支持', '反对', '中立'];
 
+// 解析话题输入：按空白拆分，去掉开头的 #，去重、最多 5 个、每个不超过 12 字，
+// 存成空格分隔的标签名（不含 #），展示时再补 # 前缀
+function parseTags(input) {
+  const tags = [];
+  const seen = new Set();
+  str(input).split(/\s+/).forEach(function (tok) {
+    const name = tok.replace(/^#+/, '').trim();
+    if (!name || name.length > 12 || seen.has(name)) return;
+    seen.add(name);
+    tags.push(name);
+  });
+  return tags.slice(0, 5).join(' ');
+}
+
 // 当前服务器本地时间，格式 YYYY-MM-DD HH:MM:SS（与投票时间一致，便于字符串比较）
 function nowStr() {
   const d = new Date();
@@ -163,6 +177,7 @@ function buildPostDetail(postId, user) {
     post: {
       id: rawPost.id, zone: rawPost.zone, content: rawPost.content,
       is_anonymous: rawPost.is_anonymous, display_name: rawPost.display_name, created_at: rawPost.created_at,
+      tags: rawPost.tags,
       images: postImages, like_count: likeCount, favorite_count: favoriteCount,
       liked_by_me: !!db.prepare('SELECT id FROM post_likes WHERE post_id = ? AND user_id = ?').get(postId, user.id),
       favorited_by_me: !!db.prepare('SELECT id FROM post_favorites WHERE post_id = ? AND user_id = ?').get(postId, user.id),
@@ -358,7 +373,7 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   // 本周热帖：近 7 天按「点赞 + 评论」热度取前 3（无数据时首页不展示该区块）
   const hotPosts = db.prepare(`
     SELECT * FROM (
-      SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+      SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
         (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
         (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count
       FROM posts p
@@ -402,7 +417,7 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   const { page, limit, offset } = listPage(req);
   const total = db.prepare('SELECT COUNT(*) AS c FROM posts WHERE zone = ? AND deleted_at IS NULL').get(zone).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -428,24 +443,54 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
   const { page, limit, offset } = listPage(req);
   const total = db.prepare(`
     SELECT COUNT(*) AS c FROM posts p
-    WHERE p.deleted_at IS NULL AND p.content LIKE ? ESCAPE '\\' AND (? = '' OR p.zone = ?)
-  `).get(like, zone, zone).c;
+    WHERE p.deleted_at IS NULL AND (p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')
+      AND (? = '' OR p.zone = ?)
+  `).get(like, like, zone, zone).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
     WHERE p.deleted_at IS NULL
-      AND p.content LIKE ? ESCAPE '\\'
+      AND (p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')
       AND (? = '' OR p.zone = ?)
     ORDER BY p.id DESC
     LIMIT ? OFFSET ?
-  `).all(like, zone, zone, limit, offset);
+  `).all(like, like, zone, zone, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('search', {
     user: req.session.user, title: '搜索帖子', q, zone, posts, backHref: '/student',
+    page, hasMore
+  });
+});
+
+// 话题标签聚合页：展示带该话题的全部帖子（标签匹配按整词：前后补空格做 LIKE）
+app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res) => {
+  const name = str(req.params.name);
+  if (!name) return res.redirect('/student');
+  const like = '%' + name.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
+  const { page, limit, offset } = listPage(req);
+  const padded = `(' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'`;
+  const total = db.prepare(`
+    SELECT COUNT(*) AS c FROM posts p
+    WHERE p.deleted_at IS NULL AND ${padded}
+  `).get('% ' + name.replace(/[\\%_]/g, (m) => '\\' + m) + ' %').c;
+  const posts = db.prepare(`
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
+    FROM posts p
+    WHERE p.deleted_at IS NULL AND ${padded}
+    ORDER BY p.id DESC
+    LIMIT ? OFFSET ?
+  `).all('% ' + name.replace(/[\\%_]/g, (m) => '\\' + m) + ' %', limit, offset);
+  const hasMore = page * limit < total;
+  if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
+  res.render('tag-list', {
+    user: req.session.user, title: '#' + name, tagName: name, posts, total, backHref: '/student',
     page, hasMore
   });
 });
@@ -473,8 +518,9 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   }
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
-  const result = db.prepare('INSERT INTO posts (user_id, zone, content, is_anonymous, display_name) VALUES (?, ?, ?, ?, ?)')
-    .run(req.session.user.id, zone, content, is_anonymous, display_name);
+  const tags = parseTags(req.body.tags);
+  const result = db.prepare('INSERT INTO posts (user_id, zone, content, is_anonymous, display_name, tags) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(req.session.user.id, zone, content, is_anonymous, display_name, tags);
   // 保存图片路径（相对 public 目录）
   if (req.files && req.files.length) {
     const ins = db.prepare('INSERT INTO post_images (post_id, file_path) VALUES (?, ?)');
@@ -620,7 +666,7 @@ app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res)
     WHERE f.user_id = ? AND p.deleted_at IS NULL
   `).get(req.session.user.id).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -682,7 +728,7 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
   const total = db.prepare(countSql).get(...countParams).c;
 
   let sql = `
-    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -807,7 +853,7 @@ app.post('/student/letters/:id/delete', requireStudent, requirePasswordChanged, 
 app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
   const uid = req.session.user.id;
   const myPosts = db.prepare(`
-    SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image

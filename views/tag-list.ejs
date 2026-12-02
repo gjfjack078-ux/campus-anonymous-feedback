@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<%- include('partials/student-nav', { active: 'home' }) %>
+<div class="container">
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <h1>#<%= tagName %><span class="title-count"><%= total %> 篇</span></h1>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state reveal">
+      <%- emptyArt('search') %>
+      <p>暂无带这个话题的帖子。</p>
+      <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
+    </div>
+  <% } else { %>
+    <div class="post-list">
+      <% posts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true }) %>
+      <% }) %>
+    </div>
+    <% if (hasMore) { %>
+      <div class="load-more-wrap">
+        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

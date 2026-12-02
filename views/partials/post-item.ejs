@@ -18,6 +18,11 @@
     <p class="pi-content">
       <% if (typeof isFeatured !== 'undefined' && isFeatured) { %><%- icon('star', 14, 'icn-star-badge') %><% } %><%= p.content %>
     </p>
+    <% if (p.tags) { %>
+      <div class="tag-row">
+        <% String(p.tags).split(/\s+/).forEach(function(t) { if (!t) return; %><span class="tag-chip">#<%= t %></span><% }) %>
+      </div>
+    <% } %>
     <div class="pi-stats">
       <span><%- icon('message', 15) %><%= p.comment_count %></span>
       <% if (typeof p.like_count !== 'undefined') { %><span><%- icon('heart', 15) %><%= p.like_count %></span><% } %>

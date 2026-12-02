@@ -29,6 +29,12 @@
 
     <p class="post-content"><%= post.content %></p>
 
+    <% if (post.tags) { %>
+      <div class="tag-row">
+        <% String(post.tags).split(/\s+/).forEach(function(t) { if (!t) return; %><a class="tag-chip" href="/student/tag/<%= encodeURIComponent(t) %>">#<%= t %></a><% }) %>
+      </div>
+    <% } %>
+
     <% if (post.images && post.images.length) { %>
       <div class="image-grid grid-3">
         <% post.images.forEach(function(img) { %>

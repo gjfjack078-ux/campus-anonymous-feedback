@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS posts (
   content TEXT NOT NULL,                    -- 正文（<=800 字）
   is_anonymous INTEGER NOT NULL DEFAULT 1,  -- 1=匿名 0=实名
   display_name TEXT NOT NULL,               -- 展示名（匿名=网名快照，实名=真实姓名）
+  tags TEXT NOT NULL DEFAULT '',            -- 话题标签（空格分隔的标签名，最多 5 个，每个不超过 12 字）
   deleted_at TEXT,                          -- 软删除时间（NULL=未删除）
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
   FOREIGN KEY (user_id) REFERENCES students(id)

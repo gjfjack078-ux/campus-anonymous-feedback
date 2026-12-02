@@ -2393,3 +2393,17 @@ html[data-theme="dark"] .hot-stats .hs-num .icn { color: #6d6790; }
 html[data-theme="dark"] .react-btn:hover,
 html[data-theme="dark"] .react-btn.on { background: #2b2455; }
 
+
+/* ============================================================
+   ===== 话题标签（列表 chip / 详情可点击 / 标签聚合页） =====
+   ============================================================ */
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag-chip {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; line-height: 1.6;
+  background: rgba(124, 92, 255, 0.1); color: var(--primary); text-decoration: none;
+}
+.post-item .tag-row { margin-top: 6px; }
+a.tag-chip:hover { background: rgba(124, 92, 255, 0.18); }
+html[data-theme="dark"] .tag-chip { background: #2b2455; color: #a68eff; }
+html[data-theme="dark"] a.tag-chip:hover { background: #372f68; }
+

@@ -16,6 +16,9 @@ db.exec('PRAGMA foreign_keys = ON;');
 const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
 db.exec(schema);
 
+// 旧库升级：posts 表补充 tags 话题标签列（新库由 schema.sql 直接创建，列已存在时忽略报错）
+try { db.exec("ALTER TABLE posts ADD COLUMN tags TEXT NOT NULL DEFAULT ''"); } catch (e) { /* 列已存在 */ }
+
 // 初始化默认顶级管理员账户（仅当系统中还没有顶级管理员时）
 function initDefaultSuperAdmin() {
   const row = db.prepare("SELECT COUNT(*) AS c FROM admins WHERE role = 'super'").get();
