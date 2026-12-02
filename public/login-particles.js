@@ -1,8 +1,12 @@
-// 登录相关页面（/login、/admin/login、/change-password）微粒层：
-// “被温柔接住的声音”——柔光小点极慢上浮、左右轻摆、随生命周期淡入淡出；
-// 指针靠近时被轻柔推开，之后缓慢回到原本的漂浮轨迹。
-// 纯原生 Canvas、零依赖；requestAnimationFrame 驱动，页面不可见时暂停；
-// 系统开启“减少动态效果”时只静态绘制一帧、不循环、不监听指针。
+// 登录相关页面（/login、/admin/login、/change-password）动画增强：
+//  1) 微粒层：柔光小点极慢上浮、左右轻摆、随生命周期淡入淡出，指针靠近被轻柔推开后缓慢回归；
+//  2) 纸飞机巡航：纸飞机沿平滑曲线横穿页面，尾部跟随渐隐拖尾（“把话送出去”的意象）；
+//  3) 视差：背景极光光斑层随鼠标轻微偏移；
+//  4) 卡片倾斜：登录卡片随鼠标 3D 微倾斜 + 高光同步滑动；
+//  5) 微粒加速：提交时短暂加速，模拟“信件寄出”；
+//  6) 副标语逐字浮现。
+// 纯原生、零依赖；requestAnimationFrame 驱动，页面不可见时暂停；
+// 系统开启“减少动态效果”时只静态绘制一帧、不循环、不监听指针、不拆分副标语。
 (function () {
   'use strict';
 
@@ -12,39 +16,42 @@
 
   var reduced = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia &&
+    window.matchMedia('(pointer: fine)').matches;
 
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var W = window.innerWidth;
   var H = window.innerHeight;
 
-  // 数量：桌面约 72（60–90 区间），640px 以下减半
-  var COUNT = W <= 640 ? 36 : 72;
+  var COUNT = W <= 640 ? 36 : 72;                 // 微粒数量：桌面约 72，移动端减半
 
-  var PURPLE = '201, 184, 255';   // 淡紫
-  var WHITE = '255, 255, 255';    // 白（配淡紫柔光）
+  var PURPLE = '201, 184, 255';                    // 淡紫
+  var WHITE = '255, 255, 255';                     // 白
 
+  /* ---------- 通用工具 ---------- */
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ---------- 微粒 ---------- */
   var dots = [];
   var pointer = { x: -99999, y: -99999 };
-
-  function rnd(a, b) { return a + Math.random() * (b - a); }
+  var boost = 0;                                    // 提交加速系数（0~1）
 
   function makeDot(reseed) {
-    var r = rnd(1, 2.5);                                  // 半径 1–2.5 → 直径 2–5px
-    var dot = {
-      r: r,
+    return {
+      r: rnd(1, 2.5),
       hue: Math.random() < 0.5 ? PURPLE : WHITE,
       alpha: rnd(0.35, 0.6),
-      bx: rnd(0, W),                                      // 漂浮轨迹基准 x
-      by: rnd(0, H),                                      // 漂浮轨迹基准 y
-      vy: rnd(0.06, 0.16),                                // 极慢上浮速度
-      swayAmp: rnd(6, 18),                                // 左右摆幅
-      swayFreq: rnd(0.0006, 0.0014),                      // 摆动频率
+      bx: rnd(0, W),
+      by: rnd(0, H),
+      vy: rnd(0.06, 0.16),
+      swayAmp: rnd(6, 18),
+      swayFreq: rnd(0.0006, 0.0014),
       phase: rnd(0, Math.PI * 2),
-      life: rnd(30000, 60000),                             // 生命周期 30–60 秒
+      life: rnd(30000, 60000),
       age: reseed ? 0 : rnd(0, 30000),
-      ox: 0, oy: 0                                        // 指针推开的偏移
+      ox: 0, oy: 0
     };
-    return dot;
   }
 
   function resize() {
@@ -58,25 +65,18 @@
   }
 
   function drawDot(dot, t) {
-    // 生命周期的淡入淡出
     var p = (dot.age % dot.life) / dot.life;
     var fade = Math.sin(Math.PI * p);
     if (fade <= 0.02) return;
     var alpha = dot.alpha * fade;
-
     var x = dot.bx + Math.sin(t * dot.swayFreq + dot.phase) * dot.swayAmp + dot.ox;
-    var y = (dot.by - dot.vy * (t / 16.7)) + dot.oy;
-
-    // 越过顶部后从底部重新进入
-    var yy = y % (H + 40);
-    if (yy < -20) yy += H + 40;
-    if (yy < -20 || yy > H + 20) return;
-
+    var y = dot.by + dot.oy;
+    if (y < -20 || y > H + 20) return;
     ctx.beginPath();
     ctx.fillStyle = 'rgba(' + dot.hue + ',' + alpha.toFixed(3) + ')';
     ctx.shadowColor = 'rgba(' + PURPLE + ',' + (alpha * 0.85).toFixed(3) + ')';
     ctx.shadowBlur = 8;
-    ctx.arc(x, yy, dot.r, 0, Math.PI * 2);
+    ctx.arc(x, y, dot.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
@@ -87,58 +87,228 @@
     var dist = Math.sqrt(dx * dx + dy * dy);
     var R = 110;
     if (dist < R && dist > 0.001) {
-      var f = (1 - dist / R) * 1.6;                       // 柔和推力
+      var f = (1 - dist / R) * 1.6;
       dot.ox += (dx / dist) * f;
       dot.oy += (dy / dist) * f;
     }
-    // 偏移上限，避免堆积
-    var ox = dot.ox, oy = dot.oy;
-    var m = Math.sqrt(ox * ox + oy * oy);
-    if (m > 42) { dot.ox = ox / m * 42; dot.oy = oy / m * 42; }
+    var m = Math.sqrt(dot.ox * dot.ox + dot.oy * dot.oy);
+    if (m > 42) { dot.ox = dot.ox / m * 42; dot.oy = dot.oy / m * 42; }
   }
 
   function springBack(dot) {
-    dot.ox *= 0.965;                                      // 缓慢回到原轨迹
+    dot.ox *= 0.965;
     dot.oy *= 0.965;
   }
 
+  /* ---------- 纸飞机巡航 ---------- */
+  var planeT = 0;                                   // 0~1 路径进度
+  var PLANE_DURATION = 18000;                       // 单次横穿 18 秒
+  var trail = [];                                   // 拖尾点 {x,y,alpha}
+  var P0 = { x: 0, y: 0 }, P1 = { x: 0, y: 0 }, P2 = { x: 0, y: 0 }, P3 = { x: 0, y: 0 };
+
+  function updatePath() {
+    P0 = { x: -60, y: H * 0.78 };
+    P1 = { x: W * 0.22, y: H * 0.62 };
+    P2 = { x: W * 0.72, y: H * 0.38 };
+    P3 = { x: W + 60, y: H * 0.22 };
+  }
+  function bezierPoint(t) {
+    var u = 1 - t;
+    return {
+      x: u * u * u * P0.x + 3 * u * u * t * P1.x + 3 * u * t * t * P2.x + t * t * t * P3.x,
+      y: u * u * u * P0.y + 3 * u * u * t * P1.y + 3 * u * t * t * P2.y + t * t * t * P3.y
+    };
+  }
+  function bezierTangent(t) {
+    var u = 1 - t;
+    return {
+      x: 3 * u * u * (P1.x - P0.x) + 6 * u * t * (P2.x - P1.x) + 3 * t * t * (P3.x - P2.x),
+      y: 3 * u * u * (P1.y - P0.y) + 6 * u * t * (P2.y - P1.y) + 3 * t * t * (P3.y - P2.y)
+    };
+  }
+  function drawPlane(x, y, angle, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#b9a8ff';
+    ctx.shadowColor = 'rgba(201, 184, 255, ' + (alpha * 0.85).toFixed(3) + ')';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(18, 0);      // 机头
+    ctx.lineTo(-6, -11);    // 上翼
+    ctx.lineTo(-10, 0);     // 机尾中折
+    ctx.lineTo(-6, 11);     // 下翼
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(-10, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function updatePlane(dt) {
+    planeT += dt / PLANE_DURATION;
+    if (planeT > 1) planeT -= 1;
+    var p = bezierPoint(planeT);
+    var tg = bezierTangent(planeT);
+    var angle = Math.atan2(tg.y, tg.x);
+    // 拖尾点
+    trail.push({ x: p.x, y: p.y, alpha: 1 });
+    for (var i = trail.length - 1; i >= 0; i--) {
+      trail[i].alpha -= 0.035;
+      if (trail[i].alpha <= 0) trail.splice(i, 1);
+    }
+    // 拖尾（从旧到新，渐隐）
+    for (var k = 0; k < trail.length; k++) {
+      var pt = trail[k];
+      var a = pt.alpha;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(201, 184, 255,' + (a * 0.4).toFixed(3) + ')';
+      ctx.arc(pt.x, pt.y, 1 + a * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 纸飞机主体
+    drawPlane(p.x, p.y, angle, 0.85);
+  }
+
+  /* ---------- 视差 + 卡片倾斜 ---------- */
+  var auroraEl = document.querySelector('.aurora');
+  var cardEl = document.querySelector('.auth-card');
+  var cardRect = null;
+  // 当前值（lerp 平滑）
+  var parX = 0, parY = 0, tiltX = 0, tiltY = 0, hx = 50, hy = 50;
+  // 目标值
+  var tparX = 0, tparY = 0, ttiltX = 0, ttiltY = 0, thx = 50, thy = 50;
+
+  function updateTargets() {
+    if (!finePointer || pointer.x < -9999) {
+      tparX = 0; tparY = 0; ttiltX = 0; ttiltY = 0; thx = 50; thy = 50;
+      return;
+    }
+    // 视差：鼠标相对屏幕中心的偏移，光斑层反向轻移（±12px）
+    tparX = ((pointer.x - W / 2) / (W / 2)) * -12;
+    tparY = ((pointer.y - H / 2) / (H / 2)) * -12;
+    // 卡片倾斜：相对卡片中心的偏移，±2.5deg
+    if (cardEl) {
+      if (!cardRect) cardRect = cardEl.getBoundingClientRect();
+      var cx = cardRect.left + cardRect.width / 2;
+      var cy = cardRect.top + cardRect.height / 2;
+      var dx = clamp((pointer.x - cx) / (cardRect.width / 2), -1, 1);
+      var dy = clamp((pointer.y - cy) / (cardRect.height / 2), -1, 1);
+      ttiltX = -dy * 2.5;
+      ttiltY = dx * 2.5;
+      thx = 50 + dx * 45;
+      thy = 50 + dy * 45;
+    }
+  }
+  function applyTransforms() {
+    if (auroraEl && finePointer) {
+      auroraEl.style.transform = 'translate3d(' + parX.toFixed(2) + 'px,' + parY.toFixed(2) + 'px,0)';
+    }
+    if (cardEl && finePointer) {
+      cardEl.style.transform = 'perspective(900px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
+      cardEl.style.setProperty('--hx', hx.toFixed(1) + '%');
+      cardEl.style.setProperty('--hy', hy.toFixed(1) + '%');
+    }
+  }
+
+  /* ---------- 主循环 ---------- */
   var running = false;
   var lastNow = 0;
   var elapsed = 0;
 
   function frame(now) {
     if (!running) return;
-    var dt = Math.min(now - lastNow, 100);                // 暂停后恢复时钳制，避免跳变
+    var dt = Math.min(now - lastNow, 100);
     lastNow = now;
     elapsed += dt;
     ctx.clearRect(0, 0, W, H);
+
+    // 微粒加速：boost 缓慢衰减，上浮速度最多 ×4
+    boost *= 0.96;
+    var speedMul = 1 + boost * 3;
     for (var i = 0; i < dots.length; i++) {
       var dot = dots[i];
       dot.age += dt;
-      if (dot.age > dot.life) dots[i] = makeDot(true);    // 生命周期结束后重生
+      if (dot.age > dot.life) dots[i] = makeDot(true);
+      dot.by -= dot.vy * dt * speedMul;
+      if (dot.by < -20) { dot.by = H + 20; dot.bx = rnd(0, W); }
       pushAway(dot);
       springBack(dot);
       drawDot(dot, elapsed);
     }
+
+    // 纸飞机巡航（reduced 下不飞）
+    if (!reduced) updatePlane(dt);
+
+    // 视差 + 卡片倾斜 lerp
+    if (finePointer) {
+      parX += (tparX - parX) * 0.06;
+      parY += (tparY - parY) * 0.06;
+      tiltX += (ttiltX - tiltX) * 0.08;
+      tiltY += (ttiltY - tiltY) * 0.08;
+      hx += (thx - hx) * 0.08;
+      hy += (thy - hy) * 0.08;
+      applyTransforms();
+    }
+
     requestAnimationFrame(frame);
   }
 
-  function init() {
-    resize();
-    for (var i = 0; i < COUNT; i++) dots.push(makeDot(false));
-  }
-
+  /* ---------- 指针事件 ---------- */
   function onPointer(e) {
     var x = e.clientX, y = e.clientY;
     if (e.touches && e.touches.length) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
     pointer.x = x; pointer.y = y;
+    updateTargets();
   }
-  function offPointer() { pointer.x = -99999; pointer.y = -99999; }
+  function offPointer() {
+    pointer.x = -99999; pointer.y = -99999;
+    updateTargets();
+  }
+
+  /* ---------- 副标语逐字浮现 ---------- */
+  function splitTagline() {
+    var el = document.querySelector('.brand-tagline');
+    if (!el || reduced) return;
+    var text = el.textContent.trim();
+    if (!text) return;
+    el.classList.remove('a-in');                 // 整段入场交给逐字动画接管，避免闪烁
+    el.style.animationDelay = '0ms';
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    Array.from(text).forEach(function (ch, i) {
+      var span = document.createElement('span');
+      span.className = 'tag-char';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = ch;
+      span.style.setProperty('--i', i);
+      el.appendChild(span);
+    });
+  }
+
+  /* ---------- 暴露给提交流程 ---------- */
+  window.__authParticles = {
+    boost: function () { boost = 1; }
+  };
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    resize();
+    updatePath();
+    if (finePointer && cardEl) cardRect = cardEl.getBoundingClientRect();
+    for (var i = 0; i < COUNT; i++) dots.push(makeDot(false));
+  }
 
   init();
+  splitTagline();
 
   if (reduced) {
-    // 减少动态效果：只画一帧，不循环、不监听
+    // 减少动态效果：只画一帧微粒，不循环、不监听、不拆分、不飞纸飞机
     ctx.clearRect(0, 0, W, H);
     for (var j = 0; j < dots.length; j++) drawDot(dots[j], 4000);
     return;
@@ -146,6 +316,8 @@
 
   window.addEventListener('resize', function () {
     resize();
+    updatePath();
+    if (finePointer && cardEl) cardRect = cardEl.getBoundingClientRect();
     COUNT = window.innerWidth <= 640 ? 36 : 72;
     while (dots.length > COUNT) dots.pop();
     while (dots.length < COUNT) dots.push(makeDot(false));
@@ -155,7 +327,7 @@
   window.addEventListener('mouseout', offPointer);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
-      running = false;                                    // 页面不可见时暂停
+      running = false;
     } else if (!running) {
       running = true;
       lastNow = performance.now();

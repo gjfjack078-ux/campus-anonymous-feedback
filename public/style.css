@@ -617,17 +617,23 @@ html.font-fallback .page-auth .brand-name {
   transform: translateY(-50%);
   background: none;
   border: none;
-  padding: 6px;
+  width: 30px;
+  height: 30px;
   cursor: pointer;
   color: #b9b3d6;
-  display: flex;
-  line-height: 0;
   border-radius: 8px;
 }
 .pw-toggle:hover { color: var(--primary); }
-.pw-toggle .icon-eye-off { display: none; }
-.pw-toggle.is-shown .icon-eye { display: none; }
-.pw-toggle.is-shown .icon-eye-off { display: block; }
+/* 眼睛图标交叉淡入淡出 */
+.pw-toggle svg {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.pw-toggle .icon-eye-off { opacity: 0; transform: scale(0.8); }
+.pw-toggle.is-shown .icon-eye { opacity: 0; transform: scale(0.8); }
+.pw-toggle.is-shown .icon-eye-off { opacity: 1; transform: scale(1); }
 
 /* 登录失败：密码框红边 + 左右抖动 300ms */
 .auth-field.is-error input { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(255, 92, 122, 0.1); }
@@ -663,8 +669,9 @@ html.font-fallback .page-auth .brand-name {
 .auth-submit:active { transform: translateY(1px); box-shadow: 0 4px 12px rgba(124, 92, 255, 0.3); }
 .auth-hint { font-size: 12px; color: var(--text-muted); text-align: center; margin: 14px 0 0; }
 
-/* 入场动画：图标 0ms → 平台名 80ms → 副标语 160ms → 卡片 240ms → 表单 320ms */
-.a-in { animation: auth-in 350ms ease-out both; }
+/* 入场动画：图标 0ms → 平台名 80ms → 副标语 160ms → 卡片 240ms → 表单 320ms
+   fill-mode 用 backwards：动画结束后释放 transform，交给卡片倾斜接管 */
+.a-in { animation: auth-in 350ms ease-out backwards; }
 @keyframes auth-in {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -685,4 +692,133 @@ html.font-fallback .page-auth .brand-name {
   .brand-name { font-size: 24px; }
   .brand-tagline { font-size: 13px; }
   .auth-card { width: 92%; padding: 20px; }
+}
+
+/* ===== 登录页动画增强 ===== */
+
+/* 副标语逐字浮现 */
+.brand-tagline .tag-char {
+  display: inline-block;
+  opacity: 0;
+  animation: tag-char-in 0.5s ease-out forwards;
+  animation-delay: calc(160ms + var(--i) * 90ms);
+}
+@keyframes tag-char-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 卡片：创建独立层叠上下文，供呼吸光晕 / 高光伪元素定位 */
+.auth-card { position: relative; isolation: isolate; }
+
+/* 卡片呼吸光晕（6 秒周期明暗过渡，模拟“被托举”的心跳） */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at center, rgba(160, 130, 255, 0.28), rgba(160, 130, 255, 0) 70%);
+  filter: blur(18px);
+  animation: card-breathe 6s ease-in-out infinite;
+}
+@keyframes card-breathe {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.85; }
+}
+
+/* 卡片高光：随 tilt 滑动（位置由 --hx / --hy 控制） */
+.auth-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.auth-card:hover::after { opacity: 1; }
+
+/* 角色切换：平滑滑块 */
+.role-switch { position: relative; }
+.role-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 2px 8px rgba(124, 92, 255, 0.3);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.role-switch.pos-admin .role-slider { transform: translateX(calc(100% + 4px)); }
+.role-tab { position: relative; z-index: 1; }
+.role-tab.is-active { background: transparent; color: #fff; }
+
+/* 输入标签浮动 */
+.float-label {
+  position: absolute;
+  left: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #b9b3d6;
+  pointer-events: none;
+  line-height: 1;
+  transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease;
+}
+.float-field input:focus ~ .float-label,
+.float-field input:not(:placeholder-shown) ~ .float-label {
+  top: 9px;
+  font-size: 11px;
+  color: var(--primary);
+  transform: none;
+}
+.float-field input:focus,
+.float-field input:not(:placeholder-shown) {
+  padding-top: 12px;
+}
+
+/* 按钮悬停光泽扫过 */
+.auth-submit { position: relative; overflow: hidden; }
+.auth-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+.auth-submit:hover::after { left: 120%; }
+
+/* 提交加载：转圈 + 卡片透明度降低 */
+.auth-submit.is-loading { padding-left: 44px; }
+.auth-submit.is-loading::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.auth-card.is-sending { opacity: 0.85; transition: opacity 0.6s ease; }
+
+/* 减少动态效果：关闭新增动画 */
+@media (prefers-reduced-motion: reduce) {
+  .brand-tagline .tag-char { animation: none; opacity: 1; }
+  .auth-card::before, .auth-card::after { animation: none; opacity: 0; }
+  .role-slider { transition: none; }
+  .auth-submit::after { display: none; }
+  .auth-submit.is-loading::before { animation: none; }
 }
