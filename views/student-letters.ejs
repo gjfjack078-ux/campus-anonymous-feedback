@@ -1,27 +1,48 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
-<div class="container">
-  <h1>我的私密信件</h1>
-  <p><a href="/student/letters/new" class="btn btn-primary">写私密信件</a></p>
+<%- include('partials/student-nav', { active: 'letters' }) %>
+<div class="container container-wide">
+  <div class="page-title reveal">
+    <h1>私密信件</h1>
+    <a class="btn btn-primary btn-head" href="/student/letters/new"><%- icon('pencil', 16) %> 写信</a>
+  </div>
 
-  <div class="card">
-    <% if (letters.length === 0) { %>
-      <p class="muted">还没有信件，点上方「写私密信件」向管理员反馈意见吧。</p>
-    <% } else { %>
-      <% letters.forEach(function(l) { %>
-        <div class="comment">
-          <div class="post-head">
-            <strong>发给：<%= l.admin_display_name %></strong>
-            <span class="badge badge-zone"><%= l.category %></span>
-            <% if (l.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
-            <% if (l.unread_count > 0) { %><span class="badge badge-featured"><%= l.unread_count %> 条新回复</span><% } %>
-            <span class="muted"><%= l.last_time || l.created_at %></span>
-          </div>
-          <p><%= (l.last_content || '').length > 60 ? l.last_content.slice(0, 60) + '…' : (l.last_content || '') %></p>
-          <a href="/student/letters/<%= l.id %>">查看详情</a>
+  <div class="letters-layout">
+    <!-- 左栏：信件列表 -->
+    <aside class="letter-list reveal">
+      <% if (letters.length === 0) { %>
+        <div class="empty-state">
+          <%- icon('envelope', 48) %>
+          <p>还没有信件，向管理员写一封吧。</p>
+          <a class="btn btn-primary" href="/student/letters/new"><%- icon('pencil', 16) %> 写私密信件</a>
         </div>
-      <% }) %>
-    <% } %>
+      <% } else { %>
+        <% letters.forEach(function(l) { %>
+          <a class="letter-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>" data-letter="<%= l.id %>">
+            <%- avatarHTML(l.admin_display_name, 36) %>
+            <div class="lit-body">
+              <div class="lit-meta">
+                <span class="lit-name">发给 <%= l.admin_display_name %></span>
+                <time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time>
+              </div>
+              <div class="lit-line">
+                <span class="chip chip-zone"><%= l.category %></span>
+                <% if (l.closed) { %><span class="lit-status is-closed">已关闭</span><% } %>
+              </div>
+              <p class="lit-last"><%= l.last_content || '' %></p>
+            </div>
+            <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="未读"></span><% } %>
+          </a>
+        <% }) %>
+      <% } %>
+    </aside>
+
+    <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
+    <section class="letter-pane" id="letterPane">
+      <div class="pane-placeholder">
+        <%- icon('envelope', 48) %>
+        <p>选择左侧信件，在这里查看对话</p>
+      </div>
+    </section>
   </div>
 </div>
 <%- include('partials/footer') %>

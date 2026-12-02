@@ -1,0 +1,29 @@
+<%
+// ===== 交流区 / 搜索 / 收藏共用列表卡片 =====
+// 传入 p：id / zone / content / display_name / created_at /
+//        comment_count / like_count(可选) / first_image(可选) / is_featured(可选)
+%>
+<%- include('icons') %>
+<a class="post-item<%= typeof isFeatured !== 'undefined' && isFeatured ? ' is-featured' : '' %>" href="/student/posts/<%= p.id %>">
+  <%- avatarHTML(p.display_name, 36) %>
+  <div class="pi-body">
+    <div class="pi-meta">
+      <span class="pi-name"><%= p.display_name %></span>
+      <span class="pi-dot">·</span>
+      <time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time>
+      <% if (typeof showZone !== 'undefined' && showZone) { %>
+        <span class="chip chip-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
+      <% } %>
+    </div>
+    <p class="pi-content">
+      <% if (typeof isFeatured !== 'undefined' && isFeatured) { %><%- icon('star', 14, 'icn-star-badge') %><% } %><%= p.content %>
+    </p>
+    <div class="pi-stats">
+      <span><%- icon('message', 15) %><%= p.comment_count %></span>
+      <% if (typeof p.like_count !== 'undefined') { %><span><%- icon('heart', 15) %><%= p.like_count %></span><% } %>
+    </div>
+  </div>
+  <% if (p.first_image) { %>
+    <img class="pi-thumb" src="<%= p.first_image %>" alt="帖子配图" loading="lazy">
+  <% } %>
+</a>

@@ -1,25 +1,21 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: 'favorites' }) %>
 <div class="container">
-  <h1>我的收藏</h1>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <h1>我的收藏<span class="title-count"><%= posts.length %> 篇</span></h1>
+  </div>
 
   <% if (posts.length === 0) { %>
-    <div class="card empty-state">
-      <div class="empty-icon">🔖</div>
+    <div class="empty-state reveal">
+      <%- icon('bookmark', 48) %>
       <p>还没有收藏任何帖子，去交流区逛逛吧。</p>
+      <a class="btn btn-primary" href="/student/zone/study"><%- icon('message', 16) %> 去交流区</a>
     </div>
+  <% } else { %>
+    <% posts.forEach(function(p) { %>
+      <%- include('partials/post-item', { p: p, showZone: true }) %>
+    <% }) %>
   <% } %>
-
-  <% posts.forEach(function(p) { %>
-    <a class="list-card" href="/student/posts/<%= p.id %>">
-      <div class="post-head">
-        <span class="post-author"><%= p.display_name %></span>
-        <span class="muted"><%= p.created_at %></span>
-        <span class="muted">💬 <%= p.comment_count %></span>
-        <span class="muted">❤️ <%= p.like_count %></span>
-      </div>
-      <p class="clamp"><%= p.content %></p>
-    </a>
-  <% }) %>
 </div>
 <%- include('partials/footer') %>

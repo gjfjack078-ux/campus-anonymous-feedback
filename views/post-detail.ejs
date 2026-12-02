@@ -1,111 +1,130 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: post.zone }) %>
 <div class="container">
-  <div class="card">
-    <div class="post-head">
-      <span class="post-author"><%= post.display_name %></span>
-      <span class="muted"><%= post.created_at %></span>
-      <% if (isOwner) { %>
-        <form method="POST" action="/student/posts/<%= post.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除" style="display:inline;">
-          <button type="submit" class="btn-sm danger">删除帖子</button>
-        </form>
-      <% } %>
-    </div>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student/zone/<%= post.zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
+    <h1>帖子详情</h1>
+  </div>
+
+  <article class="card post-card reveal">
+    <header class="post-head-line">
+      <%- avatarHTML(post.display_name, 40) %>
+      <div class="phl-meta">
+        <span class="post-author"><%= post.display_name %></span>
+        <time class="pi-time" data-time="<%= post.created_at %>"><%= post.created_at %></time>
+      </div>
+      <span class="chip chip-zone"><%= post.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
+      <details class="menu-pop post-menu">
+        <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
+        <div class="menu-list">
+          <button type="button" class="menu-item" data-report="/student/posts/<%= post.id %>/report"><%- icon('flag', 16) %> 举报</button>
+          <% if (isOwner) { %>
+          <form method="POST" action="/student/posts/<%= post.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除">
+            <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除帖子</button>
+          </form>
+          <% } %>
+        </div>
+      </details>
+    </header>
+
     <p class="post-content"><%= post.content %></p>
 
     <% if (post.images && post.images.length) { %>
-      <div class="image-grid">
+      <div class="image-grid grid-3">
         <% post.images.forEach(function(img) { %>
-          <img src="<%= img %>" alt="帖子图片">
+          <img src="<%= img %>" alt="帖子图片" loading="lazy" data-lightbox>
         <% }) %>
       </div>
     <% } %>
 
     <div class="post-actions">
-      <form method="POST" action="/student/posts/<%= post.id %>/like">
-        <input type="hidden" name="redirect" value="/student/posts/<%= post.id %>">
-        <button type="submit" class="like-btn <%= post.liked_by_me ? 'active' : '' %>">
-          <%= post.liked_by_me ? '❤️' : '🤍' %> 点赞 <%= post.like_count %>
-        </button>
-      </form>
-      <form method="POST" action="/student/posts/<%= post.id %>/favorite">
-        <input type="hidden" name="redirect" value="/student/posts/<%= post.id %>">
-        <button type="submit" class="favorite-btn <%= post.favorited_by_me ? 'active' : '' %>">
-          <%= post.favorited_by_me ? '⭐' : '☆' %> 收藏 <%= post.favorite_count %>
-        </button>
-      </form>
-
-      <details class="report-box">
-        <summary>举报</summary>
-        <form method="POST" action="/student/posts/<%= post.id %>/report">
-          <select name="reason" required>
-            <option value="">选择举报原因</option>
-            <option>垃圾广告</option>
-            <option>人身攻击</option>
-            <option>色情低俗</option>
-            <option>违法违规</option>
-            <option>其他</option>
-          </select>
-          <button type="submit" class="btn-sm danger">提交举报</button>
-        </form>
-      </details>
+      <button type="button" class="act-btn like-btn<%= post.liked_by_me ? ' active' : '' %>" data-like="<%= post.id %>" aria-pressed="<%= post.liked_by_me ? 'true' : 'false' %>">
+        <span class="act-ic"><%- icon('heart', 18, post.liked_by_me ? 'is-fill' : '') %></span><span class="num"><%= post.like_count %></span> 点赞
+      </button>
+      <button type="button" class="act-btn favorite-btn<%= post.favorited_by_me ? ' active' : '' %>" data-favorite="<%= post.id %>" aria-pressed="<%= post.favorited_by_me ? 'true' : 'false' %>">
+        <span class="act-ic"><%- icon('star', 18, post.favorited_by_me ? 'is-fill' : '') %></span><span class="num"><%= post.favorite_count %></span> 收藏
+      </button>
     </div>
-  </div>
+  </article>
 
-  <div class="card">
+  <section class="card reveal">
     <h2>评论（<%= comments.length %>）</h2>
-    <% if (comments.length === 0) { %><p class="muted">暂无评论。</p><% } %>
+    <% if (comments.length === 0) { %>
+      <div class="comment-empty"><%- icon('message', 36) %><p>还没有评论，来说第一句吧。</p></div>
+    <% } %>
     <% comments.forEach(function(c) { %>
-      <div class="comment">
-        <div class="post-head">
-          <span class="post-author"><%= c.display_name %></span>
+      <div class="comment<%= c.is_admin_reply ? ' is-admin' : '' %>">
+        <header class="comment-head">
+          <%- avatarHTML(c.display_name, 32) %>
+          <span class="c-name"><%= c.display_name %></span>
           <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
-          <span class="muted"><%= c.created_at %></span>
-          <% if (c.canDelete) { %>
-            <form method="POST" action="/student/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除" style="display:inline;">
-              <button type="submit" class="btn-sm">删除</button>
-            </form>
-          <% } %>
-        </div>
-        <p><%= c.content %></p>
-        <% if (c.images && c.images.length) { %>
-          <div class="image-grid">
-            <% c.images.forEach(function(img) { %>
-              <img src="<%= img %>" alt="评论图片">
-            <% }) %>
-          </div>
-        <% } %>
-        <div class="post-actions">
-          <details class="report-box">
-            <summary>举报</summary>
-            <form method="POST" action="/student/comments/<%= c.id %>/report">
-              <select name="reason" required>
-                <option value="">选择举报原因</option>
-                <option>垃圾广告</option>
-                <option>人身攻击</option>
-                <option>色情低俗</option>
-                <option>违法违规</option>
-                <option>其他</option>
-              </select>
-              <button type="submit" class="btn-sm danger">提交举报</button>
-            </form>
+          <time class="pi-time" data-time="<%= c.created_at %>"><%= c.created_at %></time>
+          <details class="menu-pop comment-menu">
+            <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 18) %></summary>
+            <div class="menu-list">
+              <button type="button" class="menu-item" data-report="/student/comments/<%= c.id %>/report"><%- icon('flag', 16) %> 举报</button>
+              <% if (c.canDelete) { %>
+              <form method="POST" action="/student/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除">
+                <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除评论</button>
+              </form>
+              <% } %>
+            </div>
           </details>
+        </header>
+        <div class="comment-body">
+          <p><%= c.content %></p>
+          <% if (c.images && c.images.length) { %>
+            <div class="image-grid grid-3">
+              <% c.images.forEach(function(img) { %>
+                <img src="<%= img %>" alt="评论图片" loading="lazy" data-lightbox>
+              <% }) %>
+            </div>
+          <% } %>
         </div>
       </div>
     <% }) %>
-  </div>
+  </section>
 
-  <div class="card">
+  <section class="card reveal">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
     <form method="POST" action="/student/posts/<%= post.id %>/comments" enctype="multipart/form-data">
       <label>内容（不超过 300 字）</label>
-      <textarea name="content" maxlength="300" data-max="300" rows="3" required></textarea>
-      <label class="radio"><input type="checkbox" name="is_anonymous" value="1" checked> 匿名评论</label>
+      <textarea name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"></textarea>
+      <div class="switch-row">
+        <span class="switch">
+          <input type="checkbox" name="is_anonymous" value="1" checked>
+          <span class="track"></span>
+        </span>
+        <span class="switch-note">匿名评论（显示网名，不显示真实姓名）</span>
+      </div>
       <label>添加图片（可选，最多 9 张）</label>
-      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
-      <button type="submit" class="btn btn-primary">发表评论</button>
+      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发表评论</button>
+    </form>
+  </section>
+</div>
+
+<!-- 举报原因选择模态框 -->
+<div class="modal-backdrop" id="reportModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="举报">
+    <h3><%- icon('flag', 18) %> 举报</h3>
+    <form method="POST" id="reportForm">
+      <p class="muted">请选择举报原因</p>
+      <div class="reason-list">
+        <label class="reason-item"><input type="radio" name="reason" value="垃圾广告" required><span>垃圾广告</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="人身攻击"><span>人身攻击</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="色情低俗"><span>色情低俗</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="违法违规"><span>违法违规</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="其他"><span>其他</span></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close-modal>取消</button>
+        <button type="submit" class="btn-danger"><%- icon('flag', 15) %> 提交举报</button>
+      </div>
     </form>
   </div>
 </div>
+
+<script src="/lightbox.js?v=3" defer></script>
 <%- include('partials/footer') %>

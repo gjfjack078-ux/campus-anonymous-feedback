@@ -1,12 +1,20 @@
-<div class="topnav">
-  <a href="/student">首页</a>
-  <a href="/student/zone/study">学习交流区</a>
-  <a href="/student/zone/life">生活交流区</a>
-  <a href="/student/featured">精选专区</a>
-  <a href="/student/favorites">我的收藏</a>
-  <a href="/student/letters">私密信件</a>
-  <a href="/student/votes">投票</a>
-</div>
-<% if (typeof backHref !== 'undefined' && backHref) { %>
-<div class="container"><a class="back-link" href="<%= backHref %>">← 返回</a></div>
-<% } %>
+<%- include('icons') %>
+<% var navActive = typeof active !== 'undefined' ? active : ''; %>
+<!-- 桌面端：胶囊分段导航（当前项主色底白字） -->
+<nav class="nav-pills" aria-label="学生端主导航">
+  <a class="np-item<%= navActive === 'home' ? ' active' : '' %>" href="/student">首页</a>
+  <a class="np-item<%= navActive === 'study' ? ' active' : '' %>" href="/student/zone/study">学习交流区</a>
+  <a class="np-item<%= navActive === 'life' ? ' active' : '' %>" href="/student/zone/life">生活交流区</a>
+  <a class="np-item<%= navActive === 'featured' ? ' active' : '' %>" href="/student/featured">精选专区</a>
+  <a class="np-item<%= navActive === 'favorites' ? ' active' : '' %>" href="/student/favorites">我的收藏</a>
+  <a class="np-item<%= navActive === 'letters' ? ' active' : '' %>" href="/student/letters">私密信件</a>
+  <a class="np-item<%= navActive === 'votes' ? ' active' : '' %>" href="/student/votes">投票</a>
+</nav>
+<!-- 移动端（<640px）：底部固定导航，中间凸起发帖按钮 -->
+<nav class="bottom-nav" aria-label="移动端主导航">
+  <a href="/student"><%- icon('home', 22) %><span>首页</span></a>
+  <a href="/student/zone/study"><%- icon('message', 22) %><span>交流</span></a>
+  <a href="/student/posts/new" class="bn-compose" aria-label="发帖"><%- icon('plus', 24) %></a>
+  <a href="/student/letters"><%- icon('envelope', 22) %><span>信件</span></a>
+  <a href="/student/favorites"><%- icon('user', 22) %><span>我的</span></a>
+</nav>

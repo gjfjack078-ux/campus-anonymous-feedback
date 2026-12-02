@@ -1,43 +1,75 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: 'votes' }) %>
 <div class="container">
-  <h1><%= vote.title %></h1>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student/votes" aria-label="返回投票列表"><%- icon('arrow-left', 20) %></a>
+    <h1><%= vote.title %></h1>
+  </div>
 
-  <div class="card">
+  <div class="card reveal">
     <% if (vote.description) { %><p><%= vote.description %></p><% } %>
-    <p class="muted">开始：<%= vote.start_time %> · 结束：<%= vote.end_time %></p>
+    <p class="muted vc-time"><%- icon('clock', 15) %> <%= vote.start_time %> ~ <%= vote.end_time %></p>
+    <% if (status === 'active') { %>
+      <%
+        var endMs = new Date(vote.end_time.replace(' ', 'T')) - new Date();
+        var days = Math.floor(endMs / 86400000);
+        var hours = Math.floor((endMs % 86400000) / 3600000);
+      %>
+      <p class="countdown"><%- icon('clock', 16) %> 距结束还有 <%= days %> 天 <%= hours %> 小时</p>
+    <% } %>
   </div>
 
   <% if (status === 'pending') { %>
-    <div class="card"><p class="muted">投票尚未开始，请等待开始时间。</p></div>
+    <div class="card reveal"><p class="muted">投票尚未开始，请等待开始时间。</p></div>
   <% } else if (status === 'active' && !voted) { %>
-    <div class="card">
+    <div class="card reveal">
       <h2>请选择你的投票（每人仅一次，提交后不可修改）</h2>
       <form method="POST" action="/student/votes/<%= vote.id %>">
-        <label class="radio"><input type="radio" name="choice" value="支持" required> 支持</label>
-        <label class="radio"><input type="radio" name="choice" value="反对"> 反对</label>
-        <label class="radio"><input type="radio" name="choice" value="中立"> 中立</label>
-        <button type="submit" class="btn btn-primary">提交投票</button>
+        <div class="choice-grid">
+          <label class="choice-card">
+            <input type="radio" name="choice" value="支持" required>
+            <span class="cc-icon cc-green"><%- icon('thumbs-up', 24) %></span>
+            <span class="cc-label">支持</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="choice" value="反对">
+            <span class="cc-icon cc-red"><%- icon('thumbs-down', 24) %></span>
+            <span class="cc-label">反对</span>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="choice" value="中立">
+            <span class="cc-icon cc-gray"><%- icon('minus', 24) %></span>
+            <span class="cc-label">中立</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary"><%- icon('check', 16) %> 提交投票</button>
       </form>
     </div>
   <% } else if (status === 'active' && voted) { %>
-    <div class="card"><p class="muted">你已投票，感谢参与。投票进行中暂不显示统计结果。</p></div>
+    <div class="card voted-card reveal">
+      <%- icon('check-circle', 40) %>
+      <h2>已投票</h2>
+      <p class="muted">感谢参与。投票进行中暂不显示统计结果，结束后可见。</p>
+    </div>
   <% } else { %>
-    <div class="card">
-      <h2>投票结果</h2>
-      <table class="table">
-        <thead><tr><th>选项</th><th>票数</th><th>占比</th></tr></thead>
-        <tbody>
-          <% ['支持','反对','中立'].forEach(function(c) { %>
-          <tr>
-            <td><%= c %></td>
-            <td><%= counts[c] %></td>
-            <td><%= total === 0 ? '—' : Math.round(counts[c] / total * 100) + '%' %></td>
-          </tr>
+    <div class="card reveal">
+      <h2>投票结果（共 <%= total %> 票）</h2>
+      <% if (total === 0) { %>
+        <p class="muted">暂无投票。</p>
+      <% } else { %>
+        <div class="vote-result">
+          <% [['支持','c-green'],['反对','c-red'],['中立','c-gray']].forEach(function(row) { var pct = Math.round(counts[row[0]] / total * 100); %>
+          <div class="vr-row <%= row[1] %>">
+            <div class="vr-head">
+              <span class="vr-label"><%- row[0] === '支持' ? icon('thumbs-up', 16) : (row[0] === '反对' ? icon('thumbs-down', 16) : icon('minus', 16)) %> <%= row[0] %></span>
+              <span class="vr-pct"><%= pct %>%</span>
+            </div>
+            <div class="vr-bar"><div class="vr-fill" data-w="<%= pct %>"></div></div>
+            <span class="vr-count"><%= counts[row[0]] %> 票</span>
+          </div>
           <% }) %>
-        </tbody>
-      </table>
-      <% if (total === 0) { %><p class="muted">暂无投票。</p><% } %>
+        </div>
+      <% } %>
     </div>
   <% } %>
 </div>

@@ -1,26 +1,31 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: 'votes' }) %>
 <div class="container">
-  <h1>投票</h1>
-
-  <div class="card">
-    <% if (votes.length === 0) { %>
-      <p class="muted">当前没有投票。</p>
-    <% } else { %>
-      <% votes.forEach(function(v) { %>
-        <div class="comment">
-          <div class="post-head">
-            <strong><%= v.title %></strong>
-            <% if (v.status === 'pending') { %><span class="badge badge-zone">未开始</span>
-            <% } else if (v.status === 'active') { %><span class="badge badge-admin">进行中</span>
-            <% } else { %><span class="badge badge-featured">已结束</span><% } %>
-            <% if (v.voted) { %><span class="badge badge-zone">已投票</span><% } %>
-          </div>
-          <p class="muted">开始：<%= v.start_time %> · 结束：<%= v.end_time %></p>
-          <a href="/student/votes/<%= v.id %>">查看详情</a>
-        </div>
-      <% }) %>
-    <% } %>
+  <div class="page-title reveal">
+    <h1>投票</h1>
   </div>
+
+  <% if (votes.length === 0) { %>
+    <div class="empty-state reveal">
+      <%- icon('vote', 48) %>
+      <p>当前没有投票。</p>
+      <a class="btn btn-primary" href="/student"><%- icon('home', 16) %> 回首页</a>
+    </div>
+  <% } else { %>
+    <% votes.forEach(function(v) { %>
+      <a class="vote-card<%= v.status === 'active' ? ' is-active' : '' %> reveal" href="/student/votes/<%= v.id %>">
+        <div class="vc-body">
+          <div class="vc-title"><%= v.title %><% if (v.voted) { %><span class="chip chip-zone">已投票</span><% } %></div>
+          <div class="vc-status">
+            <% if (v.status === 'pending') { %><span class="vs-dot vs-pending"></span><span>未开始</span><% } %>
+            <% if (v.status === 'active') { %><span class="vs-dot vs-active"></span><span>进行中</span><% } %>
+            <% if (v.status === 'ended') { %><span class="vs-dot vs-ended"></span><span>已结束</span><% } %>
+            <span class="vc-time"><%= v.start_time %> ~ <%= v.end_time %></span>
+          </div>
+        </div>
+        <span class="vc-arrow"><%- icon('chevron-right', 20) %></span>
+      </a>
+    <% }) %>
+  <% } %>
 </div>
 <%- include('partials/footer') %>

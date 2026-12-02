@@ -1,50 +1,69 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: 'letters' }) %>
 <div class="container">
-  <div class="card">
-    <div class="post-head">
-      <strong>发给：<%= letter.admin_display_name %></strong>
-      <span class="badge badge-zone"><%= letter.category %></span>
-      <% if (letter.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
-      <span class="muted"><%= letter.created_at %></span>
-    </div>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student/letters" aria-label="返回信件列表"><%- icon('arrow-left', 20) %></a>
+    <h1>信件详情</h1>
   </div>
 
-  <div class="card">
-    <h2>对话记录（<%= messages.length %> 条）</h2>
-    <% messages.forEach(function(m) { %>
-      <div class="comment">
-        <div class="post-head">
-          <% if (m.sender_type === 'student') { %>
-            <strong>我</strong>
-          <% } else { %>
-            <strong><%= m.display_name %></strong> <span class="badge badge-admin">管理员</span>
-          <% } %>
-          <span class="muted"><%= m.created_at %></span>
+  <!-- #letterDetail 整块可被信件列表页右侧对话区抽取复用 -->
+  <div id="letterDetail">
+    <div class="card lt-head reveal">
+      <div class="post-head-line">
+        <%- avatarHTML(letter.admin_display_name, 40) %>
+        <div class="phl-meta">
+          <span class="post-author">发给 <%= letter.admin_display_name %></span>
+          <time class="pi-time" data-time="<%= letter.created_at %>"><%= letter.created_at %></time>
         </div>
-        <p><%= m.content %></p>
+        <span class="chip chip-zone"><%= letter.category %></span>
+        <% if (letter.closed) { %><span class="chip chip-closed">已关闭</span><% } else { %><span class="chip chip-open">进行中</span><% } %>
+        <details class="menu-pop post-menu">
+          <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
+          <div class="menu-list">
+            <form method="POST" action="/student/letters/<%= letter.id %>/delete" data-confirm="确认删除这封信？删除后你的列表里将不再显示（管理员端仍保留）" data-confirm-btn="删除">
+              <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除信件</button>
+            </form>
+          </div>
+        </details>
       </div>
-    <% }) %>
-  </div>
+    </div>
 
-  <% if (!letter.closed) { %>
-  <div class="card">
-    <h2>回复</h2>
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/student/letters/<%= letter.id %>/reply">
-      <label>回复内容（不超过 1000 字）</label>
-      <textarea name="content" maxlength="1000" rows="4" required></textarea>
-      <button type="submit" class="btn btn-primary">发送回复</button>
-    </form>
-  </div>
-  <% } else { %>
-  <div class="card"><p class="muted">该信件已关闭，无法继续回复。</p></div>
-  <% } %>
+    <div class="card lt-body reveal">
+      <h2>对话记录（<%= messages.length %> 条）</h2>
+      <div class="msg-scroll">
+        <div class="letter-conv" id="letterConv">
+          <% var prevSender = null; %>
+          <% messages.forEach(function(m) { %>
+            <% var mine = m.sender_type === 'student'; %>
+            <div class="msg-row <%= mine ? 'mine' : 'theirs' %><%= prevSender === m.sender_type ? ' grp' : '' %>">
+              <% if (prevSender !== m.sender_type) { %>
+                <%- avatarHTML(mine ? (user.nickname || user.realName) : m.display_name, 30) %>
+              <% } else { %><span class="msg-avatar-ph"></span><% } %>
+              <div class="msg-bubble">
+                <p><%= m.content %></p>
+                <time><%= m.created_at %></time>
+              </div>
+            </div>
+            <% prevSender = m.sender_type; %>
+          <% }) %>
+          <% if (messages.length === 0) { %><p class="muted">还没有消息。</p><% } %>
+        </div>
+      </div>
+    </div>
 
-  <div class="card">
-    <form method="POST" action="/student/letters/<%= letter.id %>/delete" onsubmit="return confirm('确认删除这封信？删除后你自己的列表里将不再显示（管理员端仍保留）')">
-      <button type="submit" class="btn-sm">删除信件</button>
-    </form>
+    <div class="card reveal">
+      <% if (!letter.closed) { %>
+        <h2>回复</h2>
+        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <form method="POST" action="/student/letters/<%= letter.id %>/reply" data-ajax-form>
+          <label>回复内容（不超过 1000 字）</label>
+          <textarea name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"></textarea>
+          <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
+        </form>
+      <% } else { %>
+        <div class="alert alert-warn"><%- icon('alert', 18) %> 该信件已关闭，无法继续回复。</div>
+      <% } %>
+    </div>
   </div>
 </div>
 <%- include('partials/footer') %>

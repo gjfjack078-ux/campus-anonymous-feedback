@@ -1,51 +1,108 @@
-<%- include('partials/header', { bodyClass: 'has-particles' }) %>
-<canvas id="particles" class="particles-canvas"></canvas>
-<%- include('partials/student-nav') %>
+<%- include('partials/header', { bodyClass: 'page-auth' }) %>
+<!-- 极光光斑层（与登录页同款） -->
+<div class="aurora" aria-hidden="true">
+  <div class="aurora-blob aurora-blob-1"></div>
+  <div class="aurora-blob aurora-blob-2"></div>
+  <div class="aurora-blob aurora-blob-3"></div>
+</div>
+<!-- 微粒层画布（login-particles.js，含流星与纸飞机巡航） -->
+<canvas id="authParticles" class="auth-particles" aria-hidden="true"></canvas>
+<%- include('partials/student-nav', { active: 'home' }) %>
 <div class="container">
-  <div class="hero">
-    <div class="hero-title">欢迎，<%= user.nickname || user.realName %></div>
-    <div class="hero-sub">今天想说点什么？</div>
+  <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板） -->
+  <section class="hero-grid reveal">
+    <div class="hero-left">
+      <h1 class="hero-title">你好，<%= user.nickname || user.realName %></h1>
+      <p class="hero-sub">今天想说点什么？</p>
+    </div>
+    <div class="hero-right">
+      <div class="compose-wrap">
+        <button type="button" class="btn-compose" id="composeBtn" aria-expanded="false" aria-controls="zonePop">
+          <%- icon('pencil', 18) %> 发帖
+        </button>
+        <div class="zone-pop" id="zonePop" hidden>
+          <p class="zp-title">选择发布区域</p>
+          <a class="zp-item" href="/student/posts/new?zone=study"><%- icon('book', 18) %> 学习区</a>
+          <a class="zp-item" href="/student/posts/new?zone=life"><%- icon('leaf', 18) %> 生活区</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六个入口卡片 -->
+  <div class="home-grid">
+    <a class="entry-card c-purple reveal" href="/student/zone/study">
+      <span class="ec-icon"><%- icon('book', 24) %></span>
+      <span class="ec-title">学习交流区</span>
+      <span class="ec-desc">课程讨论、学习互助</span>
+    </a>
+    <a class="entry-card c-green reveal" href="/student/zone/life">
+      <span class="ec-icon"><%- icon('leaf', 24) %></span>
+      <span class="ec-title">生活交流区</span>
+      <span class="ec-desc">生活分享、经验交流</span>
+    </a>
+    <a class="entry-card c-yellow reveal" href="/student/featured">
+      <span class="ec-icon"><%- icon('star', 24) %></span>
+      <span class="ec-title">精选专区</span>
+      <span class="ec-desc">管理员精选的优质帖子</span>
+    </a>
+    <a class="entry-card c-pink reveal" href="/student/favorites">
+      <span class="ec-icon"><%- icon('bookmark', 24) %></span>
+      <span class="ec-title">我的收藏</span>
+      <span class="ec-desc">我收藏过的帖子</span>
+    </a>
+    <a class="entry-card c-blue reveal" href="/student/letters">
+      <span class="ec-icon"><%- icon('envelope', 24) %></span>
+      <span class="ec-title">私密信件</span>
+      <span class="ec-desc"><%= unreadLetters > 0 ? '有 ' + unreadLetters + ' 条未读回复' : '给指定管理员写信反馈' %></span>
+      <% if (unreadLetters > 0) { %><span class="ec-badge"><%= unreadLetters %></span><% } %>
+    </a>
+    <a class="entry-card c-orange reveal" href="/student/votes">
+      <span class="ec-icon"><%- icon('vote', 24) %></span>
+      <span class="ec-title">投票</span>
+      <span class="ec-desc"><%= activeVotes > 0 ? '有 ' + activeVotes + ' 个投票进行中' : '查看投票与结果' %></span>
+      <% if (activeVotes > 0) { %><span class="ec-badge"><%= activeVotes %></span><% } %>
+    </a>
   </div>
 
-  <div class="dashboard">
-    <a class="dash-card" href="/student/zone/study">
-      <div class="dash-icon">📚</div>
-      <div class="dash-title">学习交流区</div>
-      <div class="dash-desc">课程讨论、学习互助</div>
-    </a>
-    <a class="dash-card" href="/student/zone/life">
-      <div class="dash-icon">🌿</div>
-      <div class="dash-title">生活交流区</div>
-      <div class="dash-desc">生活分享、经验交流</div>
-    </a>
-    <a class="dash-card" href="/student/featured">
-      <div class="dash-icon">⭐</div>
-      <div class="dash-title">精选专区</div>
-      <div class="dash-desc">管理员精选的优质帖子</div>
-    </a>
-    <a class="dash-card" href="/student/favorites">
-      <div class="dash-icon">🔖</div>
-      <div class="dash-title">我的收藏</div>
-      <div class="dash-desc">我收藏过的帖子</div>
-    </a>
-    <a class="dash-card" href="/student/letters">
-      <div class="dash-icon">✉️</div>
-      <div class="dash-title">
-        私密信件
-        <% if (unreadLetters > 0) { %><span class="stat-badge"><%= unreadLetters %></span><% } %>
-      </div>
-      <div class="dash-desc"><%= unreadLetters > 0 ? '有 ' + unreadLetters + ' 条未读回复' : '给指定管理员写信反馈' %></div>
-    </a>
-    <a class="dash-card" href="/student/votes">
-      <div class="dash-icon">🗳️</div>
-      <div class="dash-title">
-        投票
-        <% if (activeVotes > 0) { %><span class="stat-badge"><%= activeVotes %></span><% } %>
-      </div>
-      <div class="dash-desc"><%= activeVotes > 0 ? '有 ' + activeVotes + ' 个投票进行中' : '查看投票与结果' %></div>
-    </a>
-  </div>
+  <!-- 最新动态：左最新帖子 / 右我的信件 -->
+  <section class="latest-grid">
+    <div class="latest-col reveal">
+      <h2 class="latest-title"><%- icon('message', 18) %> 最新帖子</h2>
+      <% if (latestPosts.length === 0) { %>
+        <div class="latest-empty"><%- icon('inbox', 48) %><p>还没有帖子，来发第一帖吧</p></div>
+      <% } else { %>
+        <% latestPosts.forEach(function(p) { %>
+          <a class="latest-item" href="/student/posts/<%= p.id %>">
+            <%- avatarHTML(p.display_name, 32) %>
+            <div class="li-body">
+              <div class="li-meta"><span class="li-name"><%= p.display_name %></span><time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time></div>
+              <p class="li-content"><%= p.content %></p>
+            </div>
+          </a>
+        <% }) %>
+      <% } %>
+    </div>
+    <div class="latest-col reveal">
+      <h2 class="latest-title"><%- icon('envelope', 18) %> 我的信件</h2>
+      <% if (myLetters.length === 0) { %>
+        <div class="latest-empty"><%- icon('envelope', 48) %><p>还没有信件，向管理员写一封吧</p></div>
+      <% } else { %>
+        <% myLetters.forEach(function(l) { %>
+          <a class="latest-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>">
+            <%- avatarHTML(l.admin_display_name, 32) %>
+            <div class="li-body">
+              <div class="li-meta"><span class="li-name">发给 <%= l.admin_display_name %></span><time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time></div>
+              <p class="li-content"><%= l.last_content || '' %></p>
+            </div>
+            <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="未读"></span><% } %>
+          </a>
+        <% }) %>
+      <% } %>
+    </div>
+  </section>
+
+  <footer class="page-footer">© 2026 校园匿名交流与意见反馈平台 · 让每一次发声都被温柔以待</footer>
 </div>
-<script src="/particles.js"></script>
-<script>initRomanticParticles('particles');</script>
+<script src="/login-particles.js?v=3"></script>
 <%- include('partials/footer') %>

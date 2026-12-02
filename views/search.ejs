@@ -1,38 +1,41 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: zone }) %>
 <div class="container">
-  <h1>搜索帖子</h1>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <h1>搜索帖子</h1>
+  </div>
 
-  <form class="search-bar" method="GET" action="/student/search">
-    <input type="search" name="q" value="<%= q %>" placeholder="搜索帖子内容…">
-    <select name="zone">
+  <form class="search-inline reveal" method="GET" action="/student/search">
+    <span class="si-icon"><%- icon('search', 17) %></span>
+    <input type="search" name="q" value="<%= q %>" placeholder="搜索帖子内容…" aria-label="搜索关键词">
+    <select name="zone" aria-label="区域筛选">
       <option value="">全部区域</option>
       <option value="study" <%= zone === 'study' ? 'selected' : '' %>>学习交流区</option>
       <option value="life" <%= zone === 'life' ? 'selected' : '' %>>生活交流区</option>
     </select>
-    <button type="submit" class="btn">搜索</button>
+    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('send', 17) %></button>
   </form>
 
-  <p class="muted">共找到 <%= posts.length %> 条结果</p>
+  <!-- 最近搜索（localStorage 记录最近 5 个词） -->
+  <div class="recent-search reveal" id="recentSearch" hidden>
+    <span class="rs-label">最近搜索</span>
+    <div class="rs-list" id="rsList"></div>
+    <button type="button" class="rs-clear" id="rsClear" aria-label="清空最近搜索"><%- icon('x', 14) %></button>
+  </div>
+
+  <p class="muted result-count reveal">共找到 <%= posts.length %> 条结果</p>
 
   <% if (posts.length === 0) { %>
-    <div class="card empty-state">
-      <div class="empty-icon">🔍</div>
+    <div class="empty-state reveal">
+      <%- icon('search', 48) %>
       <p>没有找到相关帖子，换个关键词试试。</p>
+      <a class="btn btn-primary" href="/student/search"><%- icon('x', 16) %> 清除搜索</a>
     </div>
+  <% } else { %>
+    <% posts.forEach(function(p) { %>
+      <%- include('partials/post-item', { p: p, showZone: true }) %>
+    <% }) %>
   <% } %>
-
-  <% posts.forEach(function(p) { %>
-    <a class="list-card" href="/student/posts/<%= p.id %>">
-      <div class="post-head">
-        <span class="post-author"><%= p.display_name %></span>
-        <span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
-        <span class="muted"><%= p.created_at %></span>
-        <span class="muted">💬 <%= p.comment_count %></span>
-        <span class="muted">❤️ <%= p.like_count %></span>
-      </div>
-      <p class="clamp"><%= p.content %></p>
-    </a>
-  <% }) %>
 </div>
 <%- include('partials/footer') %>

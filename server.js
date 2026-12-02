@@ -325,22 +325,45 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   `).get(req.session.user.id).c;
   const activeVotes = db.prepare('SELECT id, start_time, end_time FROM votes').all()
     .filter(v => voteStatus(v) === 'active').length;
-  res.render('student-home', { user: req.session.user, title: '平台首页', unreadLetters, activeVotes });
+  // 最新动态：最近 5 条帖子 + 最近 3 封信件（首页左右两栏展示）
+  const latestPosts = db.prepare(`
+    SELECT id, zone, content, display_name, created_at
+    FROM posts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 5
+  `).all();
+  const myLetters = db.prepare(`
+    SELECT l.id, l.category, l.created_at, a.display_name AS admin_display_name,
+      (SELECT COUNT(*) FROM letter_messages m WHERE m.letter_id = l.id AND m.sender_type = 'admin' AND m.is_read = 0) AS unread_count,
+      (SELECT content FROM letter_messages m WHERE m.letter_id = l.id ORDER BY m.id DESC LIMIT 1) AS last_content,
+      (SELECT created_at FROM letter_messages m WHERE m.letter_id = l.id ORDER BY m.id DESC LIMIT 1) AS last_time
+    FROM letters l JOIN admins a ON a.id = l.receiver_admin_id
+    WHERE l.sender_user_id = ? AND l.deleted_by_student = 0
+    ORDER BY l.id DESC LIMIT 3
+  `).all(req.session.user.id);
+  res.render('student-home', { user: req.session.user, title: '平台首页', unreadLetters, activeVotes, latestPosts, myLetters });
 });
+
+// 列表排序白名单：仅调整 ORDER BY（URL 参数 sort：new / comments / likes）
+const LIST_SORTS = {
+  new: 'p.id DESC',
+  comments: 'comment_count DESC, p.id DESC',
+  likes: 'like_count DESC, p.id DESC'
+};
 
 // 交流区帖子列表
 app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = req.params.zone;
   if (zone !== 'study' && zone !== 'life') return res.redirect('/student');
+  const sortParam = LIST_SORTS[str(req.query.sort)] ? str(req.query.sort) : 'new';
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
-      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
     WHERE p.zone = ? AND p.deleted_at IS NULL
-    ORDER BY p.id DESC
+    ORDER BY ${LIST_SORTS[sortParam]}
   `).all(zone);
-  res.render('zone-list', { user: req.session.user, title: ZONE_NAMES[zone], zone, posts, backHref: '/student' });
+  res.render('zone-list', { user: req.session.user, title: ZONE_NAMES[zone], zone, posts, sort: sortParam, backHref: '/student' });
 });
 
 // 帖子搜索 / 按分区筛选
@@ -352,7 +375,8 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
-      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
     WHERE p.deleted_at IS NULL
       AND p.content LIKE ? ESCAPE '\\'
@@ -479,12 +503,41 @@ app.post('/student/posts/:id/favorite', requireStudent, requirePasswordChanged, 
   res.redirect(safeRedirect(str(req.body.redirect), '/student/posts/' + id));
 });
 
-// 我的收藏列表
+// 点赞局部刷新 JSON 接口（前端 fetch 提交，成功后只切换图标与数字，页面不刷新）
+app.post('/api/student/posts/:id/like', requireStudent, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const post = db.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
+  if (!post) return res.status(404).json({ ok: false });
+  const existing = db.prepare('SELECT id FROM post_likes WHERE post_id = ? AND user_id = ?').get(id, req.session.user.id);
+  if (existing) {
+    db.prepare('DELETE FROM post_likes WHERE post_id = ? AND user_id = ?').run(id, req.session.user.id);
+  } else {
+    db.prepare('INSERT INTO post_likes (post_id, user_id) VALUES (?, ?)').run(id, req.session.user.id);
+  }
+  const count = db.prepare('SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?').get(id).c;
+  res.json({ ok: true, active: !existing, count });
+});
+
+// 收藏局部刷新 JSON 接口（同上）
+app.post('/api/student/posts/:id/favorite', requireStudent, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const post = db.prepare('SELECT id FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
+  if (!post) return res.status(404).json({ ok: false });
+  const existing = db.prepare('SELECT id FROM post_favorites WHERE post_id = ? AND user_id = ?').get(id, req.session.user.id);
+  if (existing) {
+    db.prepare('DELETE FROM post_favorites WHERE post_id = ? AND user_id = ?').run(id, req.session.user.id);
+  } else {
+    db.prepare('INSERT INTO post_favorites (post_id, user_id) VALUES (?, ?)').run(id, req.session.user.id);
+  }
+  const count = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE post_id = ?').get(id).c;
+  res.json({ ok: true, active: !existing, count });
+});
 app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res) => {
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
-      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM post_favorites f
     JOIN posts p ON p.id = f.post_id
     WHERE f.user_id = ? AND p.deleted_at IS NULL
@@ -530,7 +583,9 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
   const zone = (req.query.zone === 'study' || req.query.zone === 'life') ? req.query.zone : null;
   let sql = `
     SELECT p.id, p.zone, p.content, p.display_name, p.created_at,
-      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM featured f
     JOIN posts p ON p.id = f.post_id
     WHERE p.deleted_at IS NULL`;

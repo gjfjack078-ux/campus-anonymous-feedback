@@ -1,3 +1,4 @@
+<%- include('icons') %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -5,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <!-- v 参数为缓存版本号：改动 style.css 后递增，强制浏览器拉取新版 -->
-  <link rel="stylesheet" href="/style.css?v=2">
-  <script src="/main.js" defer></script>
+  <!-- v 参数为缓存版本号：改动 style.css / JS 后递增，强制浏览器拉取新版 -->
+  <link rel="stylesheet" href="/style.css?v=3">
+  <script src="/main.js?v=3" defer></script>
   <script>
   // 霞鹜文楷：改为从 CDN 拉取样式并注入 font-display:swap；
   // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体，避免字体跳变
@@ -33,8 +34,25 @@
   })();
   </script>
 </head>
-<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<body class="<%= (typeof bodyClass !== 'undefined' ? bodyClass : '') %> <%= (user && user.type === 'student') ? 'student-scope' : '' %>">
   <% if (typeof hideNav === 'undefined' || !hideNav) { %>
+  <% if (user && user.type === 'student') { %>
+  <!-- 学生端：浅色玻璃拟态顶栏 -->
+  <header class="topbar topbar-student">
+    <a class="brand" href="/student">校园匿名交流与意见反馈平台</a>
+    <details class="user-menu">
+      <summary class="user-chip">
+        <%- avatarHTML(user.nickname || user.realName, 34) %>
+        <span class="user-name"><%= user.nickname || user.realName %></span>
+        <%- icon('chevron-right', 14, 'uc-chevron') %>
+      </summary>
+      <div class="user-dropdown">
+        <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+        <a class="ud-item ud-danger" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
+      </div>
+    </details>
+  </header>
+  <% } else { %>
   <div class="topbar">
     <div class="brand">校园匿名交流与意见反馈平台</div>
     <% if (user) { %>
@@ -44,4 +62,5 @@
       </div>
     <% } %>
   </div>
+  <% } %>
   <% } %>

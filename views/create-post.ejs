@@ -1,19 +1,23 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: zone }) %>
 <div class="container narrow">
-  <div class="card">
-    <h2>发布帖子</h2>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student/zone/<%= zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
+    <h1>发布帖子</h1>
+  </div>
+
+  <div class="card reveal">
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
     <form method="POST" action="/student/posts" enctype="multipart/form-data">
       <label>发布到</label>
-      <div class="radio-group">
-        <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> 学习交流区</label>
-        <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>> 生活交流区</label>
+      <div class="radio-group zone-radios">
+        <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> <%- icon('book', 16) %> 学习交流区</label>
+        <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>> <%- icon('leaf', 16) %> 生活交流区</label>
       </div>
       <label>内容</label>
       <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"></textarea>
       <label>添加图片（可选，最多 9 张）</label>
-      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple>
+      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">
         <span class="switch">
           <input type="checkbox" name="is_anonymous" value="1" checked>
@@ -21,7 +25,7 @@
         </span>
         <span class="switch-note">匿名发布（显示网名，不显示真实姓名）</span>
       </div>
-      <button type="submit" class="btn btn-primary">发布</button>
+      <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发布</button>
     </form>
   </div>
 </div>

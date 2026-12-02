@@ -1,34 +1,35 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: zone }) %>
 <div class="container">
-  <div class="page-head">
-    <h1><%= title %></h1>
-    <a href="/student/posts/new?zone=<%= zone %>" class="btn">＋ 发帖</a>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <h1><%= title %><span class="title-count"><%= posts.length %> 篇</span></h1>
+    <a class="btn btn-primary btn-head" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
   </div>
 
-  <form class="search-bar" method="GET" action="/student/search">
-    <input type="search" name="q" placeholder="搜索帖子内容…">
+  <div class="chip-row reveal">
+    <a class="chip<%= sort !== 'comments' && sort !== 'likes' ? ' chip-on' : '' %>" href="/student/zone/<%= zone %>?sort=new">最新</a>
+    <a class="chip<%= sort === 'comments' ? ' chip-on' : '' %>" href="/student/zone/<%= zone %>?sort=comments">最多评论</a>
+    <a class="chip<%= sort === 'likes' ? ' chip-on' : '' %>" href="/student/zone/<%= zone %>?sort=likes">最多点赞</a>
+  </div>
+
+  <form class="search-inline reveal" method="GET" action="/student/search">
+    <span class="si-icon"><%- icon('search', 17) %></span>
+    <input type="search" name="q" placeholder="搜索帖子内容…" aria-label="搜索关键词">
     <input type="hidden" name="zone" value="<%= zone %>">
-    <button type="submit" class="btn">搜索</button>
+    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('send', 17) %></button>
   </form>
 
   <% if (posts.length === 0) { %>
-    <div class="card empty-state">
-      <div class="empty-icon">💬</div>
+    <div class="empty-state reveal">
+      <%- icon('inbox', 48) %>
       <p>暂无帖子，来发第一帖吧。</p>
+      <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
     </div>
+  <% } else { %>
+    <% posts.forEach(function(p) { %>
+      <%- include('partials/post-item', { p: p }) %>
+    <% }) %>
   <% } %>
-
-  <% posts.forEach(function(p) { %>
-    <a class="list-card" href="/student/posts/<%= p.id %>">
-      <div class="post-head">
-        <span class="post-author"><%= p.display_name %></span>
-        <span class="muted"><%= p.created_at %></span>
-        <span class="muted">💬 <%= p.comment_count %></span>
-        <span class="muted">❤️ <%= p.like_count %></span>
-      </div>
-      <p class="clamp"><%= p.content %></p>
-    </a>
-  <% }) %>
 </div>
 <%- include('partials/footer') %>

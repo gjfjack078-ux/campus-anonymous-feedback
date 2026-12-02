@@ -1,29 +1,27 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav') %>
+<%- include('partials/student-nav', { active: 'featured' }) %>
 <div class="container">
-  <h1>精选专区</h1>
+  <div class="page-title reveal">
+    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <h1>精选专区<span class="title-count"><%= featured.length %> 篇</span></h1>
+  </div>
 
-  <div class="card" style="padding:12px;">
-    <a href="/student/featured" class="btn-sm" style="<%= !zone ? 'background:#2c3e50;' : '' %>">全部</a>
-    <a href="/student/featured?zone=study" class="btn-sm" style="<%= zone === 'study' ? 'background:#2c3e50;' : '' %>">学习</a>
-    <a href="/student/featured?zone=life" class="btn-sm" style="<%= zone === 'life' ? 'background:#2c3e50;' : '' %>">生活</a>
+  <div class="chip-row reveal">
+    <a class="chip<%= !zone ? ' chip-on' : '' %>" href="/student/featured">全部</a>
+    <a class="chip<%= zone === 'study' ? ' chip-on' : '' %>" href="/student/featured?zone=study">学习区</a>
+    <a class="chip<%= zone === 'life' ? ' chip-on' : '' %>" href="/student/featured?zone=life">生活区</a>
   </div>
 
   <% if (featured.length === 0) { %>
-    <div class="card"><p class="muted">暂无精选帖子。</p></div>
-  <% } %>
-
-  <% featured.forEach(function(p) { %>
-    <div class="card">
-      <div class="post-head">
-        <span class="badge badge-zone"><%= p.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
-        <span class="badge badge-featured">精选</span>
-        <span class="post-author"><%= p.display_name %></span>
-        <span class="muted"><%= p.created_at %> · <%= p.comment_count %> 条评论</span>
-      </div>
-      <p class="post-content"><%= p.content %></p>
-      <a href="/student/posts/<%= p.id %>">查看详情</a>
+    <div class="empty-state reveal">
+      <%- icon('star', 48) %>
+      <p>暂无精选帖子，先去交流区看看吧。</p>
+      <a class="btn btn-primary" href="/student/zone/study"><%- icon('message', 16) %> 去交流区</a>
     </div>
-  <% }) %>
+  <% } else { %>
+    <% featured.forEach(function(p) { %>
+      <%- include('partials/post-item', { p: p, showZone: true, isFeatured: true }) %>
+    <% }) %>
+  <% } %>
 </div>
 <%- include('partials/footer') %>
