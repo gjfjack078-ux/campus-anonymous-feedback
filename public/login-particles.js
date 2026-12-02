@@ -216,6 +216,72 @@
     }
   }
 
+  /* ---------- 流星 / 光丝 ---------- */
+  var meteors = [];
+  var meteorTimer = rnd(2000, 5000);
+
+  function spawnMeteor() {
+    var fromLeft = Math.random() < 0.5;
+    var ang = (fromLeft ? rnd(18, 32) : rnd(148, 162)) * Math.PI / 180; // 斜向缓划
+    var speed = rnd(0.10, 0.22);                                        // px/ms，很慢
+    meteors.push({
+      x: rnd(W * 0.05, W * 0.95),
+      y: rnd(-40, H * 0.25),
+      vx: Math.cos(ang) * speed,
+      vy: Math.abs(Math.sin(ang)) * speed,
+      life: 0,
+      maxLife: rnd(7000, 11000),
+      alpha: rnd(0.16, 0.3)
+    });
+  }
+
+  function updateMeteors(dt) {
+    meteorTimer -= dt;
+    if (meteorTimer <= 0) {
+      spawnMeteor();
+      meteorTimer = rnd(6000, 14000);      // 偶尔来一两条
+    }
+    for (var i = meteors.length - 1; i >= 0; i--) {
+      var m = meteors[i];
+      m.life += dt;
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      var fade = Math.sin(Math.PI * (m.life / m.maxLife));
+      if (m.life >= m.maxLife || m.y > H + 60) { meteors.splice(i, 1); continue; }
+      // 光丝：亮头 + 渐隐尾迹
+      var tailX = m.x - m.vx * 90;
+      var tailY = m.y - m.vy * 90;
+      var grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+      var a = m.alpha * fade;
+      grad.addColorStop(0, 'rgba(214, 196, 255,' + a.toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(214, 196, 255,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+      // 亮头微光
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.9).toFixed(3) + ')';
+      ctx.arc(m.x, m.y, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* ---------- 鼠标跟随柔光 ---------- */
+  var glowEl = null;
+  var gx = -400, gy = -400;               // lerp 当前位置
+  function ensureGlow() {
+    if (!finePointer || reduced) return;
+    glowEl = document.createElement('div');
+    glowEl.className = 'cursor-glow';
+    glowEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glowEl);
+    gx = pointer.x; gy = pointer.y;
+  }
+
   /* ---------- 主循环 ---------- */
   var running = false;
   var lastNow = 0;
@@ -227,6 +293,9 @@
     lastNow = now;
     elapsed += dt;
     ctx.clearRect(0, 0, W, H);
+
+    // 流星 / 光丝
+    updateMeteors(dt);
 
     // 微粒加速：boost 缓慢衰减，上浮速度最多 ×4
     boost *= 0.96;
@@ -245,7 +314,7 @@
     // 纸飞机巡航（reduced 下不飞）
     if (!reduced) updatePlane(dt);
 
-    // 视差 + 卡片倾斜 lerp
+    // 视差 + 卡片倾斜 lerp + 鼠标柔光
     if (finePointer) {
       parX += (tparX - parX) * 0.06;
       parY += (tparY - parY) * 0.06;
@@ -254,6 +323,13 @@
       hx += (thx - hx) * 0.08;
       hy += (thy - hy) * 0.08;
       applyTransforms();
+
+      if (glowEl) {
+        gx += (pointer.x - gx) * 0.07;
+        gy += (pointer.y - gy) * 0.07;
+        glowEl.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+        if (pointer.x > -999 && !glowEl.classList.contains('is-on')) glowEl.classList.add('is-on');
+      }
     }
 
     requestAnimationFrame(frame);
@@ -306,6 +382,7 @@
 
   init();
   splitTagline();
+  ensureGlow();
 
   if (reduced) {
     // 减少动态效果：只画一帧微粒，不循环、不监听、不拆分、不飞纸飞机
