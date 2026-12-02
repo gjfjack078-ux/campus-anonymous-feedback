@@ -7,8 +7,20 @@
   <title><%= title %></title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- v 参数为缓存版本号：改动 style.css / JS 后递增，强制浏览器拉取新版 -->
-  <link rel="stylesheet" href="/style.css?v=6">
-  <script src="/main.js?v=6" defer></script>
+  <script>
+  // 深色模式初始化：优先读用户手动选择（localStorage），否则跟随系统偏好。
+  // 必须在样式表加载前写入 <html data-theme>，否则切换页面时会白闪一下。
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+  </script>
+  <link rel="stylesheet" href="/style.css?v=9">
+  <script src="/main.js?v=7" defer></script>
   <script>
   // 霞鹜文楷：改为从 CDN 拉取样式并注入 font-display:swap；
   // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体，避免字体跳变
@@ -50,6 +62,12 @@
         <a class="ud-item" href="/student/me"><%- icon('user', 16) %> 我的</a>
         <a class="ud-item" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
         <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+        <button type="button" class="ud-item" id="themeToggle" aria-label="切换深色 / 浅色模式">
+          <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
+          <span class="theme-ic theme-dark"><%- icon('sun', 16) %></span>
+          <span class="theme-txt-light">深色模式</span>
+          <span class="theme-txt-dark">浅色模式</span>
+        </button>
         <a class="ud-item ud-danger" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
       </div>
     </details>

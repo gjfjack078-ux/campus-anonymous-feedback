@@ -794,4 +794,14 @@
       requestAnimationFrame(step);
     });
   })();
+
+  /* ---------- 深色模式切换（顶栏用户菜单按钮） ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('#themeToggle') : null;
+    if (!btn) return;
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (err) {}
+  });
 })();
