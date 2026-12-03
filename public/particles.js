@@ -17,9 +17,9 @@
     resize();
     window.addEventListener('resize', resize);
 
-    // 浪漫色系（爱心粉红为主，玫瑰偏紫红）
-    const COLORS = ['#ff6ec7', '#ff5c7a', '#ff8a9b', '#ffa8c5', '#c56cff', '#ffd166', '#ff7b9c', '#ff4d6d'];
-    const ROSE_COLORS = ['#ff4d8d', '#ff2e7e', '#e83e8c', '#d63384', '#ff5c9e'];
+    // 绿色系（爱心鼠尾草绿为主，玫瑰偏暖杏）
+    const COLORS = ['#355E4D', '#4E8A6A', '#789985', '#7FA98F', '#9BB8A7', '#DDBB94', '#8CC7A8', '#2A4A3D'];
+    const ROSE_COLORS = ['#789985', '#4E8A6A', '#355E4D', '#7FA98F', '#DDBB94'];
 
     // 心形参数方程（原点居中，y 轴向上）
     function heartOutline() {
@@ -92,8 +92,8 @@
       const glowX = w * 0.5, glowY = h * 0.66;
       const glowR = Math.min(w, h) * 0.24 * (0.85 + 0.15 * Math.sin(now / 600));
       const grad = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowR);
-      grad.addColorStop(0, 'rgba(255,46,126,0.22)');
-      grad.addColorStop(0.55, 'rgba(197,108,255,0.09)');
+      grad.addColorStop(0, 'rgba(120,153,133,0.22)');
+      grad.addColorStop(0.55, 'rgba(53,94,77,0.09)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);

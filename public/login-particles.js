@@ -25,7 +25,7 @@
 
   var COUNT = W <= 640 ? 36 : 72;                 // 微粒数量：桌面约 72，移动端减半
 
-  var PURPLE = '201, 184, 255';                    // 淡紫
+  var GREEN = '160, 190, 172';                    // 淡绿
   var WHITE = '255, 255, 255';                     // 白
 
   /* ---------- 通用工具 ---------- */
@@ -40,7 +40,7 @@
   function makeDot(reseed) {
     return {
       r: rnd(1, 2.5),
-      hue: Math.random() < 0.5 ? PURPLE : WHITE,
+      hue: Math.random() < 0.5 ? GREEN : WHITE,
       alpha: rnd(0.35, 0.6),
       bx: rnd(0, W),
       by: rnd(0, H),
@@ -74,7 +74,7 @@
     if (y < -20 || y > H + 20) return;
     ctx.beginPath();
     ctx.fillStyle = 'rgba(' + dot.hue + ',' + alpha.toFixed(3) + ')';
-    ctx.shadowColor = 'rgba(' + PURPLE + ',' + (alpha * 0.85).toFixed(3) + ')';
+    ctx.shadowColor = 'rgba(' + GREEN + ',' + (alpha * 0.85).toFixed(3) + ')';
     ctx.shadowBlur = 8;
     ctx.arc(x, y, dot.r, 0, Math.PI * 2);
     ctx.fill();
@@ -131,8 +131,8 @@
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#b9a8ff';
-    ctx.shadowColor = 'rgba(201, 184, 255, ' + (alpha * 0.85).toFixed(3) + ')';
+    ctx.fillStyle = '#7FA98F';
+    ctx.shadowColor = 'rgba(160, 190, 172, ' + (alpha * 0.85).toFixed(3) + ')';
     ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.moveTo(18, 0);      // 机头
@@ -167,7 +167,7 @@
       var pt = trail[k];
       var a = pt.alpha;
       ctx.beginPath();
-      ctx.fillStyle = 'rgba(201, 184, 255,' + (a * 0.4).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(160, 190, 172,' + (a * 0.4).toFixed(3) + ')';
       ctx.arc(pt.x, pt.y, 1 + a * 2, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -253,8 +253,8 @@
       var tailY = m.y - m.vy * 90;
       var grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
       var a = m.alpha * fade;
-      grad.addColorStop(0, 'rgba(214, 196, 255,' + a.toFixed(3) + ')');
-      grad.addColorStop(1, 'rgba(214, 196, 255,0)');
+      grad.addColorStop(0, 'rgba(168, 196, 178,' + a.toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(168, 196, 178,0)');
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1.4;
       ctx.lineCap = 'round';

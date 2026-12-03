@@ -1,4 +1,4 @@
-// 首页背景微粒：极淡紫色光点缓慢上浮，鼠标靠近被轻轻推开、离开后回位。
+// 首页背景微粒：极淡绿色光点缓慢上浮，鼠标靠近被轻轻推开、离开后回位。
 // 透明度上限 50%；prefers-reduced-motion 时只画一帧静态。
 (function () {
   'use strict';
@@ -63,7 +63,7 @@
       }
       ctx.beginPath();
       ctx.arc(d.x + d.ox, d.y + d.oy, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(124, 92, 255, ' + d.a + ')';
+      ctx.fillStyle = 'rgba(53, 94, 77, ' + d.a + ')';
       ctx.fill();
     }
   }

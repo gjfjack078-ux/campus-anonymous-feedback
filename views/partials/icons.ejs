@@ -53,8 +53,8 @@ if (typeof global.__LINE_ICONS === 'undefined') {
 
   // 首字头像圆标：按名字生成固定的淡色底
   global.__AV_COLORS = [
-    ['#eee9ff', '#6a45f0'], ['#e2f5ea', '#1e9e6e'], ['#fff3d6', '#c58a10'],
-    ['#ffe7f1', '#e0559a'], ['#e2efff', '#3f7ee0'], ['#ffe9dc', '#e07b3a']
+    ['#E3EDE6', '#2A4A3D'], ['#e2f5ea', '#1e9e6e'], ['#fff3d6', '#c58a10'],
+    ['#F7EDDF', '#B5894F'], ['#e2efff', '#3f7ee0'], ['#ffe9dc', '#e07b3a']
   ];
   global.avatarHTML = function (name, size) {
     var n = (name || '匿').trim();
@@ -78,7 +78,7 @@ if (typeof global.__LINE_ICONS === 'undefined') {
       return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><g class="ea-float' + (delay ? ' ea-d' + delay : '') + '" style="fill:' + A + ';stroke:none">' + SPARK + '</g></g>';
     }
     var defs = '<defs><linearGradient id="ea-g-' + kind + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="rgba(124,92,255,.28)"/><stop offset="1" stop-color="rgba(255,110,199,.20)"/>' +
+      '<stop offset="0" stop-color="rgba(53,94,77,.28)"/><stop offset="1" stop-color="rgba(120,153,133,.20)"/>' +
       '</linearGradient></defs>';
     var blob = '<ellipse cx="75" cy="68" rx="54" ry="38" fill="url(#ea-g-' + kind + ')"/>';
     var G = '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
