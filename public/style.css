@@ -776,6 +776,7 @@ html.font-fallback .page-auth .brand-name {
   left: 44px;
   top: 50%;
   transform: translateY(-50%);
+  margin: 0;
   font-size: 14px;
   color: #AEB8B0;
   pointer-events: none;
