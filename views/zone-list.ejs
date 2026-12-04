@@ -45,8 +45,11 @@ function fq(over) {
   <div class="chip-row reveal">
     <span class="rs-label">话题</span>
     <a class="chip<%= !filters.tag ? ' chip-on' : '' %>" href="<%= fq({ tag: '' }) %>">全部</a>
-    <% ZONE_TOPICS[zone].forEach(function(t) { %>
+    <% presetTopics.forEach(function(t) { %>
       <a class="chip<%= filters.tag === t ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t ? '' : t }) %>"<%= filters.tag === t ? ' aria-current="true"' : '' %>>#<%= t %></a>
+    <% }) %>
+    <% extraTopics.forEach(function(t) { %>
+      <a class="chip chip-topic-hot<%= filters.tag === t.name ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t.name ? '' : t.name }) %>"<%= filters.tag === t.name ? ' aria-current="true"' : '' %>>#<%= t.name %><span class="chip-cnt"><%= t.count %>帖</span></a>
     <% }) %>
   </div>
 

@@ -151,6 +151,16 @@ CREATE TABLE IF NOT EXISTS post_images (
   FOREIGN KEY (post_id) REFERENCES posts(id)
 );
 
+-- 分区预设话题（管理员在后台维护；新库首次启动写入默认话题）
+CREATE TABLE IF NOT EXISTS zone_topics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  zone TEXT NOT NULL,                       -- study=学习交流区 / life=生活交流区
+  name TEXT NOT NULL,                       -- 话题名（1-12 字，同区内唯一）
+  sort_order INTEGER NOT NULL DEFAULT 0,    -- 展示顺序（管理员设置的话题优先展示）
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(zone, name)
+);
+
 -- 评论图片（一个评论可有多张）
 CREATE TABLE IF NOT EXISTS comment_images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -38,4 +38,15 @@ function initDefaultSuperAdmin() {
 }
 initDefaultSuperAdmin();
 
+// 初始化默认分区话题（仅当话题表为空时写入一次；管理员后续可在后台增删改）
+function initDefaultTopics() {
+  const row = db.prepare('SELECT COUNT(*) AS n FROM zone_topics').get();
+  if (row && row.n > 0) return;
+  const ins = db.prepare('INSERT INTO zone_topics (zone, name, sort_order) VALUES (?, ?, ?)');
+  ['选课', '考试', '考研', '竞赛', '资料', '自习', '转专业'].forEach((name, i) => ins.run('study', name, i + 1));
+  ['食堂', '宿舍', '社团', '兼职', '二手', '失物招领', '情感', '求助'].forEach((name, i) => ins.run('life', name, i + 1));
+  console.log('[初始化] 已写入默认分区话题（学习 7 个 / 生活 8 个，管理员可在后台调整）');
+}
+initDefaultTopics();
+
 module.exports = db;

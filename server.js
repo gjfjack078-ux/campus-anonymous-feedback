@@ -19,11 +19,11 @@ const INITIAL_PASSWORD = '123456';
 // 交流区名称映射
 const ZONE_NAMES = { study: '学习交流区', life: '生活交流区' };
 
-// 各分区预设话题（发帖页可点选辅助输入，也支持自由输入；不限制帖子必须用预设话题）
-const ZONE_TOPICS = {
-  study: ['选课', '考试', '考研', '竞赛', '资料', '自习', '转专业'],
-  life: ['食堂', '宿舍', '社团', '兼职', '二手', '失物招领', '情感', '求助']
-};
+// 各分区预设话题由管理员在后台维护（zone_topics 表；新库首次启动写入默认话题）。
+// 发帖预设 chips、话题广场、交流区筛选行均从表实时读取，管理员修改后即时生效。
+function zoneTopics(zone) {
+  return db.prepare('SELECT name FROM zone_topics WHERE zone = ? ORDER BY sort_order, id').all(zone).map(r => r.name);
+}
 
 // 私密信件类别
 const LETTER_CATEGORIES = ['心理', '生活权益', '学习方面', '其他'];
@@ -50,12 +50,13 @@ function parseTags(input) {
 }
 
 // 统计近 N 天未删除帖子的标签热度：返回 [{ name, count }] 按数量降序。
+// 传 zone 时只统计该分区的帖子（交流区筛选行的热门段用，避免跨区标签点了筛不出内容）。
 // 只聚合 tags 字段本身，不查询作者身份，匿名信息不会出现在结果里。
-function hotTopics(days, limit) {
+function hotTopics(days, limit, zone) {
   const rows = db.prepare(
     `SELECT IFNULL(tags, '') AS tags FROM posts
-     WHERE deleted_at IS NULL AND created_at >= datetime('now', 'localtime', '-${days} day')`
-  ).all();
+     WHERE deleted_at IS NULL AND created_at >= datetime('now', 'localtime', '-${days} day')${zone ? ' AND zone = ?' : ''}`
+  ).all(...(zone ? [zone] : []));
   const counter = {};
   rows.forEach(function (r) {
     String(r.tags).split(/\s+/).forEach(function (t) { if (t) counter[t] = (counter[t] || 0) + 1; });
@@ -491,8 +492,6 @@ app.locals.highlight = function (text, q) {
 // 内容类型表与标签函数也挂到视图层（发帖选项 / 列表与详情的类型 chip 用）
 app.locals.POST_TYPES = POST_TYPES;
 app.locals.postTypeLabel = postTypeLabel;
-// 预设话题表挂到视图层（交流区列表的话题筛选行用）
-app.locals.ZONE_TOPICS = ZONE_TOPICS;
 
 // 列表组合筛选（zone / tag / search 三个列表共用）：
 // time=today|week 只看今天或一周内；image=1 只看有图；type 按内容类型白名单过滤。
@@ -547,9 +546,14 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   `).all(...params, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
+  // 话题筛选行：管理员设置的话题在前（按维护顺序），其余近 30 天热门话题按帖子数排在后面
+  const presetTopics = zoneTopics(zone);
+  const presetSet = new Set(presetTopics);
+  const extraTopics = hotTopics(30, 50, zone).filter(t => !presetSet.has(t.name)).slice(0, 6);
   res.render('zone-list', {
     user: req.session.user, title: ZONE_NAMES[zone], zone, posts, total, sort: sortParam,
     filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), tag },
+    presetTopics, extraTopics,
     backHref: '/student', page, hasMore
   });
 });
@@ -627,24 +631,31 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   });
 });
 
-// 话题广场：预设话题 + 近 30 天热门话题（按帖子数排序，点击进聚合页）
+// 话题广场：管理员设置的话题（按维护顺序）+ 其余热门话题（近 30 天按帖子数排序）
 app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) => {
   const hot = hotTopics(30, 200);
   const countMap = {};
   hot.forEach(t => { countMap[t.name] = t.count; });
   const withCount = (names) => names.map(n => ({ name: n, count: countMap[n] || 0 }));
-  const presetNames = new Set([].concat(ZONE_TOPICS.study, ZONE_TOPICS.life));
+  const studyNames = zoneTopics('study');
+  const lifeNames = zoneTopics('life');
+  const presetNames = new Set([].concat(studyNames, lifeNames));
   const moreTopics = hot.filter(t => !presetNames.has(t.name)).slice(0, 24);
   res.render('topics', {
     user: req.session.user, title: '话题广场', backHref: '/student',
-    studyTopics: withCount(ZONE_TOPICS.study), lifeTopics: withCount(ZONE_TOPICS.life), moreTopics
+    studyTopics: withCount(studyNames), lifeTopics: withCount(lifeNames), moreTopics
   });
 });
 
 // 发布帖子页
 app.get('/student/posts/new', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = req.query.zone === 'life' ? 'life' : 'study';
-  res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: null, values: { title: '', content: '', tags: '' }, zoneTopics: ZONE_TOPICS, backHref: '/student/zone/' + zone });
+  res.render('create-post', {
+    user: req.session.user, title: '发布帖子', zone, error: null,
+    values: { title: '', content: '', tags: '', post_type: '', help_solved: '' },
+    zoneTopics: { study: zoneTopics('study'), life: zoneTopics('life') },
+    backHref: '/student/zone/' + zone
+  });
 });
 
 // 创建帖子（支持最多 9 张图片）
@@ -656,7 +667,9 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   // 校验失败时回显用户已输入的内容，避免重填
   const values = { title, content, tags: str(req.body.tags), post_type: str(req.body.post_type), help_solved: str(req.body.help_solved) };
   const renderError = (msg, z) => res.render('create-post', {
-    user: req.session.user, title: '发布帖子', zone: z, error: msg, values, zoneTopics: ZONE_TOPICS, backHref: '/student/zone/' + z
+    user: req.session.user, title: '发布帖子', zone: z, error: msg, values,
+    zoneTopics: { study: zoneTopics('study'), life: zoneTopics('life') },
+    backHref: '/student/zone/' + z
   });
 
   if (zone !== 'study' && zone !== 'life') {
@@ -1147,6 +1160,52 @@ app.post('/admin/comments/:id/delete', requireAdmin, requirePasswordChanged, (re
 });
 
 // 管理员 - 精选内容管理
+// ===== 话题管理（管理员维护各分区预设话题） =====
+// 校验单个话题名：去 #、1-12 字、同区不重名；通过返回名字，非法返回 null
+function validTopicName(raw, zone, excludeId) {
+  const name = str(raw).replace(/^#+/, '');
+  if (!name || name.length > 12) return null;
+  const dup = excludeId
+    ? db.prepare('SELECT id FROM zone_topics WHERE zone = ? AND name = ? AND id != ?').get(zone, name, excludeId)
+    : db.prepare('SELECT id FROM zone_topics WHERE zone = ? AND name = ?').get(zone, name);
+  return dup ? null : name;
+}
+
+app.get('/admin/topics', requireAdmin, requirePasswordChanged, (req, res) => {
+  const rows = db.prepare('SELECT id, zone, name FROM zone_topics ORDER BY zone, sort_order, id').all();
+  res.render('admin-topics', {
+    user: req.session.user, title: '话题管理', backHref: '/admin',
+    studyTopics: rows.filter(r => r.zone === 'study'),
+    lifeTopics: rows.filter(r => r.zone === 'life'),
+    message: str(req.query.msg) || null, error: str(req.query.err) || null
+  });
+});
+
+app.post('/admin/topics/add', requireAdmin, requirePasswordChanged, (req, res) => {
+  const zone = str(req.body.zone);
+  if (zone !== 'study' && zone !== 'life') return res.redirect('/admin/topics');
+  const name = validTopicName(req.body.name, zone);
+  if (!name) return res.redirect('/admin/topics?err=' + encodeURIComponent('话题名需为 1–12 个字，且不能与该分区现有话题重复'));
+  const maxSort = db.prepare('SELECT IFNULL(MAX(sort_order), 0) AS m FROM zone_topics WHERE zone = ?').get(zone).m;
+  db.prepare('INSERT INTO zone_topics (zone, name, sort_order) VALUES (?, ?, ?)').run(zone, name, maxSort + 1);
+  res.redirect('/admin/topics?msg=' + encodeURIComponent('已添加话题「' + name + '」'));
+});
+
+app.post('/admin/topics/rename', requireAdmin, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.body.id, 10);
+  const row = db.prepare('SELECT id, zone FROM zone_topics WHERE id = ?').get(id);
+  if (!row) return res.redirect('/admin/topics');
+  const name = validTopicName(req.body.name, row.zone, id);
+  if (!name) return res.redirect('/admin/topics?err=' + encodeURIComponent('话题名需为 1–12 个字，且不能与该分区现有话题重复'));
+  db.prepare('UPDATE zone_topics SET name = ? WHERE id = ?').run(name, id);
+  res.redirect('/admin/topics?msg=' + encodeURIComponent('已改名为「' + name + '」'));
+});
+
+app.post('/admin/topics/delete', requireAdmin, requirePasswordChanged, (req, res) => {
+  db.prepare('DELETE FROM zone_topics WHERE id = ?').run(parseInt(req.body.id, 10));
+  res.redirect('/admin/topics?msg=' + encodeURIComponent('已删除该话题（学生已发布的帖子标签不受影响）'));
+});
+
 app.get('/admin/featured', requireAdmin, requirePasswordChanged, (req, res) => {
   const featured = db.prepare(`
     SELECT p.id, p.zone, p.content, p.is_anonymous, p.display_name, p.created_at

@@ -1,0 +1,58 @@
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'topics' }) %>
+<div class="container">
+  <div class="page-title">
+    <h1>话题管理</h1>
+    <span class="title-count">学习 <%= studyTopics.length %> 个 · 生活 <%= lifeTopics.length %> 个</span>
+  </div>
+
+  <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div class="card admin-table-card">
+    <p class="muted">这里维护的话题会优先展示在学生端的发帖页、话题广场和交流区筛选行；交流区筛选行还会在其后自动附上近 30 天使用最多的非预设话题。删除话题不影响学生已发布的帖子标签。</p>
+  </div>
+
+  <section class="card admin-table-card">
+    <h2 class="admin-group-title"><%- icon('book', 18) %> 学习区话题</h2>
+    <% studyTopics.forEach(function(t) { %>
+    <div class="topic-admin-row">
+      <form method="POST" action="/admin/topics/rename" class="topic-rename-form">
+        <input type="hidden" name="id" value="<%= t.id %>">
+        <input type="text" name="name" value="<%= t.name %>" maxlength="12" required aria-label="话题名">
+        <button type="submit" class="btn-sm">改名</button>
+      </form>
+      <form method="POST" action="/admin/topics/delete" onsubmit="return confirm('确认删除话题「<%= t.name %>」？学生已发布的帖子标签不受影响')">
+        <button type="submit" class="btn-sm btn-danger-sm">删除</button>
+      </form>
+    </div>
+    <% }) %>
+    <form method="POST" action="/admin/topics/add" class="topic-add-form">
+      <input type="hidden" name="zone" value="study">
+      <input type="text" name="name" maxlength="12" required placeholder="新话题名（1–12 字）">
+      <button type="submit" class="btn-sm">添加话题</button>
+    </form>
+  </section>
+
+  <section class="card admin-table-card">
+    <h2 class="admin-group-title"><%- icon('leaf', 18) %> 生活区话题</h2>
+    <% lifeTopics.forEach(function(t) { %>
+    <div class="topic-admin-row">
+      <form method="POST" action="/admin/topics/rename" class="topic-rename-form">
+        <input type="hidden" name="id" value="<%= t.id %>">
+        <input type="text" name="name" value="<%= t.name %>" maxlength="12" required aria-label="话题名">
+        <button type="submit" class="btn-sm">改名</button>
+      </form>
+      <form method="POST" action="/admin/topics/delete" onsubmit="return confirm('确认删除话题「<%= t.name %>」？学生已发布的帖子标签不受影响')">
+        <button type="submit" class="btn-sm btn-danger-sm">删除</button>
+      </form>
+    </div>
+    <% }) %>
+    <form method="POST" action="/admin/topics/add" class="topic-add-form">
+      <input type="hidden" name="zone" value="life">
+      <input type="text" name="name" maxlength="12" required placeholder="新话题名（1–12 字）">
+      <button type="submit" class="btn-sm">添加话题</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

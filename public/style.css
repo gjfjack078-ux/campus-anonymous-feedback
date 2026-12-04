@@ -2738,3 +2738,15 @@ html[data-theme="dark"] .type-lost { background: #3A3421; color: #D9C078; }
 html[data-theme="dark"] .type-secondhand { background: #262E3D; color: #9DB4DC; }
 html[data-theme="dark"] .chip-solved { background: #22352A; color: #8CC7A8; }
 
+
+/* ============================================================
+   ===== 话题管理（管理端维护 + 筛选行热门话题标记） =====
+   ============================================================ */
+.chip-topic-hot { border-style: dashed; }
+.chip-topic-hot .chip-cnt { font-size: 11px; opacity: 0.7; margin-left: 4px; }
+.topic-admin-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.topic-rename-form { display: flex; gap: 8px; flex: 1; min-width: 220px; }
+.topic-rename-form input[type="text"] { flex: 1; max-width: 260px; }
+.topic-add-form { display: flex; gap: 8px; margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.topic-add-form input { flex: 1; max-width: 260px; }
+
