@@ -2180,6 +2180,26 @@ html[data-theme="dark"] {
   --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
+/* 深色模式：主色 / 语义填充组件的文字改深色（--primary 已提亮为 #6FA58B，白字对比不足） */
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] a.btn,
+html[data-theme="dark"] .btn-sm,
+html[data-theme="dark"] .stat-badge,
+html[data-theme="dark"] .np-item.active,
+html[data-theme="dark"] .bn-compose,
+html[data-theme="dark"] .chip-on,
+html[data-theme="dark"] .si-btn,
+html[data-theme="dark"] .btn-compose,
+html[data-theme="dark"] .ec-badge,
+html[data-theme="dark"] .msg-row.mine .msg-bubble,
+html[data-theme="dark"] .cc-check {
+  color: #163024;
+}
+html[data-theme="dark"] .btn-danger,
+html[data-theme="dark"] .btn-sm.danger {
+  color: #3E1D1A;
+}
+
 /* 登录类页面：固定明亮（color-scheme 让输入框也保持浅色渲染） */
 html[data-theme="dark"] body.page-auth { color-scheme: light; background: #F5F7F2; }
 
