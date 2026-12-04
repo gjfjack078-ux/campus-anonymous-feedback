@@ -9,6 +9,8 @@
   <div class="card reveal">
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
     <form method="POST" action="/student/posts" enctype="multipart/form-data">
+  <!-- 发帖引导：先标题、再话题，降低低信息量内容 -->
+  <p class="field-hint compose-guide"><%- icon('flame', 14) %> 先写标题，再选话题，别人更容易找到你</p>
       <label>发布到</label>
       <div class="radio-group zone-radios">
         <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> <%- icon('book', 16) %> 学习交流区</label>
@@ -29,8 +31,10 @@
       </div>
       <label>标题</label>
       <input type="text" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
+      <p class="field-hint">示例：有没有人一起考研自习？ / 三食堂新出的麻辣香锅测评</p>
       <label>内容</label>
       <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
+      <p class="field-hint" id="contentHint" hidden><%- icon('flame', 13) %> 正文有点短，建议补充一些细节（时间、地点、具体诉求），别人才能帮上你</p>
       <label>话题（可选，最多 5 个）</label>
       <div class="topic-chip-row" id="zoneTopics">
         <% Object.keys(zoneTopics).forEach(function(z) { %>

@@ -9,6 +9,22 @@
 <canvas id="homeParticles" class="home-particles" aria-hidden="true"></canvas>
 <%- include('partials/student-nav', { active: 'home' }) %>
 <div class="container">
+  <% if (announcements.length > 0) { %>
+  <!-- 站内公告：管理员发布，置顶优先，最多 3 条（独立表，不参与帖子列表排序） -->
+  <section class="ann-bar reveal" aria-label="站内公告">
+    <% announcements.forEach(function(a, i) { %>
+    <div class="ann-item">
+      <span class="ann-tag"><%- icon('flame', 14) %> 公告</span>
+      <div class="ann-body">
+        <p class="ann-title"><%= a.title %></p>
+        <% if (a.content) { %><p class="ann-content"><%= a.content %></p><% } %>
+      </div>
+      <time class="pi-time"><%= a.created_at.slice(0, 10) %></time>
+    </div>
+    <% }) %>
+  </section>
+  <% } %>
+
   <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板）；逐字浮现由 main.js 处理 -->
   <section class="hero-grid">
     <div class="hero-left">

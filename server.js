@@ -434,9 +434,11 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   const favoriteCount = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE user_id = ?').get(req.session.user.id).c;
   // 热门话题：近 30 天标签按帖子数取前 8（首页展示）
   const homeTopics = hotTopics(30, 8);
+  // 站内公告：置顶优先，最多展示 3 条（独立表，不参与帖子列表排序）
+  const announcements = db.prepare('SELECT id, title, content, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
   res.render('student-home', {
     user: req.session.user, title: '平台首页', unreadLetters, activeVotes,
-    latestPosts, myLetters, hotPosts, homeTopics,
+    latestPosts, myLetters, hotPosts, homeTopics, announcements,
     todayStudy, todayLife, latestStudy, latestLife,
     featuredCount, latestFeatured, favoriteCount
   });
@@ -1061,7 +1063,14 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
       WHERE l.sender_user_id = ? AND l.deleted_by_student = 0 AND m.sender_type = 'admin' AND m.is_read = 0
     `).get(uid).c
   };
-  res.render('student-me', { user: req.session.user, title: '我的', myPosts, myComments, counts, backHref: '/student' });
+  // 我赞过的帖子（最近 10 条）
+  const myLiked = db.prepare(`
+    SELECT p.id, p.title, p.zone, p.content
+    FROM post_likes l JOIN posts p ON p.id = l.post_id
+    WHERE l.user_id = ? AND p.deleted_at IS NULL
+    ORDER BY l.id DESC LIMIT 10
+  `).all(uid);
+  res.render('student-me', { user: req.session.user, title: '我的', myPosts, myComments, myLiked, counts, backHref: '/student' });
 });
 
 // ===== 管理员端首页 =====
@@ -1204,6 +1213,35 @@ app.post('/admin/topics/rename', requireAdmin, requirePasswordChanged, (req, res
 app.post('/admin/topics/delete', requireAdmin, requirePasswordChanged, (req, res) => {
   db.prepare('DELETE FROM zone_topics WHERE id = ?').run(parseInt(req.body.id, 10));
   res.redirect('/admin/topics?msg=' + encodeURIComponent('已删除该话题（学生已发布的帖子标签不受影响）'));
+});
+
+// ===== 公告管理（学生首页顶部展示，置顶优先，最多 3 条） =====
+app.get('/admin/announcements', requireAdmin, requirePasswordChanged, (req, res) => {
+  const list = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC').all();
+  res.render('admin-announcements', {
+    user: req.session.user, title: '公告管理', backHref: '/admin', list,
+    message: str(req.query.msg) || null, error: str(req.query.err) || null
+  });
+});
+
+app.post('/admin/announcements/add', requireAdmin, requirePasswordChanged, (req, res) => {
+  const title = str(req.body.title);
+  const content = str(req.body.content);
+  if (!title || title.length > 40) return res.redirect('/admin/announcements?err=' + encodeURIComponent('公告标题必填且不超过 40 字'));
+  if (content.length > 200) return res.redirect('/admin/announcements?err=' + encodeURIComponent('公告内容不超过 200 字'));
+  db.prepare('INSERT INTO announcements (title, content, pinned, created_by_admin_id) VALUES (?, ?, 1, ?)').run(title, content, req.session.user.id);
+  res.redirect('/admin/announcements?msg=' + encodeURIComponent('公告已发布，学生首页顶部即可看到'));
+});
+
+app.post('/admin/announcements/pin', requireAdmin, requirePasswordChanged, (req, res) => {
+  const row = db.prepare('SELECT id, pinned FROM announcements WHERE id = ?').get(parseInt(req.body.id, 10));
+  if (row) db.prepare('UPDATE announcements SET pinned = ? WHERE id = ?').run(row.pinned ? 0 : 1, row.id);
+  res.redirect('/admin/announcements');
+});
+
+app.post('/admin/announcements/delete', requireAdmin, requirePasswordChanged, (req, res) => {
+  db.prepare('DELETE FROM announcements WHERE id = ?').run(parseInt(req.body.id, 10));
+  res.redirect('/admin/announcements?msg=' + encodeURIComponent('公告已删除'));
 });
 
 app.get('/admin/featured', requireAdmin, requirePasswordChanged, (req, res) => {

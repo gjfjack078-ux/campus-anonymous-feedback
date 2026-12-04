@@ -982,4 +982,78 @@
     });
     sync();
   })();
+
+  /* ---------- 36. 浏览历史：帖子详情页记录到 localStorage（最近 20 条，仅本机） ---------- */
+  (function () {
+    if (!/^\/student\/posts\/\d+$/.test(window.location.pathname)) return;
+    var titleEl = document.querySelector('.pd-title');
+    if (!titleEl) return;
+    var id = window.location.pathname.split('/').pop();
+    try {
+      var list = JSON.parse(localStorage.getItem('student-viewed') || '[]');
+      list = list.filter(function (x) { return x && x.id !== id; });
+      list.unshift({ id: id, title: titleEl.textContent.trim() || '无标题', t: Date.now() });
+      localStorage.setItem('student-viewed', JSON.stringify(list.slice(0, 20)));
+    } catch (e) { /* 存储不可用时静默跳过 */ }
+  })();
+
+  /* ---------- 37. 我的页：渲染浏览历史 + 清空（textContent 赋值，天然防 XSS） ---------- */
+  (function () {
+    var wrap = document.getElementById('viewedList');
+    if (!wrap) return;
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('student-viewed') || '[]'); } catch (e) { list = []; }
+    var emptyEl = document.getElementById('viewedEmpty');
+    if (!list.length) return;
+    if (emptyEl) emptyEl.hidden = true;
+    wrap.innerHTML = '';
+    list.forEach(function (x) {
+      var a = document.createElement('a');
+      a.className = 'mc-item';
+      a.href = '/student/posts/' + encodeURIComponent(String(x.id));
+      var t = document.createElement('span');
+      t.textContent = x.title || '无标题';
+      a.appendChild(t);
+      wrap.appendChild(a);
+    });
+    var clearBtn = document.getElementById('viewedClear');
+    if (!clearBtn) return;
+    clearBtn.hidden = false;
+    clearBtn.addEventListener('click', function () {
+      try { localStorage.removeItem('student-viewed'); } catch (e) { /* 忽略 */ }
+      wrap.innerHTML = '<p class="muted">浏览记录已清空。</p>';
+      clearBtn.hidden = true;
+    });
+  })();
+
+  /* ---------- 38. 发帖：正文过短行内提示（不拦截）+ 按类型切换正文模板占位 ---------- */
+  (function () {
+    var form = document.querySelector('form[action="/student/posts"]');
+    if (!form) return;
+    var content = form.querySelector('textarea[name="content"]');
+    var hint = document.getElementById('contentHint');
+    // 正文 1-9 个字时给行内提示（打字实时出现，补足后消失），不阻止提交
+    var syncLen = function () {
+      if (!content || !hint) return;
+      var len = content.value.trim().length;
+      hint.hidden = !(len > 0 && len < 10);
+    };
+    if (content) content.addEventListener('input', syncLen);
+    syncLen();
+    var ta = content;
+    var templates = {
+      help: '描述你遇到的问题：做了什么、结果如何、希望得到什么帮助…',
+      share: '分享你的经验或发现：做了什么、有什么收获、推荐给谁…',
+      lost: '物品名称、丢失或捡到的时间地点、如何联系你…',
+      secondhand: '物品名称、成色、价格、交易方式…'
+    };
+    var syncTpl = function () {
+      var checked = document.querySelector('input[name="post_type"]:checked');
+      if (ta) ta.placeholder = (checked && templates[checked.value]) || '想说什么？不超过 800 字';
+    };
+    document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
+      r.addEventListener('change', syncTpl);
+    });
+    syncTpl();
+  })();
 })();

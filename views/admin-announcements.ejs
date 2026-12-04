@@ -1,0 +1,52 @@
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'announcements' }) %>
+<div class="container">
+  <div class="page-title">
+    <h1>公告管理</h1>
+    <span class="title-count">共 <%= list.length %> 条</span>
+  </div>
+
+  <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <section class="card admin-table-card">
+    <h2 class="admin-group-title"><%- icon('flame', 18) %> 发布新公告</h2>
+    <form method="POST" action="/admin/announcements/add" class="ann-add-form">
+      <label class="ann-field">
+        <span class="ann-field-label">标题（必填，1–40 字）</span>
+        <input type="text" name="title" maxlength="40" required placeholder="例如：本周五晚 22:00 系统维护">
+      </label>
+      <label class="ann-field">
+        <span class="ann-field-label">内容（可选，0–200 字）</span>
+        <textarea name="content" maxlength="200" rows="3" placeholder="补充说明，可留空"></textarea>
+      </label>
+      <button type="submit" class="btn-sm">发布公告</button>
+    </form>
+  </section>
+
+  <section class="card admin-table-card">
+    <h2 class="admin-group-title"><%- icon('message', 18) %> 已发布公告</h2>
+    <% if (list.length === 0) { %>
+      <p class="muted">还没有公告。发布后学生首页顶部会展示（最多 3 条，置顶优先）。</p>
+    <% } else { %>
+      <% list.forEach(function(a) { %>
+      <div class="ann-admin-row<%= a.pinned ? ' is-pinned' : '' %>">
+        <div class="ann-admin-body">
+          <p class="ann-admin-title"><% if (a.pinned) { %><span class="badge badge-zone">置顶</span> <% } %><%= a.title %></p>
+          <% if (a.content) { %><p class="muted ann-admin-content"><%= a.content %></p><% } %>
+          <time class="pi-time"><%= a.created_at %></time>
+        </div>
+        <div class="action-row">
+          <form method="POST" action="/admin/announcements/pin">
+            <button type="submit" class="btn-sm"><%= a.pinned ? '取消置顶' : '置顶' %></button>
+          </form>
+          <form method="POST" action="/admin/announcements/delete" onsubmit="return confirm('确认删除该公告？')">
+            <button type="submit" class="btn-sm btn-danger-sm">删除</button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

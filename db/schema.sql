@@ -161,6 +161,17 @@ CREATE TABLE IF NOT EXISTS zone_topics (
   UNIQUE(zone, name)
 );
 
+-- 站内公告（管理员发布，学生首页顶部展示，置顶优先，最多展示 3 条）
+CREATE TABLE IF NOT EXISTS announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,                      -- 标题（1-40 字）
+  content TEXT NOT NULL DEFAULT '',         -- 内容（可选，0-200 字）
+  pinned INTEGER NOT NULL DEFAULT 1,        -- 1=置顶优先展示 / 0=普通
+  created_by_admin_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (created_by_admin_id) REFERENCES admins(id)
+);
+
 -- 评论图片（一个评论可有多张）
 CREATE TABLE IF NOT EXISTS comment_images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

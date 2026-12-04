@@ -59,5 +59,28 @@
       </div>
     <% } %>
   </section>
+  <!-- 我赞过的 -->
+  <section class="me-section reveal" id="my-liked">
+    <h2 class="latest-title"><%- icon('star', 18) %> 我赞过的</h2>
+    <% if (myLiked.length === 0) { %>
+      <p class="muted">还没有点赞过帖子。</p>
+    <% } else { %>
+      <div class="me-comments">
+        <% myLiked.forEach(function(p) { %>
+          <a class="mc-item" href="/student/posts/<%= p.id %>">
+            <span class="chip chip-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
+            <span class="mc-content"><%= String(p.title || '').trim() || String(p.content || '').split('\n')[0].slice(0, 20) || '无标题' %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- 浏览历史：localStorage 最近 20 条，由 main.js 在本页渲染 -->
+  <section class="me-section reveal" id="my-viewed">
+    <h2 class="latest-title"><%- icon('book', 18) %> 浏览历史</h2>
+    <div class="me-comments" id="viewedList"><p class="muted" id="viewedEmpty">暂无浏览记录，去逛逛帖子吧。</p></div>
+    <button type="button" class="btn btn-ghost" id="viewedClear" hidden style="margin-top: 8px;">清空浏览记录</button>
+  </section>
 </div>
 <%- include('partials/footer') %>
