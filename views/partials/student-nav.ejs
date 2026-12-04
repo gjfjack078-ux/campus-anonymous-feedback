@@ -3,8 +3,7 @@
 <!-- 桌面端：胶囊分段导航（当前项主色底白字） -->
 <nav class="nav-pills" aria-label="学生端主导航">
   <a class="np-item<%= navActive === 'home' ? ' active' : '' %>" href="/student">首页</a>
-  <a class="np-item<%= navActive === 'study' ? ' active' : '' %>" href="/student/zone/study">学习交流区</a>
-  <a class="np-item<%= navActive === 'life' ? ' active' : '' %>" href="/student/zone/life">生活交流区</a>
+  <a class="np-item<%= (navActive === 'study' || navActive === 'life') ? ' active' : '' %>" href="/student/zone/study">交流区</a>
   <a class="np-item<%= navActive === 'featured' ? ' active' : '' %>" href="/student/featured">精选专区</a>
   <a class="np-item<%= navActive === 'favorites' ? ' active' : '' %>" href="/student/favorites">我的收藏</a>
   <a class="np-item<%= navActive === 'letters' ? ' active' : '' %>" href="/student/letters">私密信件</a>

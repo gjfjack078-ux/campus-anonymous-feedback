@@ -124,7 +124,9 @@ a.btn { background: var(--gradient); color: #fff; text-decoration: none; }
 
 /* 小按钮 */
 .btn-sm {
+  display: inline-flex; align-items: center; justify-content: center;
   padding: 6px 13px;
+  min-height: 34px;
   background: var(--primary);
   color: #fff;
   border: none;
@@ -1339,18 +1341,18 @@ body.page-leaving .auth-wrap {
 /* 入口卡配色：低饱和绿 + 暖杏体系（信件不再高饱和蓝，精选/投票降饱和） */
 .c-study    { background: #E2ECE6; color: #2A4A3D; }
 .c-life     { background: #E4F0E9; color: #35654F; }
-.c-featured { background: #F3EDDA; color: #8F7136; }
+.c-featured { background: #F5EED5; color: #8A6B2C; }
 .c-favorite { background: #F4EBDF; color: #A07C52; }
 .c-letter   { background: #E8EFE9; color: #4E6B5C; }
-.c-vote     { background: #F1E6D8; color: #A06E45; }
-.c-hot      { background: #F7E8D4; color: #A8723B; }
+.c-vote     { background: #E4EEE7; color: #3E6B55; }
+.c-hot      { background: #F2DEC0; color: #9C5E2A; }
 .entry-card.c-study:hover    .ec-icon { background: #D2E0D6; }
 .entry-card.c-life:hover     .ec-icon { background: #D6E9DE; }
-.entry-card.c-featured:hover .ec-icon { background: #EAE0C4; }
+.entry-card.c-featured:hover .ec-icon { background: #EBE1C2; }
 .entry-card.c-favorite:hover .ec-icon { background: #EDE0CC; }
 .entry-card.c-letter:hover   .ec-icon { background: #DCE8DF; }
-.entry-card.c-vote:hover     .ec-icon { background: #EADAC6; }
-.entry-card.c-hot:hover      .ec-icon { background: #F0DDBB; }
+.entry-card.c-vote:hover     .ec-icon { background: #D6E4DA; }
+.entry-card.c-hot:hover      .ec-icon { background: #E9D1AE; }
 
 /* ---- 首页：最新动态（左右两栏） ---- */
 .latest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; }
@@ -2338,18 +2340,18 @@ html[data-theme="dark"] .vs-pending { background: #4A554E; }
 /* ---- 首页入口卡片配色（深色版）：低饱和绿 + 暖杏，信件去蓝 ---- */
 html[data-theme="dark"] .c-study    { background: #2E3B33; color: #8CC7A8; }
 html[data-theme="dark"] .c-life     { background: #22352C; color: #7FC6A2; }
-html[data-theme="dark"] .c-featured { background: #3A3526; color: #C9A96B; }
+html[data-theme="dark"] .c-featured { background: #3B3723; color: #CFAE6E; }
 html[data-theme="dark"] .c-favorite { background: #393226; color: #C8A37B; }
 html[data-theme="dark"] .c-letter   { background: #2C3931; color: #9BC0A8; }
-html[data-theme="dark"] .c-vote     { background: #372E24; color: #C08B5C; }
-html[data-theme="dark"] .c-hot      { background: #3A2F22; color: #C6935B; }
+html[data-theme="dark"] .c-vote     { background: #24382E; color: #7FC6A2; }
+html[data-theme="dark"] .c-hot      { background: #3A2B1D; color: #C8894E; }
 html[data-theme="dark"] .entry-card.c-study:hover    .ec-icon { background: #3E4C43; }
 html[data-theme="dark"] .entry-card.c-life:hover     .ec-icon { background: #2B4638; }
-html[data-theme="dark"] .entry-card.c-featured:hover .ec-icon { background: #463D27; }
+html[data-theme="dark"] .entry-card.c-featured:hover .ec-icon { background: #494128; }
 html[data-theme="dark"] .entry-card.c-favorite:hover .ec-icon { background: #4A4030; }
 html[data-theme="dark"] .entry-card.c-letter:hover   .ec-icon { background: #3A4A3F; }
-html[data-theme="dark"] .entry-card.c-vote:hover     .ec-icon { background: #48382A; }
-html[data-theme="dark"] .entry-card.c-hot:hover      .ec-icon { background: #4A3A28; }
+html[data-theme="dark"] .entry-card.c-vote:hover     .ec-icon { background: #2E4638; }
+html[data-theme="dark"] .entry-card.c-hot:hover      .ec-icon { background: #4A3824; }
 
 /* ---- 「我的」页 / 全局组件 ---- */
 html[data-theme="dark"] .ms-item { background: #2B352F; }
