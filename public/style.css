@@ -2423,6 +2423,22 @@ html[data-theme="dark"] .chip.cat-study { background: #1c2c4a; color: #6ea8ff; }
    前缀 .admin- / .ap- / .ac-，作用域独立，不污染学生端样式
    ============================================================ */
 
+/* ---- 管理端作用域：内容边界与顶栏 ----
+   管理端样板页在 body 上挂 .admin-scope，以下修正只在该作用域内生效，
+   不修改全局 .container / .topbar，也不影响学生端 1080px 既有规则 */
+.admin-scope .container { max-width: 1080px; }
+
+/* 顶栏品牌：深绿顶栏（#26332D）上的固定浅色文字，覆盖学生端的渐变透明效果。
+   固定常量而非 var(--bg)，避免深色主题下 --bg 变深导致对比度不足 */
+.admin-scope .topbar .brand {
+  background: none;
+  color: #EDF3EE;
+  -webkit-text-fill-color: #EDF3EE;
+}
+.admin-scope .topbar .user-info span { color: #EDF3EE; }
+.admin-scope .topbar .user-info a { color: #EDF3EE; }
+.admin-scope .topbar .user-info a:hover { color: #FFFFFF; text-decoration: underline; }
+
 /* ---- 管理端导航：胶囊分段 + 主题切换 + 移动端横向滚动 ---- */
 .admin-nav {
   max-width: 1080px; margin: 14px auto 4px; padding: 5px;
@@ -2451,17 +2467,59 @@ html[data-theme="dark"] .ap-item.active { color: #163024; }
 }
 .ap-theme:hover { color: var(--primary); border-color: var(--primary); }
 
+/* 深色导航：改用深色主题表面与边框，不再沿用 75% 白色背景。
+   非选中项 --text-muted(#A8B4AC) 在 --surface(#232B26) 上对比度约 6.8:1；
+   选中项保持主色填充 + 深字 #163024（约 5.0:1） */
+html[data-theme="dark"] .admin-nav {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .ap-item:hover { background: #2E3B33; }
+html[data-theme="dark"] .ap-theme {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .ap-theme:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
 /* 管理端首页返回链接：与顶部胶囊保持同宽 */
 .admin-back { max-width: 1080px; }
 
-/* 移动端：胶囊横向滚动（内部滚动，不撑破页面），主题按钮仅留图标 */
+/* 移动端：胶囊横向滚动（内部滚动，不撑破页面），主题按钮仅留图标；
+   顶栏改为两行（第一行平台名、第二行身份 + 退出），各段文字不折行 */
 @media (max-width: 639px) {
-  .admin-nav { margin: 10px 12px 4px; border-radius: 14px; }
+  .admin-nav { margin: 10px 14px 4px; border-radius: 14px; }
   .admin-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .admin-pills::-webkit-scrollbar { display: none; }
   .ap-item { font-size: 13px; padding: 6px 12px; }
   .ap-theme { padding: 7px 10px; }
   #themeToggle .theme-txt-light, #themeToggle .theme-txt-dark { display: none !important; }
+
+  /* 管理端顶栏：第一行完整品牌名，第二行管理员身份与退出登录 */
+  .admin-scope .topbar {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 9px 12px 10px;
+    text-align: center;
+  }
+  .admin-scope .topbar .brand {
+    font-size: 15px;
+    letter-spacing: .3px;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .admin-scope .topbar .user-info {
+    flex-wrap: nowrap;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .admin-scope .topbar .user-info span,
+  .admin-scope .topbar .user-info a { white-space: nowrap; }
 }
 
 /* ---- 管理端首页：入口卡片分组 ---- */

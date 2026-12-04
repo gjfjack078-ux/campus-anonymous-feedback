@@ -1,4 +1,4 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
 <%- include('partials/admin-nav', { active: 'posts' }) %>
 <div class="container">
   <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
