@@ -35,6 +35,7 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
           <a class="igpm-item" role="menuitem" href="/student/letters"><%- icon('envelope', 16) %> 我的私信</a>
           <div class="igpm-sep" role="separator"></div>
           <a class="igpm-item" role="menuitem" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+          <button type="button" class="igpm-item" data-theme-toggle role="menuitem" aria-label="切换深色 / 浅色模式"><%- icon('moon', 16) %> 深色 / 浅色模式</button>
           <a class="igpm-item igpm-out" role="menuitem" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
         </div>
       </details>
@@ -52,7 +53,7 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
       <a class="ig-nav-item" href="/student/zone/study"><%- icon('message', 20) %><span>交流区</span></a>
       <a class="ig-nav-item" href="/student/featured"><%- icon('star', 20) %><span>精选专区</span></a>
       <a class="ig-nav-item" href="/student/letters"><%- icon('envelope', 20) %><span>私信</span><% if (unreadLetters > 0) { %><b class="ig-badge"><%= unreadLetters > 9 ? '9+' : unreadLetters %></b><% } %></a>
-      <a class="ig-nav-item" href="/student/votes"><%- icon('bell', 20) %><span>通知</span><% if (activeVotes > 0) { %><b class="ig-badge"><%= activeVotes > 9 ? '9+' : activeVotes %></b><% } %></a>
+      <a class="ig-nav-item" href="/student/votes"><%- icon('vote', 20) %><span>投票</span><% if (activeVotes > 0) { %><b class="ig-badge"><%= activeVotes > 9 ? '9+' : activeVotes %></b><% } %></a>
       <a class="ig-nav-item" href="/student/favorites"><%- icon('bookmark', 20) %><span>我的收藏</span></a>
     </nav>
   </aside>

@@ -894,7 +894,7 @@
 
   /* ---------- 深色模式切换（顶栏用户菜单按钮） ---------- */
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('#themeToggle') : null;
+    var btn = e.target.closest ? e.target.closest('#themeToggle, [data-theme-toggle]') : null;
     if (!btn) return;
     var root = document.documentElement;
     var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

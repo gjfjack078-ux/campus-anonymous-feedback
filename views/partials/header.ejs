@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23355E4D'/%3E%3Cpath d='M7 12l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <!-- v 参数为缓存版本号：改动 style.css / JS 后递增，强制浏览器拉取新版 -->
   <script>
@@ -19,19 +20,28 @@
     document.documentElement.setAttribute('data-theme', t);
   })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=34">
-  <script src="/main.js?v=17" defer></script>
+  <link rel="stylesheet" href="/style.css?v=35">
+  <script src="/main.js?v=18" defer></script>
   <script>
-  // 霞鹜文楷：改为从 CDN 拉取样式并注入 font-display:swap；
-  // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体，避免字体跳变
+  // 霞鹜文楷：从 CDN 拉取样式并注入 font-display:swap；
+  // 把样式里的相对路径重写成 CDN 绝对地址，避免被解析成本地 404；
+  // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体。
   (function () {
-    var url = 'https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css';
+    var baseUrl = 'https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/';
+    var url = baseUrl + 'style.css';
     var styleEl = null;
     fetch(url, { mode: 'cors' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
       .then(function (text) {
+        text = text.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;');
+        text = text.replace(/url\(\s*(['"]?)(?!https?:|\/\/|data:|#)([^'")]+)\1\s*\)/g, function (m, q, p) {
+          return 'url("' + baseUrl + p.replace(/^\.\//, '') + '")';
+        });
+        text = text.replace(/@import\s+(['"])(?!https?:|\/\/)([^'"]+)\1/g, function (m, q, p) {
+          return '@import "' + baseUrl + p.replace(/^\.\//, '') + '"';
+        });
         styleEl = document.createElement('style');
-        styleEl.textContent = text.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;');
+        styleEl.textContent = text;
         document.head.appendChild(styleEl);
       })
       .catch(function () { /* 样式取不到：交给超时降级 */ });
@@ -62,7 +72,7 @@
         <a class="ud-item" href="/student/me"><%- icon('user', 16) %> 我的</a>
         <a class="ud-item" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
         <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
-        <button type="button" class="ud-item" id="themeToggle" aria-label="切换深色 / 浅色模式">
+        <button type="button" class="ud-item" id="themeToggle" data-theme-toggle aria-label="切换深色 / 浅色模式">
           <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
           <span class="theme-ic theme-dark"><%- icon('sun', 16) %></span>
           <span class="theme-txt-light">深色模式</span>
