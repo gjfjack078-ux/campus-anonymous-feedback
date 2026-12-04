@@ -62,6 +62,7 @@
           <a class="mc-item" href="/student/posts/<%= c.post_id %>">
             <span class="chip chip-zone"><%= c.zone === 'study' ? '学习' : '生活' %></span>
             <span class="mc-content"><%= c.content %></span>
+            <% if (c.is_accepted) { %><span class="best-badge best-badge-sm"><%- icon('check', 12) %> 已被采纳</span><% } %>
             <time class="pi-time" data-time="<%= c.created_at %>"><%= c.created_at %></time>
           </a>
         <% }) %>

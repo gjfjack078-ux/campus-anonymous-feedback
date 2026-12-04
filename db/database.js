@@ -12,6 +12,9 @@ const db = new DatabaseSync(DB_PATH);
 // 开启外键约束
 db.exec('PRAGMA foreign_keys = ON;');
 
+// 旧库幂等迁移：posts 补 accepted_comment_id（求助帖采纳的最佳回答）
+try { db.exec('ALTER TABLE posts ADD COLUMN accepted_comment_id INTEGER'); } catch (e) { /* 列已存在则忽略 */ }
+
 // 执行建表语句（IF NOT EXISTS，可重复执行）
 const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
 db.exec(schema);

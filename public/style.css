@@ -2855,3 +2855,25 @@ html[data-theme="dark"] .me-sec-head:hover { background: rgba(140, 199, 168, 0.0
 .me-section.folded .me-sec-body { display: none; }
 .me-section.folded .me-sec-head { opacity: 0.75; }
 
+
+/* ============================================================
+   ===== 求助帖：采纳最佳回答 =====
+   ============================================================ */
+.best-answer {
+  border: 1.5px solid var(--primary); background: rgba(53, 94, 77, 0.05);
+  border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; position: relative;
+}
+.best-answer .comment-head { margin-bottom: 8px; }
+.best-answer .comment-body { border-top: 1px dashed var(--border); padding-top: 10px; }
+.best-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--primary); color: #fff; font-size: 12px; font-weight: 700;
+  border-radius: 999px; padding: 3px 12px; margin-bottom: 10px;
+}
+.best-badge-sm { font-size: 11px; padding: 2px 9px; margin: 0 4px; white-space: nowrap; }
+.accept-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.accept-btn { font-size: 13px; }
+.accept-btn:hover { border-color: var(--primary); color: var(--primary); }
+html[data-theme="dark"] .best-answer { background: rgba(140, 199, 168, 0.07); }
+html[data-theme="dark"] .best-badge { background: #4E7A65; color: #EAF4EE; }
+

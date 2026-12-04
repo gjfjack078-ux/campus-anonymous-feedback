@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS posts (
   title TEXT NOT NULL DEFAULT '',           -- 标题（4-40 字，旧帖可能为空，为空时前端回退正文摘要）
   post_type TEXT NOT NULL DEFAULT 'discussion',  -- 内容类型：discussion讨论 / help求助 / share分享 / lost失物招领 / secondhand二手
   help_status TEXT NOT NULL DEFAULT 'open', -- 仅 help 类型有效：open待解决 / solved已解决
+  accepted_comment_id INTEGER DEFAULT NULL, -- 求助帖采纳的最佳回答（评论 id；不建外键，由代码校验）
   content TEXT NOT NULL,                    -- 正文（<=800 字）
   is_anonymous INTEGER NOT NULL DEFAULT 1,  -- 1=匿名 0=实名
   display_name TEXT NOT NULL,               -- 展示名（匿名=网名快照，实名=真实姓名）

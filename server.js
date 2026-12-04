@@ -262,7 +262,7 @@ function buildPostDetail(postId, user) {
     post: {
       id: rawPost.id, zone: rawPost.zone, title: rawPost.title, post_type: rawPost.post_type, help_status: rawPost.help_status, content: rawPost.content,
       is_anonymous: rawPost.is_anonymous, display_name: rawPost.display_name, created_at: rawPost.created_at,
-      tags: rawPost.tags,
+      tags: rawPost.tags, accepted_comment_id: rawPost.accepted_comment_id,
       images: postImages, like_count: likeCount, favorite_count: favoriteCount,
       liked_by_me: !!db.prepare('SELECT id FROM post_likes WHERE post_id = ? AND user_id = ?').get(postId, user.id),
       favorited_by_me: !!db.prepare('SELECT id FROM post_favorites WHERE post_id = ? AND user_id = ?').get(postId, user.id),
@@ -272,6 +272,7 @@ function buildPostDetail(postId, user) {
     comments: rawComments.map(c => ({
       id: c.id, content: c.content, is_anonymous: c.is_anonymous,
       display_name: c.display_name, is_admin_reply: c.is_admin_reply, created_at: c.created_at,
+      is_accepted: rawPost.accepted_comment_id === c.id,
       images: db.prepare('SELECT file_path FROM comment_images WHERE comment_id = ? ORDER BY id').all(c.id).map(r => r.file_path),
       canDelete: !c.is_admin_reply && c.user_id === user.id
     }))
@@ -588,6 +589,11 @@ function listFilters(query) {
   if (str(query.image) === '1') clauses.push('EXISTS(SELECT 1 FROM post_images pi WHERE pi.post_id = p.id)');
   const type = str(query.type);
   if (POST_TYPES.some(t => t.value === type)) { clauses.push('p.post_type = ?'); params.push(type); }
+  // 只看已解决：求助帖且已解决（solved=1 时叠加类型与状态条件）
+  if (str(query.solved) === '1') {
+    clauses.push("p.post_type = 'help'");
+    clauses.push("p.help_status = 'solved'");
+  }
   return { sql: clauses.length ? ' AND ' + clauses.join(' AND ') : '', params };
 }
 
@@ -635,7 +641,7 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   const extraTopics = hotTopics(30, 50, zone).filter(t => !presetSet.has(t.name)).slice(0, 6);
   res.render('zone-list', {
     user: req.session.user, title: ZONE_NAMES[zone], zone, posts, total, sort: sortParam,
-    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), tag },
+    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), tag, solved: str(req.query.solved) },
     presetTopics, extraTopics,
     backHref: '/student', page, hasMore
   });
@@ -673,7 +679,7 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('search', {
     user: req.session.user, title: '搜索帖子', q, zone, posts, total, sort: sortParam,
-    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
+    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), solved: str(req.query.solved) },
     hotWords: hotTopics(7, 8), backHref: '/student',
     page, hasMore
   });
@@ -709,7 +715,7 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('tag-list', {
     user: req.session.user, title: '#' + name, tagName: name, posts, total, backHref: '/student',
-    filters: { zone, time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
+    filters: { zone, time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), solved: str(req.query.solved) },
     isFollowing: followedTopicNames(req.session.user.id).includes(name),
     currentUrl: req.originalUrl,
     page, hasMore
@@ -822,9 +828,32 @@ app.post('/student/posts/:id/solve', requireStudent, requirePasswordChanged, (re
   const post = db.prepare('SELECT id, user_id, post_type, help_status FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
   if (!post || post.user_id !== req.session.user.id) return res.status(404).send('帖子不存在');
   if (post.post_type === 'help') {
-    db.prepare('UPDATE posts SET help_status = ? WHERE id = ?').run(post.help_status === 'solved' ? 'open' : 'solved', id);
+    if (post.help_status === 'solved') {
+      // 切回未解决时同步清空最佳回答，避免「未解决却挂着最佳回答」
+      db.prepare("UPDATE posts SET help_status = 'open', accepted_comment_id = NULL WHERE id = ?").run(id);
+    } else {
+      db.prepare("UPDATE posts SET help_status = 'solved' WHERE id = ?").run(id);
+    }
   }
   res.redirect('/student/posts/' + id);
+});
+
+// 采纳 / 取消采纳最佳回答（仅求助帖作者；学生评论与管理员回复均可被采纳；重复点同一条即取消）
+app.post('/student/posts/:id/accept', requireStudent, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const post = db.prepare('SELECT id, user_id, post_type, help_status, accepted_comment_id FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
+  if (!post || post.user_id !== req.session.user.id) return res.status(404).send('帖子不存在');
+  if (post.post_type !== 'help') return res.status(400).send('仅求助帖可以采纳最佳回答');
+  const commentId = parseInt(req.body.comment_id, 10);
+  const comment = commentId ? db.prepare('SELECT id FROM comments WHERE id = ? AND post_id = ? AND deleted_at IS NULL').get(commentId, id) : null;
+  if (!comment) return res.status(400).send('评论不存在或已被删除');
+  if (post.accepted_comment_id === commentId) {
+    // 取消采纳：清空最佳回答并恢复待解决
+    db.prepare("UPDATE posts SET accepted_comment_id = NULL, help_status = 'open' WHERE id = ?").run(id);
+  } else {
+    db.prepare("UPDATE posts SET accepted_comment_id = ?, help_status = 'solved' WHERE id = ?").run(commentId, id);
+  }
+  res.redirect(safeRedirect(str(req.body.redirect), '/student/posts/' + id));
 });
 
 // 发表评论（支持最多 9 张图片）
@@ -870,6 +899,8 @@ app.post('/student/comments/:id/delete', requireStudent, requirePasswordChanged,
   const comment = db.prepare('SELECT * FROM comments WHERE id = ? AND deleted_at IS NULL').get(id);
   if (comment && comment.user_id === req.session.user.id) {
     db.prepare("UPDATE comments SET deleted_at = datetime('now','localtime') WHERE id = ?").run(id);
+    // 若删除的评论是该帖采纳的最佳回答，同步解除采纳并恢复待解决
+    db.prepare("UPDATE posts SET accepted_comment_id = NULL, help_status = 'open' WHERE id = ? AND accepted_comment_id = ? AND post_type = 'help'").run(comment.post_id, id);
     return res.redirect('/student/posts/' + comment.post_id);
   }
   res.redirect('/student');
@@ -1151,7 +1182,8 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
     ORDER BY p.id DESC LIMIT 10
   `).all(uid);
   const myComments = db.prepare(`
-    SELECT c.id, c.content, c.created_at, c.post_id, p.zone
+    SELECT c.id, c.content, c.created_at, c.post_id, p.zone,
+      (p.accepted_comment_id = c.id) AS is_accepted
     FROM comments c JOIN posts p ON p.id = c.post_id
     WHERE c.user_id = ? AND c.deleted_at IS NULL AND c.is_admin_reply = 0
     ORDER BY c.id DESC LIMIT 10
@@ -1268,6 +1300,8 @@ app.get('/admin/comments', requireAdmin, requirePasswordChanged, (req, res) => {
 app.post('/admin/comments/:id/delete', requireAdmin, requirePasswordChanged, (req, res) => {
   const id = parseInt(req.params.id, 10);
   db.prepare("UPDATE comments SET deleted_at = datetime('now','localtime') WHERE id = ? AND deleted_at IS NULL").run(id);
+  // 若删除的评论是某求助帖采纳的最佳回答，同步解除采纳并恢复待解决
+  db.prepare("UPDATE posts SET accepted_comment_id = NULL, help_status = 'open' WHERE accepted_comment_id = ? AND post_type = 'help'").run(id);
   res.redirect(safeRedirect(str(req.body.redirect), '/admin/comments'));
 });
 
