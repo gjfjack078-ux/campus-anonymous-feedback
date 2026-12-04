@@ -1,7 +1,10 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'students' }) %>
 <div class="container">
-  <h1>学生账户管理</h1>
+  <div class="page-title">
+    <h1>学生账户管理</h1>
+    <span class="title-count">共 <%= students.length %> 人</span>
+  </div>
 
   <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
   <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
@@ -15,33 +18,39 @@
     </form>
   </div>
 
-  <div class="card">
-    <h2>学生列表（共 <%= students.length %> 人）</h2>
-    <table class="table">
-      <thead>
-        <tr><th>学号</th><th>姓名</th><th>状态</th><th>操作</th></tr>
-      </thead>
-      <tbody>
-        <% students.forEach(function(s) { %>
-        <tr>
-          <td><%= s.student_no %></td>
-          <td><%= s.real_name %></td>
-          <td><%= s.must_change_password ? '待改密' : '正常' %></td>
-          <td>
-            <div class="row-actions">
-              <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
-                <button type="submit" class="btn-sm">重置密码</button>
-              </form>
-              <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm(<%= JSON.stringify('确认删除学生 ' + s.student_no + '（' + s.real_name + '）？删除后不可恢复。') %>)">
-                <button type="submit" class="btn-sm danger">删除</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        <% }) %>
-      </tbody>
-    </table>
-    <% if (students.length === 0) { %><p class="muted">暂无学生，请先批量导入。</p><% } %>
+  <div class="card admin-table-card">
+    <% if (students.length === 0) { %>
+      <div class="admin-empty">
+        <p class="muted">暂无学生，请先批量导入。</p>
+      </div>
+    <% } else { %>
+      <div class="table-scroll">
+        <table class="table admin-table">
+          <thead>
+            <tr><th>学号</th><th>姓名</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% students.forEach(function(s) { %>
+            <tr>
+              <td><%= s.student_no %></td>
+              <td><%= s.real_name %></td>
+              <td><%= s.must_change_password ? '待改密' : '正常' %></td>
+              <td>
+                <div class="action-row">
+                  <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
+                    <button type="submit" class="btn-sm">重置密码</button>
+                  </form>
+                  <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm(<%= JSON.stringify('确认删除学生 ' + s.student_no + '（' + s.real_name + '）？删除后不可恢复。') %>)">
+                    <button type="submit" class="btn-sm danger">删除</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
   </div>
 </div>
 <%- include('partials/footer') %>
