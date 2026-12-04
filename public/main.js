@@ -250,6 +250,10 @@
   }
   document.querySelectorAll('[data-like]').forEach(function (b) { bindToggleBtn(b, 'like'); });
   document.querySelectorAll('[data-favorite]').forEach(function (b) { bindToggleBtn(b, 'favorite'); });
+  function bindToggles() {
+    document.querySelectorAll('[data-like]').forEach(function (b) { bindToggleBtn(b, 'like'); });
+    document.querySelectorAll('[data-favorite]').forEach(function (b) { bindToggleBtn(b, 'favorite'); });
+  }
 
   /* ---------- 帖子详情：表情回应切换（局部刷新计数与选中态） ---------- */
   document.querySelectorAll('.reaction-row').forEach(function (row) {
@@ -564,10 +568,11 @@
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (d) {
           var wrap = btn.parentNode;
-          var list = document.querySelector('.post-list');
+          var list = document.querySelector('.post-list, .ig-feed');
           if (list && d.html) {
             list.insertAdjacentHTML('beforeend', d.html);
             refreshTimes();
+            bindToggles(); // 新追加的 IG 卡片补绑点赞/收藏（内部有 __bound 去重）
             initScrollReveal(); // 新追加的卡片同样滚动渐显
           }
           if (d.hasMore) {

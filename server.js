@@ -588,12 +588,12 @@ function listFilters(query) {
 }
 
 // 「加载更多」：返回只含帖子卡片 HTML 的 JSON（partial=1 时）
-function sendPostItems(res, posts, extra, hasMore) {
+function sendPostItems(res, posts, extra, hasMore, partialView) {
   const view = Object.assign({ posts }, extra || {});
   // 搜索页「加载更多」透传关键词，保证新追加的卡片同样高亮
   const q = res.req && res.req.query ? str(res.req.query.q) : '';
   if (q) view.hlQ = q;
-  app.render('partials/post-items', view, (err, html) => {
+  app.render(partialView || 'partials/post-items', view, (err, html) => {
     if (err) return res.status(500).send('渲染失败');
     res.json({ html, hasMore: !!hasMore });
   });
@@ -613,18 +613,24 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   const where = 'p.zone = ? AND p.deleted_at IS NULL' + f.sql + tagSql;
   const params = [zone].concat(f.params, tagParam ? [tagParam] : []);
   const total = db.prepare(`SELECT COUNT(*) AS c FROM posts p WHERE ${where}`).get(...params).c;
+  // 与首页 IG 大卡同款字段：互动数 + 我是否已点赞/收藏 + 前 3 张图片
+  const uid = req.session.user.id;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
-      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
+      (SELECT COUNT(*) FROM post_favorites pf WHERE pf.post_id = p.id) AS favorite_count,
+      EXISTS(SELECT 1 FROM post_likes x WHERE x.post_id = p.id AND x.user_id = ?) AS liked_by_me,
+      EXISTS(SELECT 1 FROM post_favorites y WHERE y.post_id = p.id AND y.user_id = ?) AS favorited_by_me
     FROM posts p
     WHERE ${where}
     ORDER BY ${LIST_SORTS[sortParam]}
     LIMIT ? OFFSET ?
-  `).all(...params, limit, offset);
+  `).all(uid, uid, ...params, limit, offset);
+  const postImages = db.prepare('SELECT file_path FROM post_images WHERE post_id = ? ORDER BY id LIMIT 3');
+  posts.forEach(p => { p.images = postImages.all(p.id).map(r => r.file_path); });
   const hasMore = page * limit < total;
-  if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
+  if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore, 'partials/ig-cards');
   // 话题筛选行：管理员设置的话题在前（按维护顺序），其余近 30 天热门话题按帖子数排在后面
   const presetTopics = zoneTopics(zone);
   const presetSet = new Set(presetTopics);

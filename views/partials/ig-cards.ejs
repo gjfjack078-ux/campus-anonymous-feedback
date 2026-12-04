@@ -1,0 +1,7 @@
+<%
+// 「加载更多」用的 IG 大卡片片段：只输出一张张 ig-card，不含整页布局。
+// 由 server.js 的 sendPostItems 渲染为 JSON.html 返回给前端追加。
+%>
+<% posts.forEach(function(p) { %>
+<%- include('ig-card', { p: p }) %>
+<% }) %>

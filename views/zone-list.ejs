@@ -70,9 +70,9 @@ function fq(over) {
       <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
     </div>
   <% } else { %>
-    <div class="post-list">
+    <div class="ig-feed">
       <% posts.forEach(function(p) { %>
-        <%- include('partials/post-item', { p: p }) %>
+        <%- include('partials/ig-card', { p: p }) %>
       <% }) %>
     </div>
     <% if (hasMore) { %>

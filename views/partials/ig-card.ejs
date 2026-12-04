@@ -1,0 +1,66 @@
+<%
+// ===== IG 风格大卡片（首页信息流 / 交流区列表共用）=====
+// 传入 p：id / title / zone / content / post_type / help_status / tags / display_name /
+//          created_at / like_count / comment_count / favorite_count /
+//          liked_by_me / favorited_by_me / images(前 3 张路径数组)
+// 旧帖兼容：标题为空时回退显示正文首行前 20 字
+function igExcerpt(s, n) { s = (typeof s === 'string' ? s : ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+var pt = String(p.title || '').trim();
+if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '无标题';
+%>
+<article class="ig-card reveal">
+  <header class="ig-head">
+    <a class="ig-head-id" href="/student/posts/<%= p.id %>">
+      <%- avatarHTML(p.display_name, 38) %>
+      <span class="ig-head-meta">
+        <b class="ig-head-name"><%= p.display_name %></b>
+        <time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time>
+      </span>
+    </a>
+    <a class="chip chip-zone" href="/student/zone/<%= p.zone %>" title="进入<%= p.zone === 'study' ? '学习' : '生活' %>交流区"><%= p.zone === 'study' ? '学习区' : '生活区' %></a>
+    <% if (p.post_type && p.post_type !== 'discussion') { %>
+      <a class="chip chip-type type-<%= p.post_type %>" href="/student/zone/<%= p.zone %>?type=<%= p.post_type %>" title="看<%= p.zone === 'study' ? '学习' : '生活' %>区的<%= postTypeLabel(p.post_type) %>帖"><%= postTypeLabel(p.post_type) %></a>
+      <% if (p.post_type === 'help' && p.help_status === 'solved') { %><a class="chip chip-solved" href="/student/zone/<%= p.zone %>?type=help&solved=1" title="看已解决的求助"><%- icon('check', 12) %> 已解决</a><% } %>
+    <% } %>
+  </header>
+
+  <a class="ig-body" href="/student/posts/<%= p.id %>">
+    <h2 class="ig-title"><%= pt %></h2>
+    <p class="ig-excerpt"><%= igExcerpt(String(p.content || '').replace(/\s+/g, ' ').trim(), 120) %></p>
+  </a>
+
+  <% if (p.images && p.images.length === 1) { %>
+  <div class="ig-media ig-media-1"><img src="<%= p.images[0] %>" alt="帖子配图" loading="lazy" data-lightbox></div>
+  <% } else if (p.images && p.images.length === 2) { %>
+  <div class="ig-media ig-media-2">
+    <% p.images.forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" data-lightbox><% }) %>
+  </div>
+  <% } else if (p.images && p.images.length >= 3) { %>
+  <div class="ig-media ig-media-3">
+    <% p.images.slice(0, 3).forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" data-lightbox><% }) %>
+  </div>
+  <% } %>
+
+  <div class="ig-actions">
+    <button type="button" class="ig-act<%= p.liked_by_me ? ' active' : '' %>" data-like="<%= p.id %>" aria-pressed="<%= p.liked_by_me ? 'true' : 'false' %>" aria-label="点赞">
+      <span class="act-ic"><%- icon('heart', 19) %></span><i class="num"><%= p.like_count %></i>
+    </button>
+    <a class="ig-act" href="/student/posts/<%= p.id %>" aria-label="评论">
+      <span class="act-ic"><%- icon('message', 19) %></span><i class="num"><%= p.comment_count %></i>
+    </a>
+    <button type="button" class="ig-act<%= p.favorited_by_me ? ' active' : '' %>" data-favorite="<%= p.id %>" aria-pressed="<%= p.favorited_by_me ? 'true' : 'false' %>" aria-label="收藏">
+      <span class="act-ic"><%- icon('bookmark', 19) %></span><i class="num"><%= p.favorite_count %></i>
+    </button>
+    <button type="button" class="ig-act ig-act-report" data-report="/student/posts/<%= p.id %>/report" aria-label="举报">
+      <span class="act-ic"><%- icon('flag', 18) %></span><i class="num">举报</i>
+    </button>
+  </div>
+
+  <% if (p.tags) { %>
+  <div class="ig-tags">
+    <% String(p.tags).split(/\s+/).forEach(function(t) { if (!t) return; %>
+      <a class="tag-chip" href="/student/tag/<%= encodeURIComponent(t) %>">#<%= t %></a>
+    <% }) %>
+  </div>
+  <% } %>
+</article>
