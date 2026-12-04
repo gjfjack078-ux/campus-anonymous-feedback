@@ -35,6 +35,27 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 // 投票固定三选项
 const VOTE_CHOICES = ['支持', '反对', '中立'];
 
+// 内容治理：发帖/评论频率限制与重复内容拦截（只限制学生，管理员回复和公告不受影响）
+const POST_COOLDOWN_SECONDS = 120;
+const COMMENT_COOLDOWN_SECONDS = 10;
+const DUPLICATE_WINDOW_MINUTES = 10;
+
+// 文本归一化：trim + 合并连续空白（重复内容比较用）
+const normalizeText = (s) => str(s).replace(/\s+/g, ' ').trim();
+
+// 拦截时删除 multer 已落盘的本次图片，避免留下孤儿文件
+function cleanupUploadedFiles(req) {
+  if (req.files && req.files.length) {
+    req.files.forEach(f => fs.unlink(f.path, () => {}));
+  }
+}
+
+// 距数据库时间字符串（YYYY-MM-DD HH:MM:SS）的秒数差；解析失败返回 Infinity（不拦截）
+function secondsSince(dbTime) {
+  const t = new Date(String(dbTime || '').replace(' ', 'T'));
+  return isNaN(t.getTime()) ? Infinity : (Date.now() - t.getTime()) / 1000;
+}
+
 // 解析话题输入：按空白拆分，去掉开头的 #，去重、最多 5 个、每个不超过 12 字，
 // 存成空格分隔的标签名（不含 #），展示时再补 # 前缀
 function parseTags(input) {
@@ -797,6 +818,26 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
     return renderError('内容不能超过 800 字', zone);
   }
 
+  // 频率限制：距上一条帖子不足冷却时间
+  const lastPost = db.prepare('SELECT created_at FROM posts WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(req.session.user.id);
+  if (lastPost && secondsSince(lastPost.created_at) < POST_COOLDOWN_SECONDS) {
+    cleanupUploadedFiles(req);
+    return renderError('发帖太频繁，请稍后再试', zone);
+  }
+  // 重复内容拦截：近窗口内同用户标题与正文一致（归一化后比较，未删除帖子）
+  const recentPosts = db.prepare(
+    `SELECT title, content FROM posts
+     WHERE user_id = ? AND deleted_at IS NULL
+       AND created_at >= datetime('now', 'localtime', '-${DUPLICATE_WINDOW_MINUTES} minute')
+     ORDER BY id DESC`
+  ).all(req.session.user.id);
+  const nTitle = normalizeText(title);
+  const nContent = normalizeText(content);
+  if (recentPosts.some(p => normalizeText(p.title) === nTitle && normalizeText(p.content) === nContent)) {
+    cleanupUploadedFiles(req);
+    return renderError('你刚刚发过相似内容', zone);
+  }
+
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
   const tags = parseTags(req.body.tags);
   // 内容类型白名单；「已解决」状态仅对求助类型生效
@@ -863,12 +904,31 @@ app.post('/student/posts/:id/comments', requireStudent, requirePasswordChanged, 
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
   const detail = buildPostDetail(id, req.session.user);
   if (!detail) return res.status(404).send('帖子不存在');
+  const renderCommentError = (msg) => res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, similarPosts: detail.similarPosts || [], error: msg, backHref: '/student/zone/' + detail.post.zone });
 
   if (!content) {
-    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能为空', backHref: '/student/zone/' + detail.post.zone });
+    return renderCommentError('评论内容不能为空');
   }
   if (content.length > 300) {
-    return res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: '评论内容不能超过 300 字', backHref: '/student/zone/' + detail.post.zone });
+    return renderCommentError('评论内容不能超过 300 字');
+  }
+  // 频率限制：距上一条评论不足冷却时间
+  const lastComment = db.prepare('SELECT created_at FROM comments WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(req.session.user.id);
+  if (lastComment && secondsSince(lastComment.created_at) < COMMENT_COOLDOWN_SECONDS) {
+    cleanupUploadedFiles(req);
+    return renderCommentError('评论太频繁，请稍后再试');
+  }
+  // 重复内容拦截：本帖近窗口内同用户评论内容一致（归一化后比较）
+  const recentComments = db.prepare(
+    `SELECT content FROM comments
+     WHERE post_id = ? AND user_id = ? AND deleted_at IS NULL
+       AND created_at >= datetime('now', 'localtime', '-${DUPLICATE_WINDOW_MINUTES} minute')
+     ORDER BY id DESC`
+  ).all(id, req.session.user.id);
+  const nContent = normalizeText(content);
+  if (recentComments.some(c => normalizeText(c.content) === nContent)) {
+    cleanupUploadedFiles(req);
+    return renderCommentError('你刚刚发过相同评论');
   }
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;

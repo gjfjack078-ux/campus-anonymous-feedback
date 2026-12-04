@@ -11,6 +11,7 @@
     <form method="POST" action="/student/posts" enctype="multipart/form-data">
   <!-- 发帖引导：先标题、再话题，降低低信息量内容 -->
   <p class="field-hint compose-guide"><%- icon('flame', 14) %> 先写标题，再选话题，别人更容易找到你</p>
+  <p class="field-hint compose-guide"><%- icon('lock', 14) %> 请勿在匿名内容中留下手机号、微信号等联系方式</p>
       <label>发布到</label>
       <div class="radio-group zone-radios">
         <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> <%- icon('book', 16) %> 学习交流区</label>
