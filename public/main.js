@@ -587,6 +587,40 @@
   }
   document.querySelectorAll('.load-more').forEach(bindLoadMore);
 
+  /* ---------- IG 右栏卡片折叠：点标题展开/收起，localStorage 记忆 ---------- */
+  (function () {
+    var KEY = 'ig-fold';
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    document.querySelectorAll('.ig-fold[data-fold]').forEach(function (card) {
+      var key = card.getAttribute('data-fold');
+      var btn = card.querySelector('.ig-fold-btn');
+      if (!btn || btn.__bound) return;
+      btn.__bound = true;
+      function apply(folded, persist) {
+        card.classList.toggle('is-folded', folded);
+        btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        if (persist) {
+          saved[key] = folded ? 1 : 0;
+          try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 隐私模式等场景忽略 */ }
+        }
+      }
+      if (saved[key] === 1) apply(true, false); // 恢复上次的折叠状态
+      btn.addEventListener('click', function () { apply(!card.classList.contains('is-folded'), true); });
+    });
+  })();
+
+  /* ---------- IG 用户卡菜单：点击卡片外任意处自动收起，ESC 也可关闭 ---------- */
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('.ig-user-pop[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.ig-user-pop[open]').forEach(function (d) { d.removeAttribute('open'); });
+  });
+
   /* ---------- 回到顶部浮动按钮（滚动超过一屏才出现） ---------- */
   var topBtn = document.createElement('button');
   topBtn.type = 'button';

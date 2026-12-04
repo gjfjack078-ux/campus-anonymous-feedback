@@ -17,11 +17,27 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
   <!-- 左栏：品牌 + 纵向导航 + 用户卡 -->
   <aside class="ig-left" aria-label="站内导航">
     <div class="ig-user-card">
-      <%- avatarHTML(user.nickname || '同', 38) %>
-      <div class="ig-user-meta">
-        <span class="ig-user-name"><%= user.nickname || '同学' %></span>
-        <span class="ig-user-sub">匿名身份</span>
-      </div>
+      <details class="ig-user-pop">
+        <summary class="ig-user-id" title="点我打开菜单">
+          <span class="ig-user-avwrap">
+            <%- avatarHTML(user.nickname || '同', 38) %>
+            <i class="ig-user-dot" aria-hidden="true"></i>
+          </span>
+          <span class="ig-user-meta">
+            <span class="ig-user-name"><%= user.nickname || '同学' %></span>
+            <span class="ig-user-sub">匿名身份</span>
+          </span>
+          <span class="ig-user-caret"><%- icon('chevron-down', 14) %></span>
+        </summary>
+        <div class="ig-pop-menu" role="menu" aria-label="个人菜单">
+          <a class="igpm-item" role="menuitem" href="/student/me"><%- icon('user', 16) %> 我的主页</a>
+          <a class="igpm-item" role="menuitem" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
+          <a class="igpm-item" role="menuitem" href="/student/letters"><%- icon('envelope', 16) %> 我的私信</a>
+          <div class="igpm-sep" role="separator"></div>
+          <a class="igpm-item" role="menuitem" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+          <a class="igpm-item igpm-out" role="menuitem" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
+        </div>
+      </details>
       <div class="ig-user-ops">
         <a href="/change-password" title="修改密码" aria-label="修改密码"><%- icon('lock', 17) %></a>
         <a href="/logout" title="退出登录" aria-label="退出登录"><%- icon('logout', 17) %></a>
@@ -73,11 +89,16 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
 
   <!-- 右栏：话题广场 + 推荐关注 + 公告 + 发帖主按钮 -->
   <aside class="ig-right" aria-label="话题与公告">
-    <section class="ig-side-card">
+    <section class="ig-side-card ig-fold" data-fold="topics">
       <div class="ig-side-head">
-        <h2>话题广场</h2>
+        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-topics">
+          <span class="ig-fold-title">话题广场</span>
+          <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
+        </button>
         <a class="ig-side-more" href="/student/topics">全部</a>
       </div>
+      <div class="ig-fold-body" id="fold-topics">
+        <div class="ig-fold-inner">
       <% if (squareTopics.length === 0) { %>
         <p class="ig-side-empty">近 30 天暂无热门话题</p>
       <% } else { %>
@@ -94,11 +115,20 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         </div>
         <% }) %>
       <% } %>
+        </div>
+      </div>
     </section>
 
     <% if (recommendTopics.length > 0) { %>
-    <section class="ig-side-card">
-      <div class="ig-side-head"><h2>推荐关注话题</h2></div>
+    <section class="ig-side-card ig-fold" data-fold="recommend">
+      <div class="ig-side-head">
+        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-recommend">
+          <span class="ig-fold-title">推荐关注话题</span>
+          <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
+        </button>
+      </div>
+      <div class="ig-fold-body" id="fold-recommend">
+        <div class="ig-fold-inner">
       <% recommendTopics.forEach(function(t) { %>
       <div class="ig-side-item">
         <a class="ig-side-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
@@ -111,11 +141,20 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         </form>
       </div>
       <% }) %>
+        </div>
+      </div>
     </section>
     <% } %>
 
-    <section class="ig-side-card" id="ann">
-      <div class="ig-side-head"><h2>公告</h2></div>
+    <section class="ig-side-card ig-fold" data-fold="ann">
+      <div class="ig-side-head">
+        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-ann">
+          <span class="ig-fold-title">公告</span>
+          <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
+        </button>
+      </div>
+      <div class="ig-fold-body" id="fold-ann">
+        <div class="ig-fold-inner">
       <% if (announcements.length === 0) { %>
         <p class="ig-side-empty">暂无公告</p>
       <% } else { %>
@@ -127,6 +166,8 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         </div>
         <% }) %>
       <% } %>
+        </div>
+      </div>
     </section>
 
     <div class="compose-wrap ig-compose-wrap">
