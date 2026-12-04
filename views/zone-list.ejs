@@ -1,6 +1,10 @@
 <%- include('partials/header') %>
 <%- include('partials/student-nav', { active: zone }) %>
 <div class="container">
+  <nav class="zone-switch reveal" aria-label="交流区频道">
+    <a class="zs-item<%= zone === 'study' ? ' on' : '' %>" href="/student/zone/study"><%- icon('book', 16) %> 学习交流区</a>
+    <a class="zs-item<%= zone === 'life' ? ' on' : '' %>" href="/student/zone/life"><%- icon('leaf', 16) %> 生活交流区</a>
+  </nav>
   <div class="page-title reveal">
     <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
     <h1><%= title %><span class="title-count"><%= posts.length %> 篇</span></h1>
