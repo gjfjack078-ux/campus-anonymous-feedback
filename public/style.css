@@ -2551,6 +2551,18 @@ html[data-theme="dark"] .ap-theme:hover {
 .ac-title { font-weight: 600; font-size: 15px; color: var(--text); font-family: var(--font-title); }
 .ac-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
 
+/* ---- 管理端帖子分区筛选（全部 / 学习 / 生活） ---- */
+.admin-zone-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.az-item {
+  display: inline-block; padding: 7px 14px; border-radius: 999px;
+  font-size: 14px; color: var(--text-muted); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.az-item:hover { color: var(--primary); border-color: var(--primary); }
+.az-item.on { background: var(--primary); color: #fff; border-color: transparent; font-weight: 500; }
+html[data-theme="dark"] .az-item.on { color: #163024; }
+
 /* ---- 管理端帖子管理：卡片化表格 ---- */
 .admin-table-card { padding: 0; overflow: hidden; }
 .admin-table-card > .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }

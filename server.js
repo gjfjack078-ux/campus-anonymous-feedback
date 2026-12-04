@@ -917,16 +917,18 @@ app.get('/admin', requireAdmin, requirePasswordChanged, (req, res) => {
 
 // ===== 管理员 - 帖子管理 =====
 app.get('/admin/posts', requireAdmin, requirePasswordChanged, (req, res) => {
+  // 分区筛选：白名单只接受 study / life，其余值（含非法输入）按「全部」处理
+  const zone = req.query.zone === 'study' || req.query.zone === 'life' ? req.query.zone : '';
   // 管理员列表绝不查询/返回 user_id，匿名帖子作者身份不可见
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.content, p.is_anonymous, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       EXISTS(SELECT 1 FROM featured f WHERE f.post_id = p.id) AS is_featured
     FROM posts p
-    WHERE p.deleted_at IS NULL
+    WHERE p.deleted_at IS NULL${zone ? ' AND p.zone = ?' : ''}
     ORDER BY p.id DESC
-  `).all();
-  res.render('admin-posts', { user: req.session.user, title: '帖子管理', posts, error: null, message: null, backHref: '/admin' });
+  `).all(...(zone ? [zone] : []));
+  res.render('admin-posts', { user: req.session.user, title: '帖子管理', posts, zone, error: null, message: null, backHref: '/admin' });
 });
 
 // 管理员 - 帖子详情（不含 user_id）

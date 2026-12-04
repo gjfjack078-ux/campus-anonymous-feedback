@@ -10,12 +10,20 @@
     <span class="title-count">共 <%= posts.length %> 篇</span>
   </div>
 
+  <!-- 分区筛选：学习 / 生活（与交流区一致），仅切换列表数据 -->
+  <% var zoneQs = zone ? '?zone=' + zone : ''; %>
+  <div class="admin-zone-tabs" aria-label="按分区筛选帖子">
+    <a class="az-item<%= !zone ? ' on' : '' %>" href="/admin/posts"<%= !zone ? ' aria-current="true"' : '' %>>全部</a>
+    <a class="az-item<%= zone === 'study' ? ' on' : '' %>" href="/admin/posts?zone=study"<%= zone === 'study' ? ' aria-current="true"' : '' %>>学习交流区</a>
+    <a class="az-item<%= zone === 'life' ? ' on' : '' %>" href="/admin/posts?zone=life"<%= zone === 'life' ? ' aria-current="true"' : '' %>>生活交流区</a>
+  </div>
+
   <!-- 卡片化表格：375px 下容器内部横向滚动，不撑破页面 -->
   <div class="card admin-table-card">
     <% if (posts.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('post') %>
-        <p class="muted">暂无帖子。</p>
+        <p class="muted"><%= zone ? '该分区暂无帖子。' : '暂无帖子。' %></p>
       </div>
     <% } else { %>
       <div class="table-scroll">
@@ -36,17 +44,17 @@
                   <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
                   <% if (p.is_featured) { %>
                   <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
-                    <input type="hidden" name="redirect" value="/admin/posts">
+                    <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm">取消收藏</button>
                   </form>
                   <% } else { %>
                   <form method="POST" action="/admin/posts/<%= p.id %>/feature" onsubmit="return confirm('确认收藏该帖子？')">
-                    <input type="hidden" name="redirect" value="/admin/posts">
+                    <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm">收藏</button>
                   </form>
                   <% } %>
                   <form method="POST" action="/admin/posts/<%= p.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')">
-                    <input type="hidden" name="redirect" value="/admin/posts">
+                    <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm danger">删除</button>
                   </form>
                 </div>
