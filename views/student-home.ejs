@@ -15,6 +15,17 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
 <div class="ig-shell">
   <!-- 左栏：品牌 + 纵向导航 + 用户卡 -->
   <aside class="ig-left" aria-label="站内导航">
+    <div class="ig-user-card">
+      <%- avatarHTML(user.nickname || '同', 38) %>
+      <div class="ig-user-meta">
+        <span class="ig-user-name"><%= user.nickname || '同学' %></span>
+        <span class="ig-user-sub">匿名身份</span>
+      </div>
+      <div class="ig-user-ops">
+        <a href="/change-password" title="修改密码" aria-label="修改密码"><%- icon('lock', 17) %></a>
+        <a href="/logout" title="退出登录" aria-label="退出登录"><%- icon('logout', 17) %></a>
+      </div>
+    </div>
     <a class="ig-brand" href="/student">
       <span class="ig-brand-logo"><%- icon('home', 20) %></span>
       <span class="ig-brand-name">校园社区</span>
@@ -27,17 +38,6 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
       <a class="ig-nav-item" href="/student/votes"><%- icon('bell', 20) %><span>通知</span><% if (activeVotes > 0) { %><b class="ig-badge"><%= activeVotes > 9 ? '9+' : activeVotes %></b><% } %></a>
       <a class="ig-nav-item" href="/student/favorites"><%- icon('bookmark', 20) %><span>我的收藏</span></a>
     </nav>
-    <div class="ig-user-card">
-      <%- avatarHTML(user.nickname || '同', 38) %>
-      <div class="ig-user-meta">
-        <span class="ig-user-name"><%= user.nickname || '同学' %></span>
-        <span class="ig-user-sub">匿名身份</span>
-      </div>
-      <div class="ig-user-ops">
-        <a href="/change-password" title="修改密码" aria-label="修改密码"><%- icon('lock', 17) %></a>
-        <a href="/logout" title="退出登录" aria-label="退出登录"><%- icon('logout', 17) %></a>
-      </div>
-    </div>
   </aside>
 
   <!-- 中栏：搜索 + 热门话题圆形入口 + 帖子信息流 -->
