@@ -1419,7 +1419,7 @@ body.page-leaving .auth-wrap {
 /* ---- 帖子详情 ---- */
 .post-head-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .phl-meta { display: flex; flex-direction: column; gap: 1px; }
-.post-card .post-content { font-size: 15px; line-height: 1.7; margin: 14px 0 4px; }
+.post-card .post-content { font-size: 16px; line-height: 1.7; margin: 14px 0 4px; }
 .image-grid.grid-3 { grid-template-columns: repeat(3, 1fr); }
 .image-grid.grid-3 img { height: 100%; aspect-ratio: 1; }
 
@@ -1697,6 +1697,8 @@ body.lb-lock { overflow: hidden; }
   .letter-pane { display: none; }
   .letter-list { max-height: none; }
   .image-grid.grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .search-inline { flex-wrap: wrap; }
+  .search-inline select { flex: 1 1 100%; order: 3; }
   .choice-grid { grid-template-columns: 1fr; }
   .msg-bubble { max-width: 84%; }
   .back-top { bottom: 78px; right: 16px; }
