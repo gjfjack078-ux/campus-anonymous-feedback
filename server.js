@@ -491,6 +491,8 @@ app.locals.highlight = function (text, q) {
 // 内容类型表与标签函数也挂到视图层（发帖选项 / 列表与详情的类型 chip 用）
 app.locals.POST_TYPES = POST_TYPES;
 app.locals.postTypeLabel = postTypeLabel;
+// 预设话题表挂到视图层（交流区列表的话题筛选行用）
+app.locals.ZONE_TOPICS = ZONE_TOPICS;
 
 // 列表组合筛选（zone / tag / search 三个列表共用）：
 // time=today|week 只看今天或一周内；image=1 只看有图；type 按内容类型白名单过滤。
@@ -525,10 +527,13 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   if (zone !== 'study' && zone !== 'life') return res.redirect('/student');
   const sortParam = LIST_SORTS[str(req.query.sort)] ? str(req.query.sort) : 'new';
   const { page, limit, offset } = listPage(req);
-  // 组合筛选：时间 / 有图 / 内容类型
+  // 组合筛选：时间 / 有图 / 内容类型 / 话题（整词匹配，与标签页同款规则）
   const f = listFilters(req.query);
-  const where = 'p.zone = ? AND p.deleted_at IS NULL' + f.sql;
-  const params = [zone].concat(f.params);
+  const tag = str(req.query.tag).slice(0, 12);
+  const tagSql = tag ? ` AND (' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'` : '';
+  const tagParam = tag ? '% ' + tag.replace(/[\\%_]/g, (m) => '\\' + m) + ' %' : null;
+  const where = 'p.zone = ? AND p.deleted_at IS NULL' + f.sql + tagSql;
+  const params = [zone].concat(f.params, tagParam ? [tagParam] : []);
   const total = db.prepare(`SELECT COUNT(*) AS c FROM posts p WHERE ${where}`).get(...params).c;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
@@ -544,7 +549,7 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
   res.render('zone-list', {
     user: req.session.user, title: ZONE_NAMES[zone], zone, posts, total, sort: sortParam,
-    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
+    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type), tag },
     backHref: '/student', page, hasMore
   });
 });

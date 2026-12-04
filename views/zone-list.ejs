@@ -14,7 +14,7 @@
 <%
 // 生成保留全部筛选参数的链接（只覆盖传入项）；sort=new 时不带 sort 参数
 function fq(over) {
-  var p = { time: filters.time, image: filters.image, type: filters.type, sort: (sort && sort !== 'new') ? sort : '' };
+  var p = { time: filters.time, image: filters.image, type: filters.type, tag: filters.tag, sort: (sort && sort !== 'new') ? sort : '' };
   var k;
   for (k in over) p[k] = over[k];
   var s = Object.keys(p).filter(function (x) { return p[x]; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
@@ -40,6 +40,13 @@ function fq(over) {
     <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
     <% POST_TYPES.filter(function(t) { return t.zones.indexOf(zone) > -1; }).forEach(function(t) { %>
       <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value }) %>"><%= t.label %></a>
+    <% }) %>
+  </div>
+  <div class="chip-row reveal">
+    <span class="rs-label">话题</span>
+    <a class="chip<%= !filters.tag ? ' chip-on' : '' %>" href="<%= fq({ tag: '' }) %>">全部</a>
+    <% ZONE_TOPICS[zone].forEach(function(t) { %>
+      <a class="chip<%= filters.tag === t ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t ? '' : t }) %>"<%= filters.tag === t ? ' aria-current="true"' : '' %>>#<%= t %></a>
     <% }) %>
   </div>
 
