@@ -198,7 +198,7 @@ function buildPostDetail(postId, user) {
   const favoriteCount = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE post_id = ?').get(postId).c;
   return {
     post: {
-      id: rawPost.id, zone: rawPost.zone, title: rawPost.title, content: rawPost.content,
+      id: rawPost.id, zone: rawPost.zone, title: rawPost.title, post_type: rawPost.post_type, help_status: rawPost.help_status, content: rawPost.content,
       is_anonymous: rawPost.is_anonymous, display_name: rawPost.display_name, created_at: rawPost.created_at,
       tags: rawPost.tags,
       images: postImages, like_count: likeCount, favorite_count: favoriteCount,
@@ -218,7 +218,7 @@ function buildPostDetail(postId, user) {
 
 // 组装管理员端帖子详情视图数据：绝不返回 user_id（匿名作者身份不可见）
 function buildAdminPostDetail(postId) {
-  const post = db.prepare('SELECT id, zone, title, content, is_anonymous, display_name, created_at FROM posts WHERE id = ? AND deleted_at IS NULL').get(postId);
+  const post = db.prepare('SELECT id, zone, title, post_type, help_status, content, is_anonymous, display_name, created_at FROM posts WHERE id = ? AND deleted_at IS NULL').get(postId);
   if (!post) return null;
   post.images = db.prepare('SELECT file_path FROM post_images WHERE post_id = ? ORDER BY id').all(postId).map(r => r.file_path);
   post.like_count = db.prepare('SELECT COUNT(*) AS c FROM post_likes WHERE post_id = ?').get(postId).c;
@@ -396,7 +396,7 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   // 本周热帖：近 7 天按「点赞 + 评论」热度取前 3（无数据时首页不展示该区块）
   const hotPosts = db.prepare(`
     SELECT * FROM (
-      SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+      SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
         (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
         (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count
       FROM posts p
@@ -454,6 +454,19 @@ const SEARCH_SORTS = {
   hot: '(SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) + (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) DESC, p.id DESC'
 };
 
+// 帖子内容类型（发帖必选其一；help 类型额外有已解决状态）
+const POST_TYPES = [
+  { value: 'discussion', label: '讨论' },
+  { value: 'help', label: '求助' },
+  { value: 'share', label: '分享' },
+  { value: 'lost', label: '失物招领' },
+  { value: 'secondhand', label: '二手' }
+];
+function postTypeLabel(v) {
+  const t = POST_TYPES.find(x => x.value === v);
+  return t ? t.label : '讨论';
+}
+
 // 列表分页：每页条数 + 解析页码（>=1）
 const LIST_PAGE_SIZE = 10;
 function listPage(req) {
@@ -474,6 +487,24 @@ app.locals.highlight = function (text, q) {
   const re = new RegExp(escHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
   return escText.replace(re, (m) => '<mark>' + m + '</mark>');
 };
+// 内容类型表与标签函数也挂到视图层（发帖选项 / 列表与详情的类型 chip 用）
+app.locals.POST_TYPES = POST_TYPES;
+app.locals.postTypeLabel = postTypeLabel;
+
+// 列表组合筛选（zone / tag / search 三个列表共用）：
+// time=today|week 只看今天或一周内；image=1 只看有图；type 按内容类型白名单过滤。
+// 只生成 WHERE 片段与参数，绝不涉及作者身份字段。
+function listFilters(query) {
+  const clauses = [];
+  const params = [];
+  const time = str(query.time);
+  if (time === 'today') clauses.push("p.created_at >= datetime('now', 'localtime', 'start of day')");
+  else if (time === 'week') clauses.push("p.created_at >= datetime('now', 'localtime', '-7 day')");
+  if (str(query.image) === '1') clauses.push('EXISTS(SELECT 1 FROM post_images pi WHERE pi.post_id = p.id)');
+  const type = str(query.type);
+  if (POST_TYPES.some(t => t.value === type)) { clauses.push('p.post_type = ?'); params.push(type); }
+  return { sql: clauses.length ? ' AND ' + clauses.join(' AND ') : '', params };
+}
 
 // 「加载更多」：返回只含帖子卡片 HTML 的 JSON（partial=1 时）
 function sendPostItems(res, posts, extra, hasMore) {
@@ -493,21 +524,26 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   if (zone !== 'study' && zone !== 'life') return res.redirect('/student');
   const sortParam = LIST_SORTS[str(req.query.sort)] ? str(req.query.sort) : 'new';
   const { page, limit, offset } = listPage(req);
-  const total = db.prepare('SELECT COUNT(*) AS c FROM posts WHERE zone = ? AND deleted_at IS NULL').get(zone).c;
+  // 组合筛选：时间 / 有图 / 内容类型
+  const f = listFilters(req.query);
+  const where = 'p.zone = ? AND p.deleted_at IS NULL' + f.sql;
+  const params = [zone].concat(f.params);
+  const total = db.prepare(`SELECT COUNT(*) AS c FROM posts p WHERE ${where}`).get(...params).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
-    WHERE p.zone = ? AND p.deleted_at IS NULL
+    WHERE ${where}
     ORDER BY ${LIST_SORTS[sortParam]}
     LIMIT ? OFFSET ?
-  `).all(zone, limit, offset);
+  `).all(...params, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
   res.render('zone-list', {
     user: req.session.user, title: ZONE_NAMES[zone], zone, posts, total, sort: sortParam,
+    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
     backHref: '/student', page, hasMore
   });
 });
@@ -521,27 +557,30 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
   const like = '%' + q.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const { page, limit, offset } = listPage(req);
   const match = `(p.title LIKE ? ESCAPE '\\' OR p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')`;
+  // 组合筛选：时间 / 有图 / 内容类型（与排序、分区筛选可叠加）
+  const f = listFilters(req.query);
   const total = db.prepare(`
     SELECT COUNT(*) AS c FROM posts p
-    WHERE p.deleted_at IS NULL AND ${match}
+    WHERE p.deleted_at IS NULL AND ${match}${f.sql}
       AND (? = '' OR p.zone = ?)
-  `).get(like, like, like, zone, zone).c;
+  `).get(...f.params, like, like, like, zone, zone).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
     WHERE p.deleted_at IS NULL
-      AND ${match}
+      AND ${match}${f.sql}
       AND (? = '' OR p.zone = ?)
     ORDER BY ${SEARCH_SORTS[sortParam]}
     LIMIT ? OFFSET ?
-  `).all(like, like, like, zone, zone, limit, offset);
+  `).all(...f.params, like, like, like, zone, zone, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('search', {
     user: req.session.user, title: '搜索帖子', q, zone, posts, total, sort: sortParam,
+    filters: { time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
     hotWords: hotTopics(7, 8), backHref: '/student',
     page, hasMore
   });
@@ -554,24 +593,30 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   const like = '%' + name.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const { page, limit, offset } = listPage(req);
   const padded = `(' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'`;
+  // 组合筛选：分区（学习/生活）+ 时间 / 有图 / 内容类型
+  const zone = (req.query.zone === 'study' || req.query.zone === 'life') ? req.query.zone : '';
+  const f = listFilters(req.query);
+  const tagWhere = `p.deleted_at IS NULL AND ${padded}` + f.sql + (zone ? ' AND p.zone = ?' : '');
+  const tagParams = ['% ' + name.replace(/[\\%_]/g, (m) => '\\' + m) + ' %'].concat(f.params, zone ? [zone] : []);
   const total = db.prepare(`
     SELECT COUNT(*) AS c FROM posts p
-    WHERE p.deleted_at IS NULL AND ${padded}
-  `).get('% ' + name.replace(/[\\%_]/g, (m) => '\\' + m) + ' %').c;
+    WHERE ${tagWhere}
+  `).get(...tagParams).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
-    WHERE p.deleted_at IS NULL AND ${padded}
+    WHERE ${tagWhere}
     ORDER BY p.id DESC
     LIMIT ? OFFSET ?
-  `).all('% ' + name.replace(/[\\%_]/g, (m) => '\\' + m) + ' %', limit, offset);
+  `).all(...tagParams, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('tag-list', {
     user: req.session.user, title: '#' + name, tagName: name, posts, total, backHref: '/student',
+    filters: { zone, time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
     page, hasMore
   });
 });
@@ -603,7 +648,7 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   const content = str(req.body.content);
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
   // 校验失败时回显用户已输入的内容，避免重填
-  const values = { title, content, tags: str(req.body.tags) };
+  const values = { title, content, tags: str(req.body.tags), post_type: str(req.body.post_type), help_solved: str(req.body.help_solved) };
   const renderError = (msg, z) => res.render('create-post', {
     user: req.session.user, title: '发布帖子', zone: z, error: msg, values, zoneTopics: ZONE_TOPICS, backHref: '/student/zone/' + z
   });
@@ -626,8 +671,11 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
   const tags = parseTags(req.body.tags);
-  const result = db.prepare('INSERT INTO posts (user_id, zone, title, content, is_anonymous, display_name, tags) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(req.session.user.id, zone, title, content, is_anonymous, display_name, tags);
+  // 内容类型白名单；「已解决」状态仅对求助类型生效
+  const post_type = POST_TYPES.some(t => t.value === str(req.body.post_type)) ? str(req.body.post_type) : 'discussion';
+  const help_status = (post_type === 'help' && str(req.body.help_solved) === '1') ? 'solved' : 'open';
+  const result = db.prepare('INSERT INTO posts (user_id, zone, title, content, is_anonymous, display_name, tags, post_type, help_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(req.session.user.id, zone, title, content, is_anonymous, display_name, tags, post_type, help_status);
   // 保存图片路径（相对 public 目录）
   if (req.files && req.files.length) {
     const ins = db.prepare('INSERT INTO post_images (post_id, file_path) VALUES (?, ?)');
@@ -642,6 +690,17 @@ app.get('/student/posts/:id', requireStudent, requirePasswordChanged, (req, res)
   const detail = buildPostDetail(id, req.session.user);
   if (!detail) return res.status(404).send('帖子不存在');
   res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: null, backHref: '/student/zone/' + detail.post.zone });
+});
+
+// 求助帖作者切换「已解决」状态（仅作者本人可操作，仅 help 类型；可来回切换便于误操作撤销）
+app.post('/student/posts/:id/solve', requireStudent, requirePasswordChanged, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const post = db.prepare('SELECT id, user_id, post_type, help_status FROM posts WHERE id = ? AND deleted_at IS NULL').get(id);
+  if (!post || post.user_id !== req.session.user.id) return res.status(404).send('帖子不存在');
+  if (post.post_type === 'help') {
+    db.prepare('UPDATE posts SET help_status = ? WHERE id = ?').run(post.help_status === 'solved' ? 'open' : 'solved', id);
+  }
+  res.redirect('/student/posts/' + id);
 });
 
 // 发表评论（支持最多 9 张图片）
@@ -773,7 +832,7 @@ app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res)
     WHERE f.user_id = ? AND p.deleted_at IS NULL
   `).get(req.session.user.id).c;
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -835,7 +894,7 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
   const total = db.prepare(countSql).get(...countParams).c;
 
   let sql = `
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -960,7 +1019,7 @@ app.post('/student/letters/:id/delete', requireStudent, requirePasswordChanged, 
 app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
   const uid = req.session.user.id;
   const myPosts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
@@ -997,7 +1056,7 @@ app.get('/admin/posts', requireAdmin, requirePasswordChanged, (req, res) => {
   const zone = req.query.zone === 'study' || req.query.zone === 'life' ? req.query.zone : '';
   // 管理员列表绝不查询/返回 user_id，匿名帖子作者身份不可见
   const posts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.is_anonymous, p.display_name, p.created_at,
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.is_anonymous, p.display_name, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
       EXISTS(SELECT 1 FROM featured f WHERE f.post_id = p.id) AS is_featured
     FROM posts p

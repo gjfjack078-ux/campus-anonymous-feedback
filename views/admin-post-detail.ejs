@@ -10,6 +10,8 @@
   <div class="card">
     <div class="post-head">
       <span class="badge badge-zone"><%= post.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
+      <% if (post.post_type && post.post_type !== 'discussion') { %><span class="chip chip-type type-<%= post.post_type %>"><%= postTypeLabel(post.post_type) %></span><% } %>
+      <% if (post.post_type === 'help') { %><span class="chip<%= post.help_status === 'solved' ? ' chip-solved' : ' chip-open' %>"><%= post.help_status === 'solved' ? '已解决' : '待解决' %></span><% } %>
       <span class="post-author"><%= post.display_name %></span>
       <span class="muted"><%= post.created_at %></span>
     </div>

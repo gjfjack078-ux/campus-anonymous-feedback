@@ -6,6 +6,37 @@
     <h1>#<%= tagName %><span class="title-count"><%= total %> 篇</span></h1>
   </div>
 
+<%
+// 生成保留全部筛选参数的链接（只覆盖传入项）
+function fq(over) {
+  var p = { zone: filters.zone, time: filters.time, image: filters.image, type: filters.type };
+  var k;
+  for (k in over) p[k] = over[k];
+  var s = Object.keys(p).filter(function (x) { return p[x]; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
+  return '/student/tag/' + encodeURIComponent(tagName) + (s ? '?' + s : '');
+}
+%>
+  <div class="chip-row reveal">
+    <span class="rs-label">分区</span>
+    <a class="chip<%= !filters.zone ? ' chip-on' : '' %>" href="<%= fq({ zone: '' }) %>">全部</a>
+    <a class="chip<%= filters.zone === 'study' ? ' chip-on' : '' %>" href="<%= fq({ zone: 'study' }) %>">学习</a>
+    <a class="chip<%= filters.zone === 'life' ? ' chip-on' : '' %>" href="<%= fq({ zone: 'life' }) %>">生活</a>
+    <span class="rs-label">时间</span>
+    <a class="chip<%= !filters.time ? ' chip-on' : '' %>" href="<%= fq({ time: '' }) %>">全部</a>
+    <a class="chip<%= filters.time === 'today' ? ' chip-on' : '' %>" href="<%= fq({ time: 'today' }) %>">今天</a>
+    <a class="chip<%= filters.time === 'week' ? ' chip-on' : '' %>" href="<%= fq({ time: 'week' }) %>">一周内</a>
+    <span class="rs-label">图片</span>
+    <a class="chip<%= filters.image !== '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '' }) %>">不限</a>
+    <a class="chip<%= filters.image === '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '1' }) %>">有图</a>
+  </div>
+  <div class="chip-row reveal">
+    <span class="rs-label">类型</span>
+    <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
+    <% POST_TYPES.forEach(function(t) { %>
+      <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value }) %>"><%= t.label %></a>
+    <% }) %>
+  </div>
+
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">
       <%- emptyArt('search') %>

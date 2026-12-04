@@ -2719,3 +2719,22 @@ mark {
 }
 html[data-theme="dark"] mark { background: #4A4322; color: #FFE9A8; }
 
+
+/* ============================================================
+   ===== 内容类型与求助状态（列表/详情 chip 配色） =====
+   ============================================================ */
+.type-help { background: #FBEEE4; color: #A8532A; }
+.type-share { background: #E6F0E8; color: #2F6B46; }
+.type-lost { background: #FBF3DD; color: #8A6A1F; }
+.type-secondhand { background: #E9EDF5; color: #3D5380; }
+.chip-solved { background: #E3F1E7; color: #2F6B46; font-weight: 600; }
+.chip-open { background: transparent; color: var(--text-muted); border: 1px dashed var(--border); }
+.chip-solve-btn { background: var(--primary); color: #fff; border: none; cursor: pointer; }
+.chip-solve-btn:hover { filter: brightness(1.08); }
+.inline-form { display: inline; margin: 0; }
+html[data-theme="dark"] .type-help { background: #3D2E22; color: #E8A87C; }
+html[data-theme="dark"] .type-share { background: #22352A; color: #8CC7A8; }
+html[data-theme="dark"] .type-lost { background: #3A3421; color: #D9C078; }
+html[data-theme="dark"] .type-secondhand { background: #262E3D; color: #9DB4DC; }
+html[data-theme="dark"] .chip-solved { background: #22352A; color: #8CC7A8; }
+

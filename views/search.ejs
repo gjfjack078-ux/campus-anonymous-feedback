@@ -37,13 +37,40 @@
   </div>
   <% } %>
 
+<%
+// 生成保留全部参数的搜索链接（只覆盖传入项）；sort=new 时不带 sort
+function fq(over) {
+  var p = { q: q, zone: zone, sort: (sort && sort !== 'new') ? sort : '', time: filters.time, image: filters.image, type: filters.type };
+  var k;
+  for (k in over) p[k] = over[k];
+  var s = Object.keys(p).filter(function (x) { return p[x] !== ''; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
+  return '/student/search' + (s ? '?' + s : '');
+}
+%>
   <p class="muted result-count reveal"><%= q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子' %></p>
 
-  <% if (q && posts.length > 0) { %>
-  <!-- 排序切换：最新 / 最热（保留当前关键词与分区筛选） -->
   <div class="chip-row reveal">
-    <a class="chip<%= sort !== 'hot' ? ' chip-on' : '' %>" href="/student/search?q=<%= encodeURIComponent(q) %>&zone=<%= zone %>&sort=new">最新</a>
-    <a class="chip<%= sort === 'hot' ? ' chip-on' : '' %>" href="/student/search?q=<%= encodeURIComponent(q) %>&zone=<%= zone %>&sort=hot">最热</a>
+    <span class="rs-label">时间</span>
+    <a class="chip<%= !filters.time ? ' chip-on' : '' %>" href="<%= fq({ time: '' }) %>">全部</a>
+    <a class="chip<%= filters.time === 'today' ? ' chip-on' : '' %>" href="<%= fq({ time: 'today' }) %>">今天</a>
+    <a class="chip<%= filters.time === 'week' ? ' chip-on' : '' %>" href="<%= fq({ time: 'week' }) %>">一周内</a>
+    <span class="rs-label">图片</span>
+    <a class="chip<%= filters.image !== '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '' }) %>">不限</a>
+    <a class="chip<%= filters.image === '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '1' }) %>">有图</a>
+  </div>
+  <div class="chip-row reveal">
+    <span class="rs-label">类型</span>
+    <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
+    <% POST_TYPES.forEach(function(t) { %>
+      <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value }) %>"><%= t.label %></a>
+    <% }) %>
+  </div>
+
+  <% if (q && posts.length > 0) { %>
+  <!-- 排序切换：最新 / 最热（保留当前关键词、分区与筛选） -->
+  <div class="chip-row reveal">
+    <a class="chip<%= sort !== 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'new' }) %>">最新</a>
+    <a class="chip<%= sort === 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'hot' }) %>">最热</a>
   </div>
   <% } %>
 

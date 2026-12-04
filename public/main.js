@@ -947,4 +947,18 @@
     });
     syncChips();
   })();
+
+  /* ---------- 35. 发帖页：内容类型选「求助」时显示「已解决」开关 ---------- */
+  (function () {
+    var row = document.getElementById('helpStatusRow');
+    if (!row) return;
+    function sync() {
+      var checked = document.querySelector('input[name="post_type"]:checked');
+      row.hidden = !(checked && checked.value === 'help');
+    }
+    document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
+      r.addEventListener('change', sync);
+    });
+    sync();
+  })();
 })();

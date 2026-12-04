@@ -14,6 +14,18 @@
         <time class="pi-time" data-time="<%= post.created_at %>"><%= post.created_at %></time>
       </div>
       <span class="chip chip-zone"><%= post.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
+      <% if (post.post_type && post.post_type !== 'discussion') { %><span class="chip chip-type type-<%= post.post_type %>"><%= postTypeLabel(post.post_type) %></span><% } %>
+      <% if (post.post_type === 'help') { %>
+        <% if (post.help_status === 'solved') { %>
+          <span class="chip chip-solved"><%- icon('check', 12) %> 已解决</span>
+        <% } else if (isOwner) { %>
+          <form method="POST" action="/student/posts/<%= post.id %>/solve" data-confirm="确认把该求助标记为已解决？" data-confirm-btn="标记" class="inline-form">
+            <button type="submit" class="chip chip-solve-btn">标记为已解决</button>
+          </form>
+        <% } else { %>
+          <span class="chip chip-open">待解决</span>
+        <% } %>
+      <% } %>
       <details class="menu-pop post-menu">
         <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
         <div class="menu-list">
