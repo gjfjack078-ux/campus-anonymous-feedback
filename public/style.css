@@ -2497,7 +2497,8 @@ html[data-theme="dark"] .ap-theme:hover {
   .admin-pills::-webkit-scrollbar { display: none; }
   .ap-item { font-size: 13px; padding: 6px 12px; }
   .ap-theme { padding: 7px 10px; }
-  #themeToggle .theme-txt-light, #themeToggle .theme-txt-dark { display: none !important; }
+  .admin-nav #themeToggle .theme-txt-light,
+  .admin-nav #themeToggle .theme-txt-dark { display: none !important; }
 
   /* 管理端顶栏：第一行完整品牌名，第二行管理员身份与退出登录 */
   .admin-scope .topbar {
