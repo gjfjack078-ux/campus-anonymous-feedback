@@ -862,4 +862,49 @@
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (err) {}
   });
+
+  /* ---------- 管理端移动导航：自动把当前栏目滚入可视区 ----------
+     仅作用于 .admin-nav .admin-pills（学生端导航、裸 #themeToggle 不受影响）。
+     仅在容器横向溢出且当前项未完整可见时，修改该容器自身的 scrollLeft，
+     优先居中；不调用 scrollIntoView，不改变 window.scrollY，不使用平滑动画。 */
+  (function () {
+    function ensureActiveVisible() {
+      var pills = document.querySelector('.admin-nav .admin-pills');
+      if (!pills) return;
+      var active = pills.querySelector('.ap-item.active');
+      if (!active) return;
+      if (pills.scrollWidth <= pills.clientWidth + 1) return; // 未溢出（如桌面端）跳过
+
+      var pr = pills.getBoundingClientRect();
+      var ar = active.getBoundingClientRect();
+      // 已完整可见（允许 1px 舍入误差）则不打断用户当前的横向滚动
+      if (ar.left >= pr.left - 1 && ar.right <= pr.right + 1) return;
+
+      var max = pills.scrollWidth - pills.clientWidth;
+      var delta = (ar.left - pr.left) - (pr.width - ar.width) / 2; // 居中所需位移
+      var target = Math.max(0, Math.min(max, pills.scrollLeft + delta));
+      pills.scrollLeft = target;
+    }
+
+    function scheduleEnsure() {
+      // 等一帧，确保布局（含字体/断点切换）完成后再测量
+      if (window.requestAnimationFrame) requestAnimationFrame(ensureActiveVisible);
+      else ensureActiveVisible();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleEnsure, { once: true });
+    } else {
+      scheduleEnsure();
+    }
+    window.addEventListener('load', scheduleEnsure);
+
+    var resizeTimer = null;
+    function onResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(scheduleEnsure, 160);
+    }
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+  })();
 })();
