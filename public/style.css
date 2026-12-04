@@ -1210,8 +1210,8 @@ body.page-leaving .auth-wrap {
 .chip-on { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
 .chip-on:hover { color: #fff; }
 .chip-zone { background: #EDF1EB; color: #5C6B62; border-color: transparent; }
-.chip-open { background: #e9fbf4; color: #1fa97c; border-color: transparent; }
-.chip-closed { background: #fff6e0; color: #c58a10; border-color: transparent; }
+.chip-open { background: #e9fbf4; color: #0e7d53; border-color: transparent; }
+.chip-closed { background: #fff6e0; color: #8a5f0a; border-color: transparent; }
 
 /* ---- 圆角搜索框（图标在左，提交按钮收进右侧） ---- */
 .search-inline {
@@ -1390,7 +1390,7 @@ body.page-leaving .auth-wrap {
   border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 3px rgba(181, 84, 74, 0.15);
   animation: dot-pulse 2s ease-in-out infinite; /* 每 2 秒轻轻脉动一次 */
 }
-.page-footer { text-align: center; color: #B9C2BB; font-size: 12px; margin: 34px 0 10px; }
+.page-footer { text-align: center; color: #64736a; font-size: 13px; margin: 34px 0 10px; }
 
 /* ---- 列表卡片组件（post-item.ejs） ---- */
 .post-item {
@@ -2411,9 +2411,9 @@ html[data-theme="dark"] .msg-scroll {
 }
 
 /* ---- 信件类别配色：心理=粉 / 生活权益=绿 / 学习方面=蓝 / 其他=灰 ---- */
-.chip.cat-psy   { background: #F7EDDF; color: #B5894F; }
-.chip.cat-life  { background: #e2f5ea; color: #1e9e6e; }
-.chip.cat-study { background: #e2efff; color: #3f7ee0; }
+.chip.cat-psy   { background: #F7EDDF; color: #8a6530; }
+.chip.cat-life  { background: #e2f5ea; color: #0e7d53; }
+.chip.cat-study { background: #e2efff; color: #1f5fb0; }
 html[data-theme="dark"] .chip.cat-psy   { background: #3B3324; color: #E0B888; }
 html[data-theme="dark"] .chip.cat-life  { background: #17352c; color: #4fd6a8; }
 html[data-theme="dark"] .chip.cat-study { background: #1c2c4a; color: #6ea8ff; }

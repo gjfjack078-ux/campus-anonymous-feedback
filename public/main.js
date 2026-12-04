@@ -14,6 +14,9 @@
     if (!toastWrap) {
       toastWrap = document.createElement('div');
       toastWrap.className = 'toast-wrap';
+      // 作为单一 live region，异步结果（成功/失败提示）会被读屏播报，且不会频繁打断
+      toastWrap.setAttribute('role', 'status');
+      toastWrap.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastWrap);
     }
     return toastWrap;
@@ -41,6 +44,8 @@
     backdrop.className = 'modal-backdrop';
     var modal = document.createElement('div');
     modal.className = 'modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
     modal.innerHTML =
       '<h3>确认操作</h3><p></p>' +
       '<div class="modal-actions">' +
@@ -49,10 +54,19 @@
       '</div>';
     modal.querySelector('p').textContent = message;
     modal.querySelector('[data-act="ok"]').textContent = btnText || '确认';
+    var lastActive = document.activeElement;
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
 
-    function close() { backdrop.remove(); pendingForm = null; }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+    }
+    function close() {
+      backdrop.remove();
+      pendingForm = null;
+      document.removeEventListener('keydown', onKey);
+      if (lastActive && lastActive.focus) lastActive.focus();
+    }
     modal.querySelector('[data-act="cancel"]').addEventListener('click', close);
     backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
     modal.querySelector('[data-act="ok"]').addEventListener('click', function () {
@@ -63,6 +77,9 @@
         form.requestSubmit ? form.requestSubmit() : form.submit();
       }
     });
+    document.addEventListener('keydown', onKey);
+    // 焦点进入弹层：对破坏性确认，优先聚焦到「取消」（安全操作）
+    modal.querySelector('[data-act="cancel"]').focus();
   }
 
   /* ---------- 提交统一处理：确认框拦截 + 防重复 + 旋转小圈 ---------- */
@@ -272,20 +289,27 @@
   var reportModal = document.getElementById('reportModal');
   var reportForm = document.getElementById('reportForm');
   if (reportModal && reportForm) {
+    var lastReportTrigger = null;
+    function closeReport() {
+      reportModal.hidden = true;
+      if (lastReportTrigger && lastReportTrigger.focus) lastReportTrigger.focus();
+      lastReportTrigger = null;
+    }
     document.addEventListener('click', function (e) {
       var trg = e.target.closest('[data-report]');
       if (!trg) return;
       e.preventDefault();
+      lastReportTrigger = trg;
       reportForm.setAttribute('action', trg.getAttribute('data-report'));
       reportModal.hidden = false;
       var first = reportForm.querySelector('input[type="radio"]');
       if (first) first.focus();
     });
     reportModal.addEventListener('click', function (e) {
-      if (e.target === reportModal || e.target.closest('[data-close-modal]')) reportModal.hidden = true;
+      if (e.target === reportModal || e.target.closest('[data-close-modal]')) closeReport();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !reportModal.hidden) reportModal.hidden = true;
+      if (e.key === 'Escape' && !reportModal.hidden) closeReport();
     });
   }
 
