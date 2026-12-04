@@ -3,5 +3,5 @@
 // 由 server.js 的 sendPostItems 渲染为 JSON.html 返回给前端追加。
 %>
 <% posts.forEach(function(p) { %>
-<%- include('post-item', { p: p, showZone: (typeof showZone !== 'undefined' ? showZone : false), isFeatured: (typeof isFeatured !== 'undefined' ? isFeatured : false) }) %>
+<%- include('post-item', { p: p, showZone: (typeof showZone !== 'undefined' ? showZone : false), isFeatured: (typeof isFeatured !== 'undefined' ? isFeatured : false), hlQ: (typeof hlQ !== 'undefined' ? hlQ : '') }) %>
 <% }) %>

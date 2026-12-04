@@ -1,5 +1,5 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav', { active: zone }) %>
+<%- include('partials/student-nav', { active: 'search' }) %>
 <div class="container">
   <div class="page-title reveal">
     <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
@@ -8,12 +8,13 @@
 
   <form class="search-inline reveal" method="GET" action="/student/search">
     <span class="si-icon"><%- icon('search', 17) %></span>
-    <input type="search" name="q" value="<%= q %>" placeholder="搜索帖子内容…" aria-label="搜索关键词">
+    <input type="search" name="q" value="<%= q %>" placeholder="搜索标题、正文或话题" aria-label="搜索关键词">
     <select name="zone" aria-label="区域筛选">
       <option value="">全部区域</option>
       <option value="study" <%= zone === 'study' ? 'selected' : '' %>>学习交流区</option>
       <option value="life" <%= zone === 'life' ? 'selected' : '' %>>生活交流区</option>
     </select>
+    <input type="hidden" name="sort" value="<%= sort %>">
     <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>
 
@@ -24,18 +25,45 @@
     <button type="button" class="rs-clear" id="rsClear" aria-label="清空最近搜索"><%- icon('x', 14) %></button>
   </div>
 
-  <p class="muted result-count reveal">共找到 <%= posts.length %> 条结果</p>
+  <!-- 热门搜索词：近 7 天帖子标签 Top 8，点击直接搜索 -->
+  <% if (hotWords.length > 0) { %>
+  <div class="recent-search reveal">
+    <span class="rs-label">热门搜索</span>
+    <div class="rs-list">
+      <% hotWords.forEach(function(w) { %>
+        <a class="chip" href="/student/search?q=<%= encodeURIComponent(w.name) %>"<%= q === w.name ? ' aria-current="true"' : '' %>>#<%= w.name %></a>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <p class="muted result-count reveal"><%= q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子' %></p>
+
+  <% if (q && posts.length > 0) { %>
+  <!-- 排序切换：最新 / 最热（保留当前关键词与分区筛选） -->
+  <div class="chip-row reveal">
+    <a class="chip<%= sort !== 'hot' ? ' chip-on' : '' %>" href="/student/search?q=<%= encodeURIComponent(q) %>&zone=<%= zone %>&sort=new">最新</a>
+    <a class="chip<%= sort === 'hot' ? ' chip-on' : '' %>" href="/student/search?q=<%= encodeURIComponent(q) %>&zone=<%= zone %>&sort=hot">最热</a>
+  </div>
+  <% } %>
 
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">
       <%- emptyArt('search') %>
-      <p>没有找到相关帖子，换个关键词试试。</p>
+      <p>没有找到相关帖子<%= q ? '，换个热门话题试试' : '' %>。</p>
+      <% if (hotWords.length > 0) { %>
+      <div class="ht-row" style="justify-content:center; margin: 10px 0 14px;">
+        <% hotWords.slice(0, 6).forEach(function(w) { %>
+          <a class="tag-chip" href="/student/search?q=<%= encodeURIComponent(w.name) %>">#<%= w.name %></a>
+        <% }) %>
+      </div>
+      <% } %>
       <a class="btn btn-primary" href="/student/search"><%- icon('x', 16) %> 清除搜索</a>
     </div>
   <% } else { %>
     <div class="post-list">
       <% posts.forEach(function(p) { %>
-        <%- include('partials/post-item', { p: p, showZone: true }) %>
+        <%- include('partials/post-item', { p: p, showZone: true, hlQ: q }) %>
       <% }) %>
     </div>
     <% if (hasMore) { %>

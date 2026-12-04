@@ -2710,3 +2710,12 @@ html[data-theme="dark"] .topic-chip.on { color: #E8ECE9; }
 .tc-count { font-size: 12px; color: var(--text-muted); }
 html[data-theme="dark"] .topic-card:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
 
+
+/* ============================================================
+   ===== 搜索增强（关键词高亮 mark） =====
+   ============================================================ */
+mark {
+  background: #FFE9A8; color: inherit; padding: 0 1px; border-radius: 3px;
+}
+html[data-theme="dark"] mark { background: #4A4322; color: #FFE9A8; }
+

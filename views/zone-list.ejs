@@ -7,7 +7,7 @@
   </nav>
   <div class="page-title reveal">
     <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
-    <h1><%= title %><span class="title-count"><%= posts.length %> 篇</span></h1>
+    <h1><%= title %><span class="title-count"><%= total %> 篇</span></h1>
     <a class="btn btn-primary btn-head" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
   </div>
 
@@ -19,7 +19,7 @@
 
   <form class="search-inline reveal" method="GET" action="/student/search">
     <span class="si-icon"><%- icon('search', 17) %></span>
-    <input type="search" name="q" placeholder="搜索帖子内容…" aria-label="搜索关键词">
+    <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词">
     <input type="hidden" name="zone" value="<%= zone %>">
     <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>

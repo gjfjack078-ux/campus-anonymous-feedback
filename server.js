@@ -448,6 +448,12 @@ const LIST_SORTS = {
   likes: 'like_count DESC, p.id DESC'
 };
 
+// 搜索排序白名单：new=最新发帖在前；hot=「点赞 + 评论」热度在前
+const SEARCH_SORTS = {
+  new: 'p.id DESC',
+  hot: '(SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) + (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) DESC, p.id DESC'
+};
+
 // 列表分页：每页条数 + 解析页码（>=1）
 const LIST_PAGE_SIZE = 10;
 function listPage(req) {
@@ -456,9 +462,25 @@ function listPage(req) {
   return { page, limit: LIST_PAGE_SIZE, offset: (page - 1) * LIST_PAGE_SIZE };
 }
 
+// 搜索关键词高亮：先把文本整体 HTML 转义，再把同样转义过的关键词包上 <mark>，
+// 两步都转义，用户输入 <script> 之类内容也只会显示为文本，不会执行（防 XSS）。
+// 挂在 app.locals 上，全部 EJS 视图可直接调用 highlight(text, q)。
+app.locals.highlight = function (text, q) {
+  const escHtml = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const escText = escHtml(text);
+  const kw = str(q);
+  if (!kw) return escText;
+  const re = new RegExp(escHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  return escText.replace(re, (m) => '<mark>' + m + '</mark>');
+};
+
 // 「加载更多」：返回只含帖子卡片 HTML 的 JSON（partial=1 时）
 function sendPostItems(res, posts, extra, hasMore) {
   const view = Object.assign({ posts }, extra || {});
+  // 搜索页「加载更多」透传关键词，保证新追加的卡片同样高亮
+  const q = res.req && res.req.query ? str(res.req.query.q) : '';
+  if (q) view.hlQ = q;
   app.render('partials/post-items', view, (err, html) => {
     if (err) return res.status(500).send('渲染失败');
     res.json({ html, hasMore: !!hasMore });
@@ -485,23 +507,25 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore);
   res.render('zone-list', {
-    user: req.session.user, title: ZONE_NAMES[zone], zone, posts, sort: sortParam,
+    user: req.session.user, title: ZONE_NAMES[zone], zone, posts, total, sort: sortParam,
     backHref: '/student', page, hasMore
   });
 });
 
-// 帖子搜索 / 按分区筛选
+// 帖子搜索 / 按分区筛选：同时匹配标题、正文、话题标签，支持「最新 / 最热」排序
 app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) => {
   const q = str(req.query.q);
   const zone = (req.query.zone === 'study' || req.query.zone === 'life') ? req.query.zone : '';
+  const sortParam = SEARCH_SORTS[str(req.query.sort)] ? str(req.query.sort) : 'new';
   // 转义 LIKE 通配符，避免用户输入的 % / _ / \ 影响匹配
   const like = '%' + q.replace(/[\\%_]/g, (m) => '\\' + m) + '%';
   const { page, limit, offset } = listPage(req);
+  const match = `(p.title LIKE ? ESCAPE '\\' OR p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')`;
   const total = db.prepare(`
     SELECT COUNT(*) AS c FROM posts p
-    WHERE p.deleted_at IS NULL AND (p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')
+    WHERE p.deleted_at IS NULL AND ${match}
       AND (? = '' OR p.zone = ?)
-  `).get(like, like, zone, zone).c;
+  `).get(like, like, like, zone, zone).c;
   const posts = db.prepare(`
     SELECT p.id, p.zone, p.title, p.content, p.display_name, p.tags, p.created_at,
       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
@@ -509,15 +533,16 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
       (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
     FROM posts p
     WHERE p.deleted_at IS NULL
-      AND (p.content LIKE ? ESCAPE '\\' OR IFNULL(p.tags, '') LIKE ? ESCAPE '\\')
+      AND ${match}
       AND (? = '' OR p.zone = ?)
-    ORDER BY p.id DESC
+    ORDER BY ${SEARCH_SORTS[sortParam]}
     LIMIT ? OFFSET ?
-  `).all(like, like, zone, zone, limit, offset);
+  `).all(like, like, like, zone, zone, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('search', {
-    user: req.session.user, title: '搜索帖子', q, zone, posts, backHref: '/student',
+    user: req.session.user, title: '搜索帖子', q, zone, posts, total, sort: sortParam,
+    hotWords: hotTopics(7, 8), backHref: '/student',
     page, hasMore
   });
 });

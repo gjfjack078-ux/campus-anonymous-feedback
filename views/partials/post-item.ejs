@@ -2,10 +2,12 @@
 // ===== 交流区 / 搜索 / 收藏共用列表卡片 =====
 // 传入 p：id / title / zone / content / display_name / created_at /
 //        comment_count / like_count(可选) / first_image(可选) / is_featured(可选)
+//        hlQ(可选)：搜索关键词，传入时标题/正文/标签命中处高亮
 // 旧帖兼容：标题为空时回退显示正文首行前 20 字
 var pt = String(p.title || '').trim();
 var pc = String(p.content || '');
 if (!pt) pt = (pc.split('\n')[0].trim().slice(0, 20)) || '无标题';
+var hlQ = (typeof hlQ !== 'undefined' && hlQ) ? String(hlQ) : '';
 %>
 <%- include('icons') %>
 <a class="post-item<%= typeof isFeatured !== 'undefined' && isFeatured ? ' is-featured' : '' %>" href="/student/posts/<%= p.id %>">
@@ -19,13 +21,13 @@ if (!pt) pt = (pc.split('\n')[0].trim().slice(0, 20)) || '无标题';
         <span class="chip chip-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
       <% } %>
     </div>
-    <p class="pi-title"><%= pt %></p>
+    <p class="pi-title"><%- highlight(pt, hlQ) %></p>
     <p class="pi-content">
-      <% if (typeof isFeatured !== 'undefined' && isFeatured) { %><%- icon('star', 14, 'icn-star-badge') %><% } %><%= pc %>
+      <% if (typeof isFeatured !== 'undefined' && isFeatured) { %><%- icon('star', 14, 'icn-star-badge') %><% } %><%- highlight(pc, hlQ) %>
     </p>
     <% if (p.tags) { %>
       <div class="tag-row">
-        <% String(p.tags).split(/\s+/).forEach(function(t) { if (!t) return; %><span class="tag-chip">#<%= t %></span><% }) %>
+        <% String(p.tags).split(/\s+/).forEach(function(t) { if (!t) return; %><span class="tag-chip">#<%- highlight(t, hlQ) %></span><% }) %>
       </div>
     <% } %>
     <div class="pi-stats">
