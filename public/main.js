@@ -948,15 +948,36 @@
     syncChips();
   })();
 
-  /* ---------- 35. 发帖页：内容类型选「求助」时显示「已解决」开关 ---------- */
+  /* ---------- 35. 发帖页：类型选项随分区联动 + 选「求助」时显示「已解决」开关 ---------- */
   (function () {
     var row = document.getElementById('helpStatusRow');
     if (!row) return;
+    function currentZone() {
+      var z = document.querySelector('input[name="zone"]:checked');
+      return z ? z.value : 'study';
+    }
     function sync() {
-      var checked = document.querySelector('input[name="post_type"]:checked');
+      var z = currentZone();
+      var checked = null;
+      // 类型选项按分区显隐：学习区不显示「失物招领 / 二手」
+      document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
+        var label = r.closest('label');
+        var zones = label ? (label.getAttribute('data-zones') || '') : '';
+        var show = !zones || zones.split(',').indexOf(z) > -1;
+        if (label) label.hidden = !show;
+        if (show && r.checked) checked = r;
+      });
+      // 当前选中的类型在本区不可用时回落到「讨论」
+      if (!checked) {
+        var d = document.querySelector('input[name="post_type"][value="discussion"]');
+        if (d) { d.checked = true; checked = d; }
+      }
       row.hidden = !(checked && checked.value === 'help');
     }
     document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
+      r.addEventListener('change', sync);
+    });
+    document.querySelectorAll('input[name="zone"]').forEach(function (r) {
       r.addEventListener('change', sync);
     });
     sync();

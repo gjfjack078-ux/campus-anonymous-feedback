@@ -454,13 +454,14 @@ const SEARCH_SORTS = {
   hot: '(SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) + (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) DESC, p.id DESC'
 };
 
-// 帖子内容类型（发帖必选其一；help 类型额外有已解决状态）
+// 帖子内容类型（发帖必选其一；help 类型额外有已解决状态）。
+// zones 表示该类型适用的分区：学习区没有「失物招领 / 二手」，属于生活区专属类型。
 const POST_TYPES = [
-  { value: 'discussion', label: '讨论' },
-  { value: 'help', label: '求助' },
-  { value: 'share', label: '分享' },
-  { value: 'lost', label: '失物招领' },
-  { value: 'secondhand', label: '二手' }
+  { value: 'discussion', label: '讨论', zones: ['study', 'life'] },
+  { value: 'help', label: '求助', zones: ['study', 'life'] },
+  { value: 'share', label: '分享', zones: ['study', 'life'] },
+  { value: 'lost', label: '失物招领', zones: ['life'] },
+  { value: 'secondhand', label: '二手', zones: ['life'] }
 ];
 function postTypeLabel(v) {
   const t = POST_TYPES.find(x => x.value === v);

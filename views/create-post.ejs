@@ -17,7 +17,7 @@
       <label>内容类型</label>
       <div class="radio-group type-radios">
         <% POST_TYPES.forEach(function(t) { %>
-        <label class="radio"><input type="radio" name="post_type" value="<%= t.value %>" <%= (values.post_type || 'discussion') === t.value ? 'checked' : '' %>> <%= t.label %></label>
+        <label class="radio" data-zones="<%= t.zones.join(',') %>" <%= t.zones.indexOf(zone) === -1 ? 'hidden' : '' %>><input type="radio" name="post_type" value="<%= t.value %>" <%= (values.post_type || 'discussion') === t.value ? 'checked' : '' %>> <%= t.label %></label>
         <% }) %>
       </div>
       <div class="switch-row" id="helpStatusRow" hidden>

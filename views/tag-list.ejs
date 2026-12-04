@@ -32,7 +32,7 @@ function fq(over) {
   <div class="chip-row reveal">
     <span class="rs-label">类型</span>
     <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
-    <% POST_TYPES.forEach(function(t) { %>
+    <% POST_TYPES.filter(function(t) { return !filters.zone || t.zones.indexOf(filters.zone) > -1; }).forEach(function(t) { %>
       <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value }) %>"><%= t.label %></a>
     <% }) %>
   </div>
