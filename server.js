@@ -465,62 +465,10 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   `).get(req.session.user.id).c;
   const activeVotes = db.prepare('SELECT id, start_time, end_time FROM votes').all()
     .filter(v => voteStatus(v) === 'active').length;
-  // 最新动态：最近 5 条帖子 + 最近 3 封信件（首页左右两栏展示）
-  const latestPosts = db.prepare(`
-    SELECT id, zone, title, content, display_name, created_at
-    FROM posts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 5
-  `).all();
-  const myLetters = db.prepare(`
-    SELECT l.id, l.category, l.created_at, a.display_name AS admin_display_name,
-      (SELECT COUNT(*) FROM letter_messages m WHERE m.letter_id = l.id AND m.sender_type = 'admin' AND m.is_read = 0) AS unread_count,
-      (SELECT content FROM letter_messages m WHERE m.letter_id = l.id ORDER BY m.id DESC LIMIT 1) AS last_content,
-      (SELECT created_at FROM letter_messages m WHERE m.letter_id = l.id ORDER BY m.id DESC LIMIT 1) AS last_time
-    FROM letters l JOIN admins a ON a.id = l.receiver_admin_id
-    WHERE l.sender_user_id = ? AND l.deleted_by_student = 0
-    ORDER BY l.id DESC LIMIT 3
-  `).all(req.session.user.id);
-  // 本周热帖：近 7 天按「点赞 + 评论」热度取前 3（无数据时首页不展示该区块）
-  const hotPosts = db.prepare(`
-    SELECT * FROM (
-      SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
-        (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
-        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count
-      FROM posts p
-      WHERE p.deleted_at IS NULL AND p.created_at >= datetime('now', 'localtime', '-7 day')
-    )
-    ORDER BY (like_count + comment_count) DESC, id DESC
-    LIMIT 3
-  `).all();
-  // 首页入口卡片实时信息：今日新帖数 + 最新一条摘要 + 精选数 + 收藏数。
-  // 仅取计数与 content 摘要，绝不取 user_id / 真实姓名 / 学号。
-  const todayStudy = db.prepare(`
-    SELECT COUNT(*) AS c FROM posts
-    WHERE zone = 'study' AND deleted_at IS NULL
-      AND created_at >= datetime('now', 'localtime', 'start of day')
-  `).get().c;
-  const todayLife = db.prepare(`
-    SELECT COUNT(*) AS c FROM posts
-    WHERE zone = 'life' AND deleted_at IS NULL
-      AND created_at >= datetime('now', 'localtime', 'start of day')
-  `).get().c;
-  const latestStudy = db.prepare(`
-    SELECT content FROM posts WHERE zone = 'study' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1
-  `).get();
-  const latestLife = db.prepare(`
-    SELECT content FROM posts WHERE zone = 'life' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1
-  `).get();
-  const featuredCount = db.prepare(`
-    SELECT COUNT(*) AS c FROM featured f JOIN posts p ON p.id = f.post_id WHERE p.deleted_at IS NULL
-  `).get().c;
-  const latestFeatured = db.prepare(`
-    SELECT p.content FROM featured f JOIN posts p ON p.id = f.post_id
-    WHERE p.deleted_at IS NULL ORDER BY f.id DESC LIMIT 1
-  `).get();
-  const favoriteCount = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE user_id = ?').get(req.session.user.id).c;
-  // 热门话题：近 30 天标签按帖子数取前 8（首页展示）
+  // 热门话题：近 30 天标签按帖子数取前 8（中栏圆形入口 + 右栏话题广场）
   const homeTopics = hotTopics(30, 8);
   // 站内公告：置顶优先，最多展示 3 条（独立表，不参与帖子列表排序）
-  const announcements = db.prepare('SELECT id, title, content, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+  const announcements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
   // 关注话题：按关注后新帖数取前 3；关注话题最新 3 条（跨话题去重）
   const followNames = followedTopicNames(req.session.user.id);
   const allFollowStats = followStats(req.session.user.id);
@@ -540,12 +488,31 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
     const seen = new Set();
     followedLatest = rows.filter(r => (seen.has(r.id) ? false : (seen.add(r.id), true))).slice(0, 3);
   }
+  // 信息流（IG 风格卡片）：最近 10 条帖子，含类型/标签/图片/互动数/我的点赞收藏状态。
+  // 仅取展示字段，绝不取 user_id / 真实姓名 / 学号。
+  const feedPosts = db.prepare(`
+    SELECT p.id, p.zone, p.title, p.content, p.post_type, p.help_status, p.tags, p.display_name, p.created_at,
+      (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_favorites pf WHERE pf.post_id = p.id) AS favorite_count,
+      EXISTS(SELECT 1 FROM post_likes x WHERE x.post_id = p.id AND x.user_id = @uid) AS liked_by_me,
+      EXISTS(SELECT 1 FROM post_favorites y WHERE y.post_id = p.id AND y.user_id = @uid) AS favorited_by_me
+    FROM posts p WHERE p.deleted_at IS NULL
+    ORDER BY p.id DESC LIMIT 10
+  `).all({ uid: req.session.user.id });
+  feedPosts.forEach(p => {
+    p.images = db.prepare('SELECT file_path FROM post_images WHERE post_id = ? ORDER BY id LIMIT 3').all(p.id).map(r => r.file_path);
+  });
+  // 话题广场（右栏）：热门话题 + 是否已关注；推荐关注：预设话题中未关注的前 5
+  const followedSetArr = new Set(followNames);
+  const squareTopics = homeTopics.map(t => ({ name: t.name, count: t.count, following: followedSetArr.has(t.name) }));
+  const recommendTopics = [...zoneTopics('study'), ...zoneTopics('life')]
+    .filter(n => !followedSetArr.has(n)).slice(0, 5)
+    .map(name => ({ name, following: false }));
   res.render('student-home', {
     user: req.session.user, title: '平台首页', unreadLetters, activeVotes,
-    latestPosts, myLetters, hotPosts, homeTopics, announcements,
-    followedTopics, followedLatest,
-    todayStudy, todayLife, latestStudy, latestLife,
-    featuredCount, latestFeatured, favoriteCount
+    feedPosts, homeTopics, announcements, squareTopics, recommendTopics,
+    followedTopics, followedLatest
   });
 });
 
