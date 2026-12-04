@@ -1,16 +1,8 @@
-<%- include('partials/header', { bodyClass: 'page-auth page-auth-lite page-ig' }) %>
-<!-- 内页弱化背景：只保留很淡的极光光斑（去掉登录页的微粒/流星/纸飞机层） -->
-<div class="aurora" aria-hidden="true">
-  <div class="aurora-blob aurora-blob-1"></div>
-  <div class="aurora-blob aurora-blob-2"></div>
-  <div class="aurora-blob aurora-blob-3"></div>
-</div>
-<canvas id="homeParticles" class="home-particles" aria-hidden="true"></canvas>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home' }) %>
 <%- include('partials/student-nav', { active: 'home' }) %>
 <%
 // ===== IG 风格三栏首页：左导航 / 中信息流 / 右话题广场 =====
 // 帖子大卡片模板抽到 partials/ig-card.ejs，与交流区列表共用
-function excerpt(s, n) { s = (typeof s === 'string' ? s : ''); return s.length > n ? s.slice(0, n) + '…' : s; }
 function initialOf(name) { name = String(name || '同'); return name.trim().charAt(0) || '同'; }
 %>
 <div class="ig-shell">
@@ -30,54 +22,73 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
           <span class="ig-user-caret"><%- icon('chevron-down', 14) %></span>
         </summary>
         <div class="ig-pop-menu" role="menu" aria-label="个人菜单">
-          <a class="igpm-item" role="menuitem" href="/student/me"><%- icon('user', 16) %> 我的主页</a>
+          <a class="igpm-item" role="menuitem" href="/student/me"><%- icon('user', 16) %> 我的</a>
           <a class="igpm-item" role="menuitem" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
-          <a class="igpm-item" role="menuitem" href="/student/letters"><%- icon('envelope', 16) %> 我的私信</a>
+          <a class="igpm-item" role="menuitem" href="/student/letters"><%- icon('envelope', 16) %> 私密信件</a>
           <div class="igpm-sep" role="separator"></div>
           <a class="igpm-item" role="menuitem" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
           <button type="button" class="igpm-item" data-theme-toggle role="menuitem" aria-label="切换深色 / 浅色模式"><%- icon('moon', 16) %> 深色 / 浅色模式</button>
           <a class="igpm-item igpm-out" role="menuitem" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
         </div>
       </details>
-      <div class="ig-user-ops">
-        <a href="/change-password" title="修改密码" aria-label="修改密码"><%- icon('lock', 17) %></a>
-        <a href="/logout" title="退出登录" aria-label="退出登录"><%- icon('logout', 17) %></a>
-      </div>
     </div>
-    <a class="ig-brand" href="/student">
-      <span class="ig-brand-logo"><%- icon('home', 20) %></span>
-      <span class="ig-brand-name">校园社区</span>
-    </a>
     <nav class="ig-nav" aria-label="主导航">
       <a class="ig-nav-item active" href="/student" aria-current="page"><%- icon('home', 20) %><span>首页</span></a>
       <a class="ig-nav-item" href="/student/zone/study"><%- icon('message', 20) %><span>交流区</span></a>
       <a class="ig-nav-item" href="/student/featured"><%- icon('star', 20) %><span>精选专区</span></a>
-      <a class="ig-nav-item" href="/student/letters"><%- icon('envelope', 20) %><span>私信</span><% if (unreadLetters > 0) { %><b class="ig-badge"><%= unreadLetters > 9 ? '9+' : unreadLetters %></b><% } %></a>
+      <a class="ig-nav-item" href="/student/letters"><%- icon('envelope', 20) %><span>私密信件</span><% if (unreadLetters > 0) { %><b class="ig-badge"><%= unreadLetters > 9 ? '9+' : unreadLetters %></b><% } %></a>
       <a class="ig-nav-item" href="/student/votes"><%- icon('vote', 20) %><span>投票</span><% if (activeVotes > 0) { %><b class="ig-badge"><%= activeVotes > 9 ? '9+' : activeVotes %></b><% } %></a>
       <a class="ig-nav-item" href="/student/favorites"><%- icon('bookmark', 20) %><span>我的收藏</span></a>
     </nav>
   </aside>
 
-  <!-- 中栏：搜索 + 热门话题圆形入口 + 帖子信息流 -->
+  <!-- 首页内容：快捷入口、话题、公告和最新动态 -->
   <main class="ig-main">
+  <div class="echo-home-intro">
+    <section class="echo-hero" aria-labelledby="echo-title">
+      <div class="echo-hero-copy">
+        <h1 id="echo-title">校园回响</h1>
+        <p>在这里分享校园生活，也把建议写给老师。</p>
+        <div class="echo-actions">
+          <div class="compose-wrap ig-compose-wrap">
+            <button type="button" class="echo-action echo-action-main" id="composeBtn" aria-expanded="false" aria-controls="zonePop">
+              <%- icon('pencil', 18) %> 发帖
+            </button>
+            <div class="zone-pop" id="zonePop" hidden>
+              <p class="zp-title">选择发布区域</p>
+              <a class="zp-item" href="/student/posts/new?zone=study"><%- icon('book', 18) %> 学习区</a>
+              <a class="zp-item" href="/student/posts/new?zone=life"><%- icon('leaf', 18) %> 生活区</a>
+            </div>
+          </div>
+          <a class="echo-action echo-action-secondary" href="/student/letters/new"><%- icon('envelope', 18) %> 写私密信件</a>
+        </div>
+      </div>
+      <div class="echo-hero-art" aria-hidden="true">
+        <span class="echo-hero-plane"><%- icon('send', 86) %></span>
+      </div>
+    </section>
+
     <form class="ig-search" action="/student/search" role="search">
       <%- icon('search', 18) %>
-      <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索">
+      <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词">
+      <button type="submit" class="home-search-submit">搜索</button>
     </form>
 
-    <% if (homeTopics.length > 0) { %>
-    <!-- 热门话题圆形入口：话题首字 + 渐变描边圈（代替真人 story 头像） -->
-    <div class="ig-stories reveal" aria-label="热门话题入口">
-      <% homeTopics.slice(0, 6).forEach(function(t) { %>
-        <a class="ig-story" href="/student/tag/<%= encodeURIComponent(t.name) %>">
-          <span class="ig-story-ring"><i><%= initialOf(t.name) %></i></span>
-          <span class="ig-story-name">#<%= t.name %></span>
-        </a>
-      <% }) %>
-    </div>
+    <nav class="home-mobile-links" aria-label="校园内容入口">
+      <a href="/student/featured"><%- icon('star', 17) %> 精选专区</a>
+      <a href="/student/topics"><%- icon('hash', 17) %> 话题广场</a>
+      <a href="/student/votes"><%- icon('vote', 17) %> 投票<% if (activeVotes) { %><span class="home-vote-count"><%= activeVotes %> 项进行中</span><% } %></a>
+    </nav>
+    <% if (announcements.length) { %>
+      <div class="home-mobile-ann">
+        <%- include('partials/home-announcements', { announcements: announcements }) %>
+      </div>
     <% } %>
 
-    <section class="ig-feed" aria-label="帖子信息流">
+  </div>
+
+    <section class="ig-feed" aria-labelledby="home-feed-title">
+      <h2 id="home-feed-title" class="echo-feed-title">最新动态</h2>
       <% if (feedPosts.length === 0) { %>
         <div class="empty-state ig-empty"><%- emptyArt('post') %><p>还没有帖子，来发第一帖吧</p></div>
       <% } %>
@@ -85,41 +96,25 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         <%- include('partials/ig-card', { p: p }) %>
       <% }) %>
     </section>
-    <footer class="page-footer">© 2026 校园匿名交流与意见反馈平台 · 让每一次发声都被温柔以待</footer>
-  </main>
-
-  <!-- 右栏：话题广场 + 推荐关注 + 公告 + 发帖主按钮 -->
   <aside class="ig-right" aria-label="话题与公告">
-    <section class="ig-side-card ig-fold" data-fold="topics">
-      <div class="ig-side-head">
-        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-topics">
-          <span class="ig-fold-title">话题广场</span>
-          <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
-        </button>
-        <a class="ig-side-more" href="/student/topics">全部</a>
+    <% if (announcements.length) { %>
+      <div class="home-desktop-ann">
+        <%- include('partials/home-announcements', { announcements: announcements }) %>
       </div>
-      <div class="ig-fold-body" id="fold-topics">
-        <div class="ig-fold-inner">
-      <% if (squareTopics.length === 0) { %>
-        <p class="ig-side-empty">近 30 天暂无热门话题</p>
-      <% } else { %>
-        <% squareTopics.slice(0, 6).forEach(function(t) { %>
-        <div class="ig-side-item">
-          <a class="ig-side-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
-            <span class="ig-side-avatar"><%= initialOf(t.name) %></span>
-            <span class="ig-side-meta"><b>#<%= t.name %></b><i><%= t.count %> 帖</i></span>
+    <% } %>
+    <section class="echo-topics" aria-labelledby="echo-topics-title">
+      <div class="echo-section-head">
+        <h2 id="echo-topics-title"><%= homeTopics.length ? '热门话题' : '浏览话题' %></h2>
+        <a href="/student/topics">全部话题 <%- icon('chevron-down', 14) %></a>
+      </div>
+      <div class="echo-topic-list">
+        <% (homeTopics.length ? homeTopics : starterTopics).forEach(function(t) { %>
+          <a class="echo-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
+            <span>#<%= t.name %></span><% if (t.count) { %><small><%= t.count %> 帖</small><% } %>
           </a>
-          <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= t.following ? 'unfollow' : 'follow' %>">
-            <input type="hidden" name="redirect" value="/student">
-            <button type="submit" class="ig-follow-btn<%= t.following ? ' on' : '' %>"><%= t.following ? '已关注' : '关注' %></button>
-          </form>
-        </div>
         <% }) %>
-      <% } %>
-        </div>
       </div>
     </section>
-
     <% if (recommendTopics.length > 0) { %>
     <section class="ig-side-card ig-fold" data-fold="recommend">
       <div class="ig-side-head">
@@ -147,42 +142,42 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
     </section>
     <% } %>
 
-    <section class="ig-side-card ig-fold" data-fold="ann">
+    <section class="ig-side-card ig-fold" id="my-followed-topics" data-fold="following">
       <div class="ig-side-head">
-        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-ann">
-          <span class="ig-fold-title">公告</span>
+        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-following">
+          <span class="ig-fold-title">我关注的话题</span>
           <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
         </button>
+        <% if (followedTopics.length) { %><span class="ig-side-more"><%= followedTopics.length %> 个</span><% } %>
       </div>
-      <div class="ig-fold-body" id="fold-ann">
+      <div class="ig-fold-body" id="fold-following">
         <div class="ig-fold-inner">
-      <% if (announcements.length === 0) { %>
-        <p class="ig-side-empty">暂无公告</p>
-      <% } else { %>
-        <% announcements.forEach(function(a) { %>
-        <div class="ig-ann">
-          <p class="ig-ann-title"><% if (a.pinned) { %><span class="ig-ann-pin">置顶</span><% } %><%= a.title %></p>
-          <% if (a.content) { %><p class="ig-ann-content"><%= excerpt(a.content, 40) %></p><% } %>
-          <time class="pi-time"><%= a.created_at.slice(0, 10) %></time>
-        </div>
-        <% }) %>
-      <% } %>
+          <% if (followedTopics.length === 0) { %>
+            <p class="ig-side-empty">还没有关注话题，去<a href="/student/topics">话题广场</a>看看。</p>
+          <% } else { %>
+            <ul class="ig-followed-list">
+              <% followedTopics.forEach(function(t) { %>
+                <li class="ig-side-item">
+                  <a class="ig-side-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
+                    <span class="ig-side-avatar ig-side-avatar-soft" aria-hidden="true"><%= initialOf(t.name) %></span>
+                    <span class="ig-side-meta"><b>#<%= t.name %></b><% if (t.newCount) { %><i><%= t.newCount %> 条新帖</i><% } %></span>
+                  </a>
+                  <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/unfollow">
+                    <input type="hidden" name="redirect" value="/student#my-followed-topics">
+                    <button type="submit" class="ig-follow-btn on" aria-label="取消关注 <%= t.name %>">取消关注</button>
+                  </form>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
         </div>
       </div>
     </section>
 
-    <div class="compose-wrap ig-compose-wrap">
-      <button type="button" class="ig-compose-btn" id="composeBtn" aria-expanded="false" aria-controls="zonePop">
-        <%- icon('pencil', 18) %> 发帖
-      </button>
-      <div class="zone-pop" id="zonePop" hidden>
-        <p class="zp-title">选择发布区域</p>
-        <a class="zp-item" href="/student/posts/new?zone=study"><%- icon('book', 18) %> 学习区</a>
-        <a class="zp-item" href="/student/posts/new?zone=life"><%- icon('leaf', 18) %> 生活区</a>
-      </div>
-    </div>
+
+
   </aside>
+  </main>
 </div>
-<script src="/home-particles.js?v=1" defer></script>
-<script src="/lightbox.js?v=6" defer></script>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

@@ -1,5 +1,5 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav', { active: zone }) %>
+<%- include('partials/student-nav', { active: 'compose' }) %>
 <div class="container narrow">
   <div class="page-title reveal">
     <a class="back-btn" href="/student/zone/<%= zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
@@ -7,7 +7,7 @@
   </div>
 
   <div class="card reveal">
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
     <form method="POST" action="/student/posts" enctype="multipart/form-data">
   <!-- 发帖引导：先标题、再话题，降低低信息量内容 -->
   <p class="field-hint compose-guide"><%- icon('flame', 14) %> 先写标题，再选话题，别人更容易找到你</p>
@@ -30,13 +30,13 @@
         </label>
         <span class="switch-note">已解决（求助已有结果时勾选）</span>
       </div>
-      <label>标题</label>
-      <input type="text" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
+      <label for="postTitle">标题</label>
+      <input type="text" id="postTitle" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
       <p class="field-hint">示例：有没有人一起考研自习？ / 三食堂新出的麻辣香锅测评</p>
-      <label>内容</label>
-      <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
+      <label for="postContent">内容</label>
+      <textarea id="postContent" name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
       <p class="field-hint" id="contentHint" hidden><%- icon('flame', 13) %> 正文有点短，建议补充一些细节（时间、地点、具体诉求），别人才能帮上你</p>
-      <label>话题（可选，最多 5 个）</label>
+      <label for="postTags">话题（可选，最多 5 个）</label>
       <div class="topic-chip-row" id="zoneTopics">
         <% Object.keys(zoneTopics).forEach(function(z) { %>
           <% zoneTopics[z].forEach(function(t) { %>
@@ -44,12 +44,12 @@
           <% }) %>
         <% }) %>
       </div>
-      <input type="text" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　点选上方话题或自由输入">
-      <label>添加图片（可选，最多 9 张）</label>
-      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <input type="text" id="postTags" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　点选上方话题或自由输入">
+      <label for="postImages">添加图片（可选，最多 9 张）</label>
+      <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">
         <label class="switch">
-          <input type="checkbox" name="is_anonymous" value="1" checked aria-label="匿名发布">
+          <input type="checkbox" name="is_anonymous" value="1" <%= values.is_anonymous ? 'checked' : '' %> aria-label="匿名发布">
           <span class="track"></span>
         </label>
         <span class="switch-note">匿名发布（显示网名，不显示真实姓名）</span>

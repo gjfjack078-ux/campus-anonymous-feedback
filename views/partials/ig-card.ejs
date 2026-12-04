@@ -8,9 +8,9 @@ function igExcerpt(s, n) { s = (typeof s === 'string' ? s : ''); return s.length
 var pt = String(p.title || '').trim();
 if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '无标题';
 %>
-<article class="ig-card reveal">
+<article id="thread-<%= p.id %>" class="ig-card">
   <header class="ig-head">
-    <a class="ig-head-id" href="/student/posts/<%= p.id %>">
+    <a class="ig-head-id" href="<%= postDetailHref(p.id, postSource) %>">
       <%- avatarHTML(p.display_name, 38) %>
       <span class="ig-head-meta">
         <b class="ig-head-name"><%= p.display_name %></b>
@@ -24,20 +24,20 @@ if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '�
     <% } %>
   </header>
 
-  <a class="ig-body" href="/student/posts/<%= p.id %>">
+  <a class="ig-body" href="<%= postDetailHref(p.id, postSource) %>">
     <h2 class="ig-title"><%= pt %></h2>
     <p class="ig-excerpt"><%= igExcerpt(String(p.content || '').replace(/\s+/g, ' ').trim(), 120) %></p>
   </a>
 
   <% if (p.images && p.images.length === 1) { %>
-  <div class="ig-media ig-media-1"><img src="<%= p.images[0] %>" alt="帖子配图" loading="lazy" data-lightbox></div>
+  <div class="ig-media ig-media-1"><img src="<%= p.images[0] %>" alt="帖子配图" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox></div>
   <% } else if (p.images && p.images.length === 2) { %>
   <div class="ig-media ig-media-2">
-    <% p.images.forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" data-lightbox><% }) %>
+    <% p.images.forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox><% }) %>
   </div>
   <% } else if (p.images && p.images.length >= 3) { %>
   <div class="ig-media ig-media-3">
-    <% p.images.slice(0, 3).forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" data-lightbox><% }) %>
+    <% p.images.slice(0, 3).forEach(function(img) { %><img src="<%= img %>" alt="帖子配图" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox><% }) %>
   </div>
   <% } %>
 
@@ -45,7 +45,7 @@ if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '�
     <button type="button" class="ig-act<%= p.liked_by_me ? ' active' : '' %>" data-like="<%= p.id %>" aria-pressed="<%= p.liked_by_me ? 'true' : 'false' %>" aria-label="点赞">
       <span class="act-ic"><%- icon('heart', 19) %></span><i class="num"><%= p.like_count %></i>
     </button>
-    <a class="ig-act" href="/student/posts/<%= p.id %>" aria-label="评论">
+    <a class="ig-act" href="<%= postDetailHref(p.id, postSource, '#comments') %>" aria-label="评论">
       <span class="act-ic"><%- icon('message', 19) %></span><i class="num"><%= p.comment_count %></i>
     </a>
     <button type="button" class="ig-act<%= p.favorited_by_me ? ' active' : '' %>" data-favorite="<%= p.id %>" aria-pressed="<%= p.favorited_by_me ? 'true' : 'false' %>" aria-label="收藏">

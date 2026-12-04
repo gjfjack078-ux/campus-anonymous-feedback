@@ -19,6 +19,7 @@
   </form>
 
   <!-- 最近搜索（localStorage 记录最近 5 个词） -->
+  <% if (!q || !posts.length) { %>
   <div class="recent-search reveal" id="recentSearch" hidden>
     <span class="rs-label">最近搜索</span>
     <div class="rs-list" id="rsList"></div>
@@ -37,6 +38,8 @@
   </div>
   <% } %>
 
+  <% } %>
+
 <%
 // 生成保留全部参数的搜索链接（只覆盖传入项）；sort=new 时不带 sort
 function fq(over) {
@@ -47,7 +50,7 @@ function fq(over) {
   return '/student/search' + (s ? '?' + s : '');
 }
 %>
-  <p class="muted result-count reveal"><%= q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子' %></p>
+  <p class="muted result-count reveal"><%= (zone ? (zone === 'study' ? '学习交流区' : '生活交流区') : '全站') + ' · ' + (q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子') %></p>
 
   <div class="chip-row reveal">
     <span class="rs-label">时间</span>
@@ -88,7 +91,10 @@ function fq(over) {
         <% }) %>
       </div>
       <% } %>
-      <a class="btn btn-primary" href="/student/search"><%- icon('x', 16) %> 清除搜索</a>
+      <% if (filters.time || filters.image || filters.type || filters.solved || zone) { %>
+        <a class="btn btn-ghost" href="<%= fq({ time: '', image: '', type: '', solved: '', zone: '' }) %>">清除筛选</a>
+      <% } %>
+      <% if (q) { %><a class="btn btn-ghost" href="/student/search">清除关键词</a><% } %>
     </div>
   <% } else { %>
     <div class="post-list">

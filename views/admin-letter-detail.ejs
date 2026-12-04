@@ -35,7 +35,7 @@
         <% if (m.images && m.images.length) { %>
           <div class="image-grid grid-3">
             <% m.images.forEach(function(img) { %>
-              <img src="<%= img %>" alt="消息图片" loading="lazy">
+              <img src="<%= img %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
             <% }) %>
           </div>
         <% } %>
@@ -47,16 +47,17 @@
   <!-- 回复 -->
   <div class="card">
     <h2>回复</h2>
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (typeof replied !== 'undefined' && replied) { %><div class="alert alert-success" role="status">回复已发送。</div><% } %>
+    <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
     <form method="POST" action="/admin/letters/<%= letter.id %>/reply">
-      <label>回复内容（不超过 1000 字）</label>
-      <textarea name="content" maxlength="1000" rows="4" required></textarea>
+      <label for="adminLetterReply">回复内容（不超过 1000 字）</label>
+      <textarea id="adminLetterReply" name="content" maxlength="1000" data-max="1000" rows="4" required><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
       <button type="submit" class="btn btn-primary">发送回复</button>
     </form>
   </div>
   <!-- 关闭 -->
   <div class="card">
-    <form method="POST" action="/admin/letters/<%= letter.id %>/close" onsubmit="return confirm('确认关闭这封信？关闭后双方都不能再回复')">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/close" data-confirm="确认关闭这封信？关闭后双方都不能再回复">
       <button type="submit" class="btn-sm">关闭信件</button>
     </form>
   </div>
@@ -66,9 +67,10 @@
 
   <!-- 删除 -->
   <div class="card">
-    <form method="POST" action="/admin/letters/<%= letter.id %>/delete" onsubmit="return confirm('确认删除这封信？删除后你的列表里将不再显示（学生端仍保留）')">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/delete" data-confirm="确认删除这封信？删除后你的列表里将不再显示（学生端仍保留）">
       <button type="submit" class="btn-sm danger">删除信件</button>
     </form>
   </div>
 </div>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

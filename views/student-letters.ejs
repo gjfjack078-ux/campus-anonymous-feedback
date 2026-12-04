@@ -37,12 +37,15 @@
     </aside>
 
     <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
-    <section class="letter-pane" id="letterPane">
+    <div class="letter-panel">
+      <p class="letter-pane-status" id="letterPaneStatus" role="status"></p>
+      <section class="letter-pane" id="letterPane" aria-label="信件对话" tabindex="-1">
       <div class="pane-placeholder">
         <%- emptyArt('mail', true) %>
         <p>选择左侧信件，在这里查看对话</p>
       </div>
-    </section>
+      </section>
+    </div>
   </div>
 </div>
 <%- include('partials/footer') %>

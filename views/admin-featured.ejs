@@ -27,9 +27,9 @@
               <td>
                 <div class="action-row">
                   <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选专区？">
                     <input type="hidden" name="redirect" value="/admin/featured">
-                    <button type="submit" class="btn-sm">取消收藏</button>
+                    <button type="submit" class="btn-sm">移出精选</button>
                   </form>
                 </div>
               </td>

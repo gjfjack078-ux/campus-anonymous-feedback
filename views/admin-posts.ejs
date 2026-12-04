@@ -18,7 +18,7 @@
     <a class="az-item<%= zone === 'life' ? ' on' : '' %>" href="/admin/posts?zone=life" aria-current="<%= zone === 'life' ? 'page' : 'false' %>">生活交流区</a>
   </div>
 
-  <!-- 卡片化表格：375px 下容器内部横向滚动，不撑破页面 -->
+  <!-- 小屏优先显示帖子与操作，作者和评论数仍可在详情查看。 -->
   <div class="card admin-table-card">
     <% if (posts.length === 0) { %>
       <div class="admin-empty">
@@ -27,33 +27,33 @@
       </div>
     <% } else { %>
       <div class="table-scroll">
-        <table class="table admin-table">
+        <table class="table admin-table admin-post-table">
           <thead>
-            <tr><th>区域</th><th>作者</th><th>内容</th><th>评论</th><th>精选</th><th>操作</th></tr>
+            <tr><th scope="col" class="admin-list-extra">区域</th><th scope="col" class="admin-list-extra">作者</th><th scope="col">帖子</th><th scope="col" class="admin-list-extra">评论</th><th scope="col" class="admin-list-extra">精选</th><th scope="col">操作</th></tr>
           </thead>
           <tbody>
             <% posts.forEach(function(p) { %>
             <tr>
-              <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
-              <td><%= p.display_name %></td>
-              <td class="admin-content-cell"><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
-              <td><%= p.comment_count %></td>
-              <td><%= p.is_featured ? '是' : '—' %></td>
+              <td class="admin-list-extra"><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
+              <td class="admin-list-extra"><%= p.display_name %></td>
+              <td class="admin-content-cell"><div class="admin-post-mobile-meta"><span><%= p.zone === 'study' ? '学习区' : '生活区' %></span><% if (p.is_featured) { %><span>已精选</span><% } %></div><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td class="admin-list-extra"><%= p.comment_count %></td>
+              <td class="admin-list-extra"><%= p.is_featured ? '是' : '—' %></td>
               <td>
                 <div class="action-row">
-                  <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
+                  <a href="/admin/posts/<%= p.id %><%= zoneQs %>" class="btn-sm">查看</a>
                   <% if (p.is_featured) { %>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选专区？">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
-                    <button type="submit" class="btn-sm">取消收藏</button>
+                    <button type="submit" class="btn-sm">移出精选</button>
                   </form>
                   <% } else { %>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/feature" onsubmit="return confirm('确认收藏该帖子？')">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/feature" data-confirm="确认将该帖子加入精选专区？">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
-                    <button type="submit" class="btn-sm">收藏</button>
+                    <button type="submit" class="btn-sm">加入精选</button>
                   </form>
                   <% } %>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/delete" onsubmit="return confirm('确认删除该帖子？其评论将一并删除')">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm danger">删除</button>
                   </form>

@@ -21,10 +21,14 @@
     }
     return toastWrap;
   }
-  function showToast(text) {
+  function showToast(text, icon) {
     var el = document.createElement('div');
     el.className = 'toast toast-success';
-    el.textContent = text;
+    if (icon) {
+      el.classList.add('toast-sent');
+      el.appendChild(icon);
+    }
+    el.appendChild(document.createTextNode(text));
     ensureToastWrap().appendChild(el);
     setTimeout(function () {
       el.classList.add('is-leaving');
@@ -33,11 +37,43 @@
   }
   // 服务端渲染的成功提示条 → 悬浮 toast，并把原提示条移除
   document.querySelectorAll('.alert-success').forEach(function (el) {
-    showToast(el.textContent.trim());
+    showToast(el.textContent.trim(), el.hasAttribute('data-toast-send') ? el.querySelector('svg') : null);
     el.remove();
   });
 
   /* ---------- 自定义确认框（替代原生 confirm，事件委托版） ---------- */
+  function activateModal(dialog, opener, firstFocus, close) {
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      }
+      if (e.key !== 'Tab') return;
+      var elements = Array.from(dialog.querySelectorAll('button, input, a[href]')).filter(function (el) {
+        if (el.disabled || !el.getClientRects().length) return false;
+        if (el.type !== 'radio') return true;
+        var group = Array.from(el.form.elements).filter(function (input) { return input.name === el.name; });
+        return el === (group.find(function (input) { return input.checked; }) || group[0]);
+      });
+      var first = elements[0];
+      var last = elements[elements.length - 1];
+      var target = e.shiftKey ? last : first;
+      if (!target) return;
+      if (!dialog.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        target.focus();
+      }
+    }
+    document.body.classList.add('modal-lock');
+    document.addEventListener('keydown', onKey);
+    firstFocus.focus();
+    return function () {
+      document.body.classList.remove('modal-lock');
+      document.removeEventListener('keydown', onKey);
+      if (opener) opener.focus();
+    };
+  }
+
   var pendingForm = null;
   function openModal(message, btnText) {
     var backdrop = document.createElement('div');
@@ -46,8 +82,10 @@
     modal.className = 'modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'confirmTitle');
+    modal.setAttribute('aria-describedby', 'confirmMessage');
     modal.innerHTML =
-      '<h3>确认操作</h3><p></p>' +
+      '<h3 id="confirmTitle">确认操作</h3><p id="confirmMessage"></p>' +
       '<div class="modal-actions">' +
       '<button type="button" class="btn-ghost" data-act="cancel">取消</button>' +
       '<button type="button" class="btn-danger" data-act="ok"></button>' +
@@ -58,14 +96,10 @@
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
 
-    function onKey(e) {
-      if (e.key === 'Escape') { e.preventDefault(); close(); }
-    }
     function close() {
       backdrop.remove();
       pendingForm = null;
-      document.removeEventListener('keydown', onKey);
-      if (lastActive && lastActive.focus) lastActive.focus();
+      restoreFocus();
     }
     modal.querySelector('[data-act="cancel"]').addEventListener('click', close);
     backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
@@ -77,9 +111,7 @@
         form.requestSubmit ? form.requestSubmit() : form.submit();
       }
     });
-    document.addEventListener('keydown', onKey);
-    // 焦点进入弹层：对破坏性确认，优先聚焦到「取消」（安全操作）
-    modal.querySelector('[data-act="cancel"]').focus();
+    var restoreFocus = activateModal(modal, lastActive, modal.querySelector('[data-act="cancel"]'), close);
   }
 
   /* ---------- 提交统一处理：确认框拦截 + 防重复 + 旋转小圈 ---------- */
@@ -88,10 +120,16 @@
     if (!(form instanceof HTMLFormElement)) return;
 
     // 已在确认后放行 / 已由 ajax 接管
-    if (form.dataset.confirmSkip === '1') { delete form.dataset.confirmSkip; return; }
+    if (form.hasAttribute('data-ajax-form') || form.classList.contains('auth-form')) return;
+    if (!uploadReady(form)) {
+      e.preventDefault();
+      return;
+    }
+    var confirmed = form.dataset.confirmSkip === '1';
+    delete form.dataset.confirmSkip;
 
     // data-confirm：先弹站内确认框
-    if (form.hasAttribute('data-confirm')) {
+    if (!confirmed && form.hasAttribute('data-confirm')) {
       e.preventDefault();
       pendingForm = form;
       openModal(form.getAttribute('data-confirm'), form.getAttribute('data-confirm-btn'));
@@ -99,9 +137,53 @@
     }
 
     // 防重复提交：按钮禁用 + 旋转小圈（CSS .is-loading）
-    var btn = form.querySelector('button[type="submit"], .btn-primary');
-    if (btn && !btn.disabled) btn.classList.add('is-loading'), btn.disabled = true;
+    if (form.method !== 'post') return;
+    var btn = e.submitter || form.querySelector('button[type="submit"]');
+    if (btn && !btn.disabled) setSubmitting(btn, true);
   }, false);
+
+  function setSubmitting(button, submitting) {
+    button.classList.toggle('is-loading', submitting);
+    button.disabled = submitting;
+    if (submitting) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+  }
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    document.querySelectorAll('button.is-loading[aria-busy]').forEach(function (button) {
+      setSubmitting(button, false);
+    });
+  });
+
+  var formError = document.querySelector('[data-form-error]');
+  if (formError) formError.focus();
+
+  var postBack = document.querySelector('[data-post-back]');
+  if (postBack && document.referrer) {
+    var referrer = new URL(document.referrer);
+    postBack.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
+      var navigation = performance.getEntriesByType('navigation')[0];
+      if (navigation && navigation.redirectCount) return;
+      if (referrer.origin !== location.origin) return;
+      var source = new URL(postBack.dataset.postBack, location.origin);
+      // 「加载更多」的链接可独立打开相应页，当前标签则优先恢复完整列表。
+      if (!referrer.searchParams.has('page')) source.searchParams.delete('page');
+      if (referrer.pathname + referrer.search !== source.pathname + source.search) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+
+  document.querySelectorAll('[data-identity-status]').forEach(function (notice) {
+    var toggle = notice.closest('.switch-row').querySelector('input[type="checkbox"]');
+    function syncIdentity() {
+      notice.textContent = toggle.checked ? '匿名：收件人看到你的网名。' : '实名：收件人看到你的真实姓名。';
+    }
+    toggle.addEventListener('change', syncIdentity);
+    syncIdentity();
+  });
 
   /* ---------- 文本域字数统计（支持动态注入内容重新初始化） ---------- */
   function bindCounter(ta) {
@@ -124,7 +206,9 @@
   document.querySelectorAll('textarea[data-max]').forEach(bindCounter);
   // 动态注入的内容（信件对话区等）调用此入口重新绑定
   window.__reinit = function (root) {
-    (root || document).querySelectorAll('textarea[data-max]').forEach(bindCounter);
+    root = root || document;
+    root.querySelectorAll('textarea[data-max]').forEach(bindCounter);
+    bindImageInputs(root);
   };
 
   /* ---------- 相对时间（data-time，30 秒刷新一次） ---------- */
@@ -147,15 +231,6 @@
   refreshTimes();
   setInterval(refreshTimes, 30000);
 
-  /* ---------- 统一入场动画：页头 0ms，内容依次错落（入口卡片 60ms，其余 80ms） ---------- */
-  if (!reduced) {
-    var revealDelay = 0;
-    document.querySelectorAll('.reveal').forEach(function (el) {
-      el.style.animationDelay = revealDelay + 'ms';
-      revealDelay += el.classList.contains('entry-card') ? 60 : 80;
-    });
-  }
-
   /* ---------- 顶部用户菜单 / 卡片菜单：点击外部自动收起 ---------- */
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details.user-menu[open], details.menu-pop[open]').forEach(function (d) {
@@ -167,16 +242,23 @@
   var composeBtn = document.getElementById('composeBtn');
   var zonePop = document.getElementById('zonePop');
   if (composeBtn && zonePop) {
+    function setComposeOpen(open) {
+      zonePop.hidden = !open;
+      composeBtn.setAttribute('aria-expanded', String(open));
+    }
     composeBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      var willOpen = zonePop.hidden;
-      zonePop.hidden = !willOpen;
-      composeBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      setComposeOpen(zonePop.hidden);
     });
     document.addEventListener('click', function (e) {
       if (!zonePop.hidden && !e.target.closest('#composeBtn') && !e.target.closest('#zonePop')) {
-        zonePop.hidden = true;
-        composeBtn.setAttribute('aria-expanded', 'false');
+        setComposeOpen(false);
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !zonePop.hidden) {
+        setComposeOpen(false);
+        composeBtn.focus();
       }
     });
   }
@@ -293,27 +375,26 @@
   var reportModal = document.getElementById('reportModal');
   var reportForm = document.getElementById('reportForm');
   if (reportModal && reportForm) {
-    var lastReportTrigger = null;
+    var reportDialog = reportModal.querySelector('[role="dialog"]');
+    var restoreReportFocus;
     function closeReport() {
       reportModal.hidden = true;
-      if (lastReportTrigger && lastReportTrigger.focus) lastReportTrigger.focus();
-      lastReportTrigger = null;
+      restoreReportFocus();
     }
     document.addEventListener('click', function (e) {
       var trg = e.target.closest('[data-report]');
       if (!trg) return;
       e.preventDefault();
-      lastReportTrigger = trg;
+      var menu = trg.closest('details');
+      if (menu) menu.open = false;
+      reportForm.reset();
       reportForm.setAttribute('action', trg.getAttribute('data-report'));
       reportModal.hidden = false;
-      var first = reportForm.querySelector('input[type="radio"]');
-      if (first) first.focus();
+      restoreReportFocus = activateModal(reportDialog, menu ? menu.querySelector('summary') : trg,
+        reportForm.querySelector('input[type="radio"]'), closeReport);
     });
     reportModal.addEventListener('click', function (e) {
       if (e.target === reportModal || e.target.closest('[data-close-modal]')) closeReport();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !reportModal.hidden) closeReport();
     });
   }
 
@@ -349,9 +430,12 @@
     var wrap = input.__previewWrap;
     var files = Array.prototype.slice.call(input.files || []);
     wrap.hidden = files.length === 0;
+    (input.__previewUrls || []).forEach(function (url) { URL.revokeObjectURL(url); });
+    input.__previewUrls = [];
     wrap.innerHTML = '';
     files.forEach(function (f, i) {
       var url = URL.createObjectURL(f);
+      input.__previewUrls.push(url);
       var cell = document.createElement('div');
       cell.className = 'preview-cell';
       var img = document.createElement('img');
@@ -369,6 +453,7 @@
         });
         input.files = dt.files;
         renderPreview(input);
+        input.__uploadStatus.textContent = uploadMessage(input);
       });
       cell.appendChild(img);
       cell.appendChild(del);
@@ -376,27 +461,79 @@
     });
   }
 
-  document.querySelectorAll('input[type="file"][accept*="image"]').forEach(function (input) {
-    var wrap = document.createElement('div');
-    wrap.className = 'preview-grid';
-    wrap.hidden = true;
-    input.insertAdjacentElement('afterend', wrap);
-    input.__previewWrap = wrap;
-    // 尺寸提示
-    var hint = document.createElement('div');
-    hint.className = 'hint-upload';
-    hint.textContent = '单张最大 5MB，最多 9 张；较大图片会自动压缩后再上传。';
-    wrap.insertAdjacentElement('afterend', hint);
-    input.addEventListener('change', function () {
-      var files = Array.prototype.slice.call(input.files || []);
-      Promise.all(files.map(compressImage)).then(function (out) {
-        var dt = new DataTransfer();
-        out.forEach(function (f) { dt.items.add(f); });
-        input.files = dt.files;
-        renderPreview(input);
+  function uploadMessage(input) {
+    var files = Array.from(input.files || []);
+    if (input.__uploadPending) return '正在准备图片，请稍后提交。';
+    if (files.length > 9) return '最多上传 9 张图片，请重新选择。';
+    if (files.some(function (file) { return !/^image\/(png|jpe?g|gif|webp)$/i.test(file.type); })) {
+      return '仅支持 PNG、JPG、GIF 和 WebP 图片，请重新选择。';
+    }
+    if (files.some(function (file) { return file.size > 5 * 1024 * 1024; })) {
+      return '单张图片不能超过 5 MB，请重新选择或压缩后上传。';
+    }
+    return '';
+  }
+
+  function uploadReady(form) {
+    var input = form.querySelector('input[type="file"][data-preview]');
+    if (!input) return true;
+    var message = uploadMessage(input);
+    if (!message) return true;
+    input.__uploadStatus.textContent = message;
+    input.focus();
+    return false;
+  }
+
+  function bindImageInputs(root) {
+    root.querySelectorAll('input[type="file"][data-preview]').forEach(function (input) {
+      if (input.__previewWrap) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'preview-grid';
+      wrap.hidden = true;
+      input.insertAdjacentElement('afterend', wrap);
+      input.__previewWrap = wrap;
+
+      var hint = document.createElement('div');
+      hint.className = 'hint-upload';
+      hint.textContent = '支持 PNG、JPG、GIF 和 WebP，最多 9 张，单张最大 5 MB。';
+      wrap.insertAdjacentElement('afterend', hint);
+      var status = document.createElement('p');
+      status.className = 'upload-status';
+      status.setAttribute('role', 'status');
+      hint.insertAdjacentElement('afterend', status);
+      input.__uploadStatus = status;
+
+      input.addEventListener('change', function () {
+        var files = Array.from(input.files || []);
+        var selection = (input.__uploadSelection || 0) + 1;
+        input.__uploadSelection = selection;
+        input.__uploadPending = false;
+        if (files.length > 9 || files.some(function (file) { return !/^image\/(png|jpe?g|gif|webp)$/i.test(file.type); })) {
+          renderPreview(input);
+          status.textContent = uploadMessage(input);
+          return;
+        }
+
+        input.__uploadPending = true;
+        status.textContent = files.length ? '正在准备图片…' : '';
+        Promise.all(files.map(compressImage)).then(function (out) {
+          if (selection !== input.__uploadSelection) return;
+          var dt = new DataTransfer();
+          out.forEach(function (file) { dt.items.add(file); });
+          input.files = dt.files;
+        }).catch(function () {
+          // 保留浏览器原始选择，仍可上传符合限制的图片。
+        }).finally(function () {
+          if (selection !== input.__uploadSelection) return;
+          input.__uploadPending = false;
+          renderPreview(input);
+          status.textContent = uploadMessage(input);
+        });
       });
     });
-  });
+  }
+
+  bindImageInputs(document);
 
   /* ---------- Ctrl + Enter 快速发送 ---------- */
   document.addEventListener('keydown', function (e) {
@@ -410,108 +547,103 @@
     }
   });
 
-  /* ---------- 信件对话区：气泡依次入场 + 「对方暂无新回复」小提示 ---------- */
-  function initLetterArea(root) {
-    var conv = (root || document).querySelector('.letter-conv');
-    if (!conv) return;
-    if (!reduced) {
-      conv.querySelectorAll('.msg-row').forEach(function (r, i) {
-        if (r.__bIn) return;
-        r.__bIn = true;
-        r.style.animationDelay = (i * 60) + 'ms';
-        r.classList.add('msg-in');
-        r.addEventListener('animationend', function () { r.style.animationDelay = ''; }, { once: true });
-      });
-    }
-    // 自己刚发完话等待回复时，纯前端小提示，2 秒后淡出
-    var rows = conv.querySelectorAll('.msg-row');
-    if (!rows.length || conv.querySelector('.typing-hint')) return;
-    if (!rows[rows.length - 1].classList.contains('mine')) return;
-    var h = document.createElement('div');
-    h.className = 'typing-hint';
-    h.textContent = '对方暂无新回复';
-    conv.appendChild(h);
-    setTimeout(function () {
-      h.classList.add('is-out');
-      setTimeout(function () { h.remove(); }, 450);
-    }, 2000);
+  function scrollLetter(root) {
+    var scroll = root.querySelector('.msg-scroll');
+    if (scroll) scroll.scrollTop = scroll.scrollHeight;
   }
 
-  /* ---------- 信件两栏：桌面端点击左栏条目在右栏直接展示对话 ---------- */
+  /* ---------- 信件双栏：加载失败时保留当前对话 ---------- */
   var pane = document.getElementById('letterPane');
-  var isDesk = window.matchMedia('(min-width: 768px)');
-  if (pane && isDesk.matches) {
+  var letterStatus = document.getElementById('letterPaneStatus');
+  var letterRequest;
+  if (pane) {
     document.querySelectorAll('.letter-item').forEach(function (item) {
-      item.addEventListener('click', function (e) {
-        e.preventDefault();
-        pane.classList.add('pane-fade'); // 先淡出 150ms
-        fetch(item.getAttribute('href'))
-          .then(function (r) { return r.text(); })
-          .then(function (html) {
-            var doc = new DOMParser().parseFromString(html, 'text/html');
-            var detail = doc.getElementById('letterDetail');
-            setTimeout(function () {
-              pane.innerHTML = '';
-              if (detail) pane.appendChild(detail);
-              window.__reinit(pane);
-              initLetterArea(pane); // 气泡依次入场 + 小提示
-              var scroll = pane.querySelector('.msg-scroll');
-              if (scroll) scroll.scrollTop = scroll.scrollHeight;
-              // 历史地址同步，刷新后仍停留该信件
-              try { history.replaceState(null, '', item.getAttribute('href')); } catch (err) {}
-              pane.classList.remove('pane-fade'); // 再淡入 150ms
-            }, reduced ? 0 : 150);
-          })
-          .catch(function () { window.location = item.getAttribute('href'); });
+      item.addEventListener('click', async function (event) {
+        if (!window.matchMedia('(min-width: 768px)').matches ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (pane.querySelector('button[aria-busy="true"]')) {
+          letterStatus.textContent = '回复正在发送，请稍候。';
+          return;
+        }
+        if (letterRequest) letterRequest.abort();
+        var request = new AbortController();
+        letterRequest = request;
+        pane.setAttribute('aria-busy', 'true');
+        letterStatus.textContent = '正在打开信件…';
+
+        try {
+          var response = await fetch(item.href, { signal: request.signal });
+          if (!response.ok) throw new Error('无法打开信件');
+          var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+          var detail = doc.getElementById('letterDetail');
+          if (!detail) throw new Error('缺少对话内容');
+          if (letterRequest !== request) return;
+
+          pane.replaceChildren(detail);
+          window.__reinit(pane);
+          scrollLetter(pane);
+          var current = document.querySelector('.letter-item[aria-current]');
+          if (current) current.removeAttribute('aria-current');
+          item.setAttribute('aria-current', 'true');
+          item.classList.remove('has-unread');
+          var dot = item.querySelector('.unread-dot');
+          if (dot) dot.remove();
+          history.replaceState(history.state, '', item.href);
+          letterStatus.textContent = '';
+          if (event.detail === 0) {
+            pane.focus({ preventScroll: true });
+          }
+        } catch (error) {
+          if (letterRequest === request) letterStatus.textContent = '暂时无法打开信件，请再点一次重试。';
+        } finally {
+          if (letterRequest === request) {
+            pane.removeAttribute('aria-busy');
+            letterRequest = null;
+          }
+        }
       });
     });
   }
 
-  /* ---------- 信件回复：ajax 提交，发送后新消息淡入并滚到底部 ---------- */
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
+  /* ---------- 信件回复：保留失败输入，由用户决定是否重试 ---------- */
+  document.addEventListener('submit', async function (event) {
+    var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-ajax-form')) return;
-    if (form.dataset.ajaxSkip === '1') { delete form.dataset.ajaxSkip; return; }
-    e.preventDefault();
-    // 用 FormData 直接提交，自动携带图片文件（multipart）
-    fetch(form.getAttribute('action'), {
-      method: 'POST',
-      body: new FormData(form)
-    })
-      .then(function (r) { return r.text(); })
-      .then(function (html) {
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        var detail = doc.getElementById('letterDetail');
-        if (!detail) throw new Error('no detail');
-        var host = document.getElementById('letterPane');
-        if (host && host.contains(form)) {
-          host.innerHTML = '';
-          host.appendChild(detail);
-        } else {
-          // 独立详情页：整块替换
-          var current = document.getElementById('letterDetail');
-          if (current) current.replaceWith(detail);
-        }
-        window.__reinit(document);
-        var scroll = document.querySelector('.msg-scroll');
-        if (scroll) scroll.scrollTo({ top: scroll.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
-        // 只让新气泡滑入：自己的从右下，对方的从下
-        var msgs = document.querySelectorAll('.msg-row');
-        var last = msgs[msgs.length - 1];
-        if (last && !reduced) last.classList.add('msg-in');
-      })
-      .catch(function () {
-        form.dataset.ajaxSkip = '1';
-        form.requestSubmit ? form.requestSubmit() : form.submit();
-      });
-  }, false);
+    event.preventDefault();
+    var button = form.querySelector('button[type="submit"]');
+    if (button.disabled || !uploadReady(form)) return;
+    var status = form.querySelector('[data-reply-status]');
+    status.textContent = '正在发送…';
+    setSubmitting(button, true);
+    try {
+      var response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      if (!response.redirected) {
+        var body = await response.text();
+        var error = new DOMParser().parseFromString(body, 'text/html').querySelector('#letterDetail .alert-error');
+        status.textContent = error ? error.textContent :
+          (response.headers.get('content-type')?.includes('text/plain') ? body :
+            '发送结果暂时无法确认，请先查看对话记录。');
+        return;
+      }
+      if (!response.ok) throw new Error('无法确认发送结果');
+      var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      var detail = doc.getElementById('letterDetail');
+      if (!detail) throw new Error('缺少对话内容');
+      var target = form.closest('#letterDetail');
+      target.replaceWith(detail);
+      window.__reinit(detail);
+      scrollLetter(detail);
+      detail.querySelector('[data-reply-status]').textContent = '回复已发送。';
+      detail.querySelector('textarea').focus({ preventScroll: true });
+    } catch (error) {
+      status.textContent = '发送结果暂时无法确认，请先查看对话记录再重试。';
+    } finally {
+      setSubmitting(button, false);
+    }
+  });
 
-  /* ---------- 独立信件详情页：进入自动滚到对话底部 + 气泡入场 ---------- */
-  var initScroll = document.querySelector('.msg-scroll');
-  if (initScroll && initScroll.querySelector('.msg-row')) {
-    initScroll.scrollTop = initScroll.scrollHeight;
-    initLetterArea(document);
-  }
+  scrollLetter(document);
 
   /* ---------- 投票：选项卡片选中态 + 结果进度条 600ms 动画 ---------- */
   document.addEventListener('change', function (e) {
@@ -596,10 +728,12 @@
       var key = card.getAttribute('data-fold');
       var btn = card.querySelector('.ig-fold-btn');
       if (!btn || btn.__bound) return;
+      var body = document.getElementById(btn.getAttribute('aria-controls'));
       btn.__bound = true;
       function apply(folded, persist) {
         card.classList.toggle('is-folded', folded);
         btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        if (body) body.inert = folded;
         if (persist) {
           saved[key] = folded ? 1 : 0;
           try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 隐私模式等场景忽略 */ }
@@ -653,7 +787,7 @@
      ============================================================ */
 
   /* ---------- 4. 滚动渐显：列表卡片进入视口才淡入上浮（同批 40ms 错落） ---------- */
-  var SR_SEL = '.post-item, .vote-card, .letter-item, .latest-item';
+  var SR_SEL = '.latest-item';
   var srIO = ('IntersectionObserver' in window && !reduced)
     ? new IntersectionObserver(function (entries) {
         entries.forEach(function (en, i) {
@@ -797,33 +931,6 @@
     }
   });
 
-  /* ---------- 32. 移动端底部导航：指示条滑动 + 当前项高亮后跳转 ---------- */
-  (function () {
-    var bn = document.querySelector('.bottom-nav');
-    if (!bn) return;
-    var ind = document.createElement('span');
-    ind.className = 'bn-ind';
-    bn.appendChild(ind);
-    function move(el) {
-      if (!el) { ind.style.opacity = '0'; return; }
-      ind.style.opacity = '1';
-      ind.style.transform = 'translateX(' + (el.offsetLeft + el.offsetWidth / 2 - 10) + 'px)';
-    }
-    move(bn.querySelector('a.on'));
-    window.addEventListener('resize', function () { move(bn.querySelector('a.on')); });
-    bn.querySelectorAll('a:not(.bn-compose)').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (reduced) return;
-        e.preventDefault();
-        var old = bn.querySelector('a.on');
-        if (old) old.classList.remove('on');
-        a.classList.add('on');
-        move(a);
-        setTimeout(function () { window.location.href = a.href; }, 220);
-      });
-    });
-  })();
-
   /* ---------- 33. 下拉刷新感（列表页顶部下拉出现旋转小圈，纯视觉） ---------- */
   (function () {
     var pullEl = null, startY = null;
@@ -869,7 +976,7 @@
       sessionStorage.removeItem('flashComment');
       var cs = document.querySelectorAll('.card .comment');
       var nc = cs[cs.length - 1];
-      if (nc && !reduced) nc.classList.add('comment-new');
+      if (nc && !reduced && !formError) nc.classList.add('comment-new');
     }
   } catch (e) {}
 
@@ -902,50 +1009,20 @@
     try { localStorage.setItem('theme', next); } catch (err) {}
   });
 
-  /* ---------- 管理端移动导航：自动把当前栏目滚入可视区 ----------
-     仅作用于 .admin-nav .admin-pills（学生端导航、裸 #themeToggle 不受影响）。
-     仅在容器横向溢出且当前项未完整可见时，修改该容器自身的 scrollLeft，
-     优先居中；不调用 scrollIntoView，不改变 window.scrollY，不使用平滑动画。 */
-  (function () {
-    function ensureActiveVisible() {
-      var pills = document.querySelector('.admin-nav .admin-pills');
-      if (!pills) return;
-      var active = pills.querySelector('.ap-item.active');
-      if (!active) return;
-      if (pills.scrollWidth <= pills.clientWidth + 1) return; // 未溢出（如桌面端）跳过
-
-      var pr = pills.getBoundingClientRect();
-      var ar = active.getBoundingClientRect();
-      // 已完整可见（允许 1px 舍入误差）则不打断用户当前的横向滚动
-      if (ar.left >= pr.left - 1 && ar.right <= pr.right + 1) return;
-
-      var max = pills.scrollWidth - pills.clientWidth;
-      var delta = (ar.left - pr.left) - (pr.width - ar.width) / 2; // 居中所需位移
-      var target = Math.max(0, Math.min(max, pills.scrollLeft + delta));
-      pills.scrollLeft = target;
+  var adminGroups = document.querySelectorAll('.admin-nav-group');
+  document.addEventListener('click', function (event) {
+    adminGroups.forEach(function (group) {
+      if (!group.contains(event.target)) group.open = false;
+    });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    var group = event.target.closest('.admin-nav-group[open]');
+    if (group) {
+      group.open = false;
+      group.querySelector('summary').focus();
     }
-
-    function scheduleEnsure() {
-      // 等一帧，确保布局（含字体/断点切换）完成后再测量
-      if (window.requestAnimationFrame) requestAnimationFrame(ensureActiveVisible);
-      else ensureActiveVisible();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', scheduleEnsure, { once: true });
-    } else {
-      scheduleEnsure();
-    }
-    window.addEventListener('load', scheduleEnsure);
-
-    var resizeTimer = null;
-    function onResize() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(scheduleEnsure, 160);
-    }
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
-  })();
+  });
 
   /* ---------- 34. 发帖页：预设话题点选（写入/移出输入框，跟随分区切换，最多 5 个） ---------- */
   (function () {

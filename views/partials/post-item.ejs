@@ -10,7 +10,7 @@ if (!pt) pt = (pc.split('\n')[0].trim().slice(0, 20)) || '无标题';
 var hlQ = (typeof hlQ !== 'undefined' && hlQ) ? String(hlQ) : '';
 %>
 <%- include('icons') %>
-<a class="post-item<%= typeof isFeatured !== 'undefined' && isFeatured ? ' is-featured' : '' %>" href="/student/posts/<%= p.id %>">
+<a class="post-item<%= typeof isFeatured !== 'undefined' && isFeatured ? ' is-featured' : '' %>" id="thread-<%= p.id %>" href="<%= postDetailHref(p.id, postSource) %>">
   <%- avatarHTML(p.display_name, 36) %>
   <div class="pi-body">
     <div class="pi-meta">

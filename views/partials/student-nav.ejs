@@ -1,25 +1,39 @@
 <%- include('icons') %>
-<% var navActive = typeof active !== 'undefined' ? active : ''; %>
-<!-- 桌面端：胶囊分段导航（当前项主色底白字） -->
+<%
+var navActive = typeof active !== 'undefined' ? active : '';
+var isZone = ['study', 'life', 'topics', 'tag'].indexOf(navActive) !== -1;
+var browse = isZone || navActive === 'featured';
+var nav = [
+  ['home', '/student', '首页'],
+  ['zone', '/student/zone/study', '交流区'],
+  ['featured', '/student/featured', '精选专区'],
+  ['search', '/student/search', '搜索'],
+  ['letters', '/student/letters', '私密信件'],
+  ['votes', '/student/votes', '投票'],
+  ['me', '/student/me', '我的']
+];
+var mobile = [
+  ['home', '/student', '首页', 'home'],
+  ['zone', '/student/zone/study', '交流', 'message'],
+  ['search', '/student/search', '搜索', 'search'],
+  ['compose', '/student/posts/new', '发帖', 'plus'],
+  ['letters', '/student/letters', '私密信件', 'envelope'],
+  ['me', '/student/me', '我的', 'user']
+];
+%>
 <nav class="nav-pills" aria-label="学生端主导航">
-  <a class="np-item<%= navActive === 'home' ? ' active' : '' %>" href="/student">首页</a>
-  <a class="np-item<%= (navActive === 'study' || navActive === 'life') ? ' active' : '' %>" href="/student/zone/study">交流区</a>
-  <a class="np-item<%= navActive === 'featured' ? ' active' : '' %>" href="/student/featured">精选专区</a>
-  <a class="np-item<%= navActive === 'favorites' ? ' active' : '' %>" href="/student/favorites">我的收藏</a>
-  <a class="np-item<%= navActive === 'letters' ? ' active' : '' %>" href="/student/letters">私密信件</a>
-  <a class="np-item<%= navActive === 'votes' ? ' active' : '' %>" href="/student/votes">投票</a>
+  <% nav.forEach(function(item) {
+    var on = item[0] === navActive || (item[0] === 'zone' && isZone);
+  %>
+    <a class="np-item<%= on ? ' active' : '' %>" href="<%= item[1] %>"<% if (on) { %> aria-current="page"<% } %>><%= item[2] %></a>
+  <% }) %>
 </nav>
-<!-- 移动端（<640px）：底部固定导航，中间凸起发帖按钮；当前项高亮由 navActive 推导 -->
-<% var bnActive = navActive === 'home' ? 'home'
-       : (navActive === 'letters' ? 'letters'
-       : (navActive === 'me' ? 'me'
-       : (navActive === 'search' ? 'search'
-       : ((navActive === 'study' || navActive === 'life') ? 'zone' : '')))); %>
 <nav class="bottom-nav" aria-label="移动端主导航">
-  <a href="/student"<%= bnActive === 'home' ? ' class="on"' : '' %>><%- icon('home', 22) %><span>首页</span></a>
-  <a href="/student/zone/study"<%= bnActive === 'zone' ? ' class="on"' : '' %>><%- icon('message', 22) %><span>交流</span></a>
-  <a href="/student/search"<%= bnActive === 'search' ? ' class="on"' : '' %>><%- icon('search', 22) %><span>搜索</span></a>
-  <a href="/student/posts/new" class="bn-compose" aria-label="发帖"><%- icon('plus', 24) %></a>
-  <a href="/student/letters"<%= bnActive === 'letters' ? ' class="on"' : '' %>><%- icon('envelope', 22) %><span>信件</span></a>
-  <a href="/student/me"<%= bnActive === 'me' ? ' class="on"' : '' %>><%- icon('user', 22) %><span>我的</span></a>
+  <% mobile.forEach(function(item) {
+    var on = item[0] === navActive || (item[0] === 'zone' && browse);
+  %>
+    <a href="<%= item[1] %>" class="<%= item[0] === 'compose' ? 'bn-compose' : 'bn-item' %><%= on ? ' on' : '' %>"<% if (on) { %> aria-current="page"<% } %>>
+      <%- icon(item[3], 21) %><span><%= item[2] %></span>
+    </a>
+  <% }) %>
 </nav>

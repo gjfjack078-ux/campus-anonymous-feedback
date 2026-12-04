@@ -7,41 +7,42 @@
   </div>
 
   <div class="card reveal">
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/student/letters">
-      <label>接收管理员</label>
-      <select name="receiver_admin_id" required>
+    <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
+    <form method="POST" action="/student/letters" enctype="multipart/form-data">
+      <label for="letterReceiver">接收管理员</label>
+      <select id="letterReceiver" name="receiver_admin_id" required>
         <option value="">请选择</option>
         <% admins.forEach(function(a) { %>
-          <option value="<%= a.id %>"><%= a.display_name %></option>
+          <option value="<%= a.id %>" <%= String(a.id) === values.receiver ? 'selected' : '' %>><%= a.display_name %></option>
         <% }) %>
       </select>
 
-      <label>信件类别</label>
-      <select name="category" required>
+      <label for="letterCategory">信件类别</label>
+      <select id="letterCategory" name="category" required>
         <option value="">请选择</option>
         <% categories.forEach(function(c) { %>
-          <option value="<%= c %>"><%= c %></option>
+          <option value="<%= c %>" <%= c === values.category ? 'selected' : '' %>><%= c %></option>
         <% }) %>
       </select>
 
-      <label>信件内容（不超过 1000 字）</label>
-      <textarea name="content" maxlength="1000" data-max="1000" rows="6" required placeholder="把想说的话写下来…"></textarea>
+      <p class="muted">只有你和指定的接收管理员能看到这封信。</p>
+
+      <label for="letterContent">信件内容（不超过 1000 字）</label>
+      <textarea id="letterContent" name="content" maxlength="1000" data-max="1000" rows="6" required placeholder="把想说的话写下来…"><%= values.content %></textarea>
 
       <div class="switch-row">
         <label class="switch">
-          <input type="checkbox" name="is_anonymous" value="1" checked aria-label="匿名写信">
+          <input type="checkbox" name="is_anonymous" value="1" <%= values.anonymous ? 'checked' : '' %> aria-label="匿名写信" aria-describedby="letterIdentity">
           <span class="track"></span>
         </label>
-        <span class="switch-note">匿名写信（管理员只看到你的网名，不显示真实姓名）</span>
+        <span class="switch-note" id="letterIdentity" data-identity-status>匿名写信。开启时显示网名，关闭时显示真实姓名。</span>
       </div>
 
-      <label>添加图片（可选，最多 9 张）</label>
-      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <label for="letterImages">添加图片（可选，最多 9 张）</label>
+      <input id="letterImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
 
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送</button>
     </form>
-    <p class="muted">只有你和指定的接收管理员能看到这封信；其他管理员（包括顶级管理员）都看不到。</p>
   </div>
 </div>
 <%- include('partials/footer') %>

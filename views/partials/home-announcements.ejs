@@ -1,0 +1,14 @@
+<section class="home-announcements" aria-label="公告">
+  <h2>公告</h2>
+  <% announcements.forEach(function(a) { %>
+    <details class="home-announcement">
+      <summary>
+        <% if (a.pinned) { %><span class="ig-ann-pin">置顶</span><% } %>
+        <span class="home-announcement-title"><%= a.title %></span>
+        <%- icon('chevron-down', 14) %>
+      </summary>
+      <% if (a.content) { %><p><%= a.content %></p><% } %>
+      <time datetime="<%= a.created_at.slice(0, 10) %>"><%= a.created_at.slice(0, 10) %></time>
+    </details>
+  <% }) %>
+</section>

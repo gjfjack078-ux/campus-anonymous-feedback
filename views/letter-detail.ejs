@@ -7,6 +7,9 @@
   </div>
 
   <!-- #letterDetail 整块可被信件列表页右侧对话区抽取复用 -->
+  <% if (typeof sent !== 'undefined' && sent) { %>
+    <p class="alert-success" data-toast-send><%- icon('send', 18) %><span>私信已发送</span></p>
+  <% } %>
   <div id="letterDetail">
     <div class="card lt-head reveal">
       <div class="post-head-line">
@@ -44,7 +47,7 @@
                 <% if (m.images && m.images.length) { %>
                   <div class="msg-images">
                     <% m.images.forEach(function(img) { %>
-                      <img src="<%= img %>" alt="消息图片" loading="lazy" data-lightbox>
+                      <img src="<%= img %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
                     <% }) %>
                   </div>
                 <% } %>
@@ -61,13 +64,14 @@
     <div class="card reveal">
       <% if (!letter.closed) { %>
         <h2>回复</h2>
-        <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+        <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
         <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
-          <label>回复内容（不超过 1000 字）</label>
-          <textarea name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"></textarea>
-          <label>添加图片（可选，最多 9 张）</label>
-          <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+          <label for="letterReply">回复内容（不超过 1000 字）</label>
+          <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
+          <label for="letterReplyImages">添加图片（可选，最多 9 张）</label>
+          <input id="letterReplyImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
           <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
+          <p class="reply-status" role="status" data-reply-status></p>
         </form>
       <% } else { %>
         <div class="alert alert-warn"><%- icon('alert', 18) %> 该信件已关闭，无法继续回复。</div>
@@ -75,5 +79,5 @@
     </div>
   </div>
 </div>
-<script src="/lightbox.js?v=6" defer></script>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

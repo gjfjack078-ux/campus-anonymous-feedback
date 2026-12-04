@@ -2,7 +2,7 @@
 <%- include('partials/student-nav', { active: post.zone }) %>
 <div class="container">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student/zone/<%= post.zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
+    <a class="back-link post-back" href="<%= backHref %>"<% if (source) { %> data-post-back="<%= source %>"<% } %>><%- icon('arrow-left', 18) %> <%= backLabel %></a>
     <h1 class="pd-title"><%= String(post.title || '').trim() || '无标题' %></h1>
   </div>
 
@@ -19,7 +19,7 @@
         <% if (post.help_status === 'solved') { %>
           <span class="chip chip-solved"><%- icon('check', 12) %> 已解决</span>
         <% } else if (isOwner) { %>
-          <form method="POST" action="/student/posts/<%= post.id %>/solve" data-confirm="确认把该求助标记为已解决？" data-confirm-btn="标记" class="inline-form">
+          <form method="POST" action="/student/posts/<%= post.id %>/solve<%= postQuery %>" data-confirm="确认把该求助标记为已解决？" data-confirm-btn="标记" class="inline-form">
             <button type="submit" class="chip chip-solve-btn">标记为已解决</button>
           </form>
         <% } else { %>
@@ -29,9 +29,9 @@
       <details class="menu-pop post-menu">
         <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
         <div class="menu-list">
-          <button type="button" class="menu-item" data-report="/student/posts/<%= post.id %>/report"><%- icon('flag', 16) %> 举报</button>
+          <button type="button" class="menu-item" data-report="/student/posts/<%= post.id %>/report<%= postQuery %>"><%- icon('flag', 16) %> 举报</button>
           <% if (isOwner) { %>
-          <form method="POST" action="/student/posts/<%= post.id %>/delete" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除">
+          <form method="POST" action="/student/posts/<%= post.id %>/delete<%= postQuery %>" data-confirm="确认删除该帖子？其评论将一并删除" data-confirm-btn="删除">
             <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除帖子</button>
           </form>
           <% } %>
@@ -50,7 +50,7 @@
     <% if (post.images && post.images.length) { %>
       <div class="image-grid grid-3">
         <% post.images.forEach(function(img) { %>
-          <img src="<%= img %>" alt="帖子图片" loading="lazy" data-lightbox>
+          <img src="<%= img %>" alt="帖子图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
         <% }) %>
       </div>
     <% } %>
@@ -74,7 +74,7 @@
     </div>
   </article>
 
-  <section class="card reveal">
+  <section id="comments" class="card reveal">
     <h2>评论（<%= comments.length %>）</h2>
     <% var best = comments.filter(function(c) { return c.is_accepted; })[0]; %>
     <% if (best) { %>
@@ -89,9 +89,9 @@
         <details class="menu-pop comment-menu">
           <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 18) %></summary>
           <div class="menu-list">
-            <button type="button" class="menu-item" data-report="/student/comments/<%= best.id %>/report"><%- icon('flag', 16) %> 举报</button>
+            <button type="button" class="menu-item" data-report="/student/comments/<%= best.id %>/report<%= postQuery %>"><%- icon('flag', 16) %> 举报</button>
             <% if (best.canDelete) { %>
-            <form method="POST" action="/student/comments/<%= best.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除">
+            <form method="POST" action="/student/comments/<%= best.id %>/delete<%= postQuery %>" data-confirm="确认删除该评论？" data-confirm-btn="删除">
               <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除评论</button>
             </form>
             <% } %>
@@ -103,14 +103,14 @@
         <% if (best.images && best.images.length) { %>
           <div class="image-grid grid-3">
             <% best.images.forEach(function(img) { %>
-              <img src="<%= img %>" alt="评论图片" loading="lazy" data-lightbox>
+              <img src="<%= img %>" alt="评论图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
             <% }) %>
           </div>
         <% } %>
       </div>
       <% if (isOwner && post.post_type === 'help') { %>
       <div class="accept-row">
-        <form method="POST" action="/student/posts/<%= post.id %>/accept">
+        <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>">
           <input type="hidden" name="comment_id" value="<%= best.id %>">
           <button type="submit" class="btn btn-ghost btn-sm accept-btn"><%- icon('x', 14) %> 取消采纳</button>
         </form>
@@ -131,9 +131,9 @@
           <details class="menu-pop comment-menu">
             <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 18) %></summary>
             <div class="menu-list">
-              <button type="button" class="menu-item" data-report="/student/comments/<%= c.id %>/report"><%- icon('flag', 16) %> 举报</button>
+              <button type="button" class="menu-item" data-report="/student/comments/<%= c.id %>/report<%= postQuery %>"><%- icon('flag', 16) %> 举报</button>
               <% if (c.canDelete) { %>
-              <form method="POST" action="/student/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除">
+              <form method="POST" action="/student/comments/<%= c.id %>/delete<%= postQuery %>" data-confirm="确认删除该评论？" data-confirm-btn="删除">
                 <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除评论</button>
               </form>
               <% } %>
@@ -145,14 +145,14 @@
           <% if (c.images && c.images.length) { %>
             <div class="image-grid grid-3">
               <% c.images.forEach(function(img) { %>
-                <img src="<%= img %>" alt="评论图片" loading="lazy" data-lightbox>
+                <img src="<%= img %>" alt="评论图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
               <% }) %>
             </div>
           <% } %>
         </div>
         <% if (isOwner && post.post_type === 'help') { %>
         <div class="accept-row">
-          <form method="POST" action="/student/posts/<%= post.id %>/accept">
+          <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>">
             <input type="hidden" name="comment_id" value="<%= c.id %>">
             <button type="submit" class="btn btn-ghost btn-sm accept-btn"><%- icon('check', 14) %> 采纳为最佳回答</button>
           </form>
@@ -164,19 +164,19 @@
 
   <section class="card reveal">
     <h2>发表评论</h2>
-    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
-    <form method="POST" action="/student/posts/<%= post.id %>/comments" enctype="multipart/form-data" data-new-comment>
-      <label>内容（不超过 300 字）</label>
-      <textarea name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"></textarea>
+    <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
+    <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-new-comment>
+      <label for="commentContent">内容（不超过 300 字）</label>
+      <textarea id="commentContent" name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"><%= commentValues.content %></textarea>
       <div class="switch-row">
         <label class="switch">
-          <input type="checkbox" name="is_anonymous" value="1" checked aria-label="匿名评论">
+          <input type="checkbox" name="is_anonymous" value="1" <%= commentValues.anonymous ? 'checked' : '' %> aria-label="匿名评论">
           <span class="track"></span>
         </label>
         <span class="switch-note">匿名评论（显示网名，不显示真实姓名）</span>
       </div>
-      <label>添加图片（可选，最多 9 张）</label>
-      <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <label for="commentImages">添加图片（可选，最多 9 张）</label>
+      <input id="commentImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发表评论</button>
     </form>
   </section>
@@ -187,7 +187,7 @@
     <h2 class="latest-title"><%- icon('flame', 18) %> 相似帖子</h2>
     <div class="post-list">
       <% similarPosts.forEach(function(p) { %>
-        <%- include('partials/post-item', { p: p, showZone: true }) %>
+        <%- include('partials/post-item', { p: p, showZone: true, postSource: source }) %>
       <% }) %>
     </div>
   </section>
@@ -196,8 +196,8 @@
 
 <!-- 举报原因选择模态框 -->
 <div class="modal-backdrop" id="reportModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-label="举报">
-    <h3><%- icon('flag', 18) %> 举报</h3>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <h3 id="reportTitle"><%- icon('flag', 18) %> 举报</h3>
     <form method="POST" id="reportForm">
       <p class="muted">请选择举报原因</p>
       <div class="reason-list">
@@ -215,5 +215,5 @@
   </div>
 </div>
 
-<script src="/lightbox.js?v=6" defer></script>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

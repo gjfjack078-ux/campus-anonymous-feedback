@@ -18,9 +18,9 @@
     <div class="card reveal"><p class="muted">投票尚未开始，请等待开始时间。</p></div>
   <% } else if (status === 'active' && !voted) { %>
     <div class="card reveal">
-      <h2>请选择你的投票（每人仅一次，提交后不可修改）</h2>
+      <h2 id="voteChoiceTitle">你的选择</h2>
       <form method="POST" action="/student/votes/<%= vote.id %>">
-        <div class="choice-grid">
+        <div class="choice-grid" role="group" aria-labelledby="voteChoiceTitle">
           <label class="choice-card">
             <input type="radio" name="choice" value="支持" required>
             <span class="cc-check"><%- icon('check', 13) %></span>
@@ -40,7 +40,8 @@
             <span class="cc-label">中立</span>
           </label>
         </div>
-        <button type="submit" class="btn btn-primary"><%- icon('check', 16) %> 提交投票</button>
+        <p class="field-hint" id="voteSubmitHint">每人可投一次，提交后不可修改。</p>
+        <button type="submit" class="btn btn-primary" aria-describedby="voteSubmitHint"><%- icon('check', 16) %> 提交投票</button>
       </form>
     </div>
   <% } else if (status === 'active' && voted) { %>

@@ -12,7 +12,13 @@
       <a class="btn btn-primary" href="/student"><%- icon('home', 16) %> 回首页</a>
     </div>
   <% } else { %>
-    <% votes.forEach(function(v) { %>
+    <% [['active', '进行中'], ['pending', '未开始'], ['ended', '已结束']].forEach(function(group) {
+      var items = votes.filter(function(v) { return v.status === group[0]; });
+      if (!items.length) return;
+    %>
+      <section class="vote-section">
+        <h2><%= group[1] %></h2>
+        <% items.forEach(function(v) { %>
       <a class="vote-card<%= v.status === 'active' ? ' is-active' : '' %>" href="/student/votes/<%= v.id %>">
         <div class="vc-body">
           <div class="vc-title"><%= v.title %><% if (v.voted) { %><span class="status-badge st-voted">已投票</span><% } %></div>
@@ -20,11 +26,14 @@
             <% if (v.status === 'pending') { %><span class="vs-dot vs-pending"></span><span>未开始</span><% } %>
             <% if (v.status === 'active') { %><span class="vs-dot vs-active"></span><span>进行中</span><% } %>
             <% if (v.status === 'ended') { %><span class="vs-dot vs-ended"></span><span>已结束</span><% } %>
-            <span class="vc-time"><%= v.start_time %> ~ <%= v.end_time %></span>
+            <% var relevantTime = v.status === 'pending' ? v.start_time : v.end_time; %>
+            <time class="vc-time" datetime="<%= relevantTime.replace(' ', 'T') %>"><%= relevantTime.slice(0, 16) %> <%= v.status === 'pending' ? '开始' : (v.status === 'active' ? '截止' : '结束') %></time>
           </div>
         </div>
         <span class="vc-arrow"><%- icon('chevron-right', 20) %></span>
       </a>
+        <% }) %>
+      </section>
     <% }) %>
   <% } %>
 </div>

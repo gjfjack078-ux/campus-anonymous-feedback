@@ -2,8 +2,12 @@
 <%- include('partials/student-nav', { active: zone }) %>
 <div class="container">
   <nav class="zone-switch reveal" aria-label="交流区频道">
-    <a class="zs-item<%= zone === 'study' ? ' on' : '' %>" href="/student/zone/study"><%- icon('book', 16) %> 学习交流区</a>
-    <a class="zs-item<%= zone === 'life' ? ' on' : '' %>" href="/student/zone/life"><%- icon('leaf', 16) %> 生活交流区</a>
+    <a class="zs-item<%= zone === 'study' ? ' on' : '' %>" href="/student/zone/study"<% if (zone === 'study') { %> aria-current="page"<% } %>><%- icon('book', 16) %> 学习交流区</a>
+    <a class="zs-item<%= zone === 'life' ? ' on' : '' %>" href="/student/zone/life"<% if (zone === 'life') { %> aria-current="page"<% } %>><%- icon('leaf', 16) %> 生活交流区</a>
+  </nav>
+  <nav class="zone-discover" aria-label="发现校园内容">
+    <a href="/student/featured"><%- icon('star', 16) %> 精选专区</a>
+    <a href="/student/topics"><%- icon('hash', 16) %> 话题广场</a>
   </nav>
   <div class="page-title reveal">
     <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
@@ -21,12 +25,25 @@ function fq(over) {
   return '/student/zone/' + zone + (s ? '?' + s : '');
 }
 %>
+  <form class="search-inline reveal" method="GET" action="/student/search">
+    <span class="si-icon"><%- icon('search', 17) %></span>
+    <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="在当前交流区搜索">
+    <input type="hidden" name="zone" value="<%= zone %>">
+    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
+  </form>
+
   <div class="chip-row reveal">
     <a class="chip<%= sort !== 'comments' && sort !== 'likes' ? ' chip-on' : '' %>" href="<%= fq({ sort: '' }) %>">最新</a>
     <a class="chip<%= sort === 'comments' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'comments' }) %>">最多评论</a>
     <a class="chip<%= sort === 'likes' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'likes' }) %>">最多点赞</a>
   </div>
-  <div class="chip-row reveal">
+  <% var selectedType = POST_TYPES.find(function(t) { return t.value === filters.type; }); %>
+  <% var selectedFilters = [filters.time === 'today' ? '今天' : filters.time === 'week' ? '一周内' : '', filters.image === '1' ? '有图' : '', selectedType ? selectedType.label : '', filters.solved === '1' ? '已解决' : '', filters.tag ? '#' + filters.tag : ''].filter(Boolean); %>
+  <div class="zone-filter-bar">
+    <details class="zone-filters">
+      <summary><%- icon('filter', 16) %> 筛选<% if (selectedFilters.length) { %> · <%= selectedFilters.length %><% } %></summary>
+      <div class="zone-filter-options">
+        <div class="chip-row reveal">
     <span class="rs-label">时间</span>
     <a class="chip<%= !filters.time ? ' chip-on' : '' %>" href="<%= fq({ time: '' }) %>">全部</a>
     <a class="chip<%= filters.time === 'today' ? ' chip-on' : '' %>" href="<%= fq({ time: 'today' }) %>">今天</a>
@@ -55,19 +72,23 @@ function fq(over) {
       <a class="chip chip-topic-hot<%= filters.tag === t.name ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t.name ? '' : t.name }) %>"<%= filters.tag === t.name ? ' aria-current="true"' : '' %>>#<%= t.name %><span class="chip-cnt"><%= t.count %>帖</span></a>
     <% }) %>
   </div>
-
-  <form class="search-inline reveal" method="GET" action="/student/search">
-    <span class="si-icon"><%- icon('search', 17) %></span>
-    <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词">
-    <input type="hidden" name="zone" value="<%= zone %>">
-    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
-  </form>
+      </div>
+    </details>
+    <% if (selectedFilters.length) { %>
+      <span class="zone-filter-selection"><%= selectedFilters.join(' · ') %></span>
+      <a class="filter-clear" href="<%= fq({ time: '', image: '', type: '', tag: '', solved: '' }) %>">清除筛选</a>
+    <% } %>
+  </div>
 
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">
       <%- emptyArt('post') %>
-      <p>暂无帖子，来发第一帖吧。</p>
-      <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
+      <p><%= selectedFilters.length ? '当前筛选下没有帖子。' : '暂无帖子，来发第一帖吧。' %></p>
+      <% if (selectedFilters.length) { %>
+        <a class="btn btn-ghost" href="<%= fq({ time: '', image: '', type: '', tag: '', solved: '' }) %>">清除筛选</a>
+      <% } else { %>
+        <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
+      <% } %>
     </div>
   <% } else { %>
     <div class="ig-feed">
@@ -82,4 +103,5 @@ function fq(over) {
     <% } %>
   <% } %>
 </div>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

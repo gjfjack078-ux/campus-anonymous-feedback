@@ -80,15 +80,16 @@
     document.addEventListener('submit', function (e) {
       var form = e.target;
       if (!(form instanceof HTMLFormElement) || !form.classList.contains('auth-form')) return;
-      if (form.dataset.skipFetch === '1') {
-        delete form.dataset.skipFetch;
-        return;                                   // 回退路径：走普通提交
-      }
       e.preventDefault();
 
         var btn = form.querySelector('.auth-submit');
         var card = form.closest('.auth-card');
-        if (btn) btn.classList.add('is-loading');
+        if (btn && btn.disabled) return;
+        if (btn) {
+          btn.classList.add('is-loading');
+          btn.disabled = true;
+          btn.setAttribute('aria-busy', 'true');
+        }
         if (card) card.classList.add('is-sending');
         if (window.__authParticles) window.__authParticles.boost();
 
@@ -130,15 +131,24 @@
               var first = card.querySelector('input');
               if (first) first.focus();
             } else {
-              // 结构对不上时保守回退：普通提交
-              form.dataset.skipFetch = '1';
-              form.submit();
+              throw new Error('无法读取提交结果');
             }
           });
         }).catch(function () {
-          // 网络异常等：回退为普通表单提交
-          form.dataset.skipFetch = '1';
-          form.submit();
+          if (card) card.classList.remove('is-sending');
+          if (btn) {
+            btn.classList.remove('is-loading');
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+          }
+          var error = form.querySelector('.field-error');
+          if (!error) {
+            error = document.createElement('p');
+            error.className = 'field-error';
+            error.setAttribute('role', 'alert');
+            form.insertBefore(error, btn);
+          }
+          error.textContent = '暂时无法确认提交结果，请稍后重试。';
         });
     }, true);
   }
