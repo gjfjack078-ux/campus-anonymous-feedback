@@ -13,9 +13,9 @@
   <!-- 分区筛选：学习 / 生活（与交流区一致），仅切换列表数据 -->
   <% var zoneQs = zone ? '?zone=' + zone : ''; %>
   <div class="admin-zone-tabs" aria-label="按分区筛选帖子">
-    <a class="az-item<%= !zone ? ' on' : '' %>" href="/admin/posts"<%= !zone ? ' aria-current="true"' : '' %>>全部</a>
-    <a class="az-item<%= zone === 'study' ? ' on' : '' %>" href="/admin/posts?zone=study"<%= zone === 'study' ? ' aria-current="true"' : '' %>>学习交流区</a>
-    <a class="az-item<%= zone === 'life' ? ' on' : '' %>" href="/admin/posts?zone=life"<%= zone === 'life' ? ' aria-current="true"' : '' %>>生活交流区</a>
+    <a class="az-item<%= !zone ? ' on' : '' %>" href="/admin/posts" aria-current="<%= !zone ? 'page' : 'false' %>">全部</a>
+    <a class="az-item<%= zone === 'study' ? ' on' : '' %>" href="/admin/posts?zone=study" aria-current="<%= zone === 'study' ? 'page' : 'false' %>">学习交流区</a>
+    <a class="az-item<%= zone === 'life' ? ' on' : '' %>" href="/admin/posts?zone=life" aria-current="<%= zone === 'life' ? 'page' : 'false' %>">生活交流区</a>
   </div>
 
   <!-- 卡片化表格：375px 下容器内部横向滚动，不撑破页面 -->
