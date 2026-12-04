@@ -1276,10 +1276,19 @@ body.page-leaving .auth-wrap {
 .zp-item:hover { background: #EDF1EB; color: var(--primary); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 
-/* ---- 首页：六个入口卡片 ---- */
-.student-scope .home-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+/* ---- 首页：入口卡片分组（逛一逛 6 列：大卡 span3 / 小卡 span2；与我有关 2 列） ---- */
+.group-title {
+  font-size: 15px; font-weight: 600; color: var(--text-muted); font-family: var(--font-title);
+  margin: 22px 0 12px; letter-spacing: 1px;
 }
+.student-scope .home-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;
+}
+.student-scope .home-grid > .entry-card { grid-column: span 2; }
+.student-scope .home-grid > .entry-card.c-study,
+.student-scope .home-grid > .entry-card.c-life { grid-column: span 3; }
+.student-scope .home-grid.home-grid-me { grid-template-columns: repeat(2, 1fr); }
+.student-scope .home-grid.home-grid-me > .entry-card { grid-column: span 1; }
 .entry-card {
   position: relative; display: flex; flex-direction: column; gap: 8px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -1297,6 +1306,10 @@ body.page-leaving .auth-wrap {
 .entry-card:hover .ec-icon { transform: scale(1.1); }
 .ec-title { font-weight: 700; font-size: 16px; font-family: var(--font-title); }
 .ec-desc { font-size: 13px; color: var(--text-muted); }
+.ec-latest {
+  font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
 .ec-badge {
   position: absolute; top: 14px; right: 14px; min-width: 20px; height: 20px;
   padding: 0 6px; border-radius: 999px; background: var(--primary); color: #fff;
@@ -1308,22 +1321,25 @@ body.page-leaving .auth-wrap {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.15); }
 }
-/* 六种淡色底（深绿 / 淡绿 / 淡黄 / 暖杏 / 淡蓝 / 淡橙），hover 时底色加深 */
-.c-purple { background: #E3ECE6; color: #2A4A3D; }
-.c-green  { background: #e2f5ea; color: #1e9e6e; }
-.c-yellow { background: #fff3d4; color: #c58a10; }
-.c-pink   { background: #F7EDDF; color: #B5894F; }
-.c-blue   { background: #e2efff; color: #3f7ee0; }
-.c-orange { background: #ffe9dc; color: #e07b3a; }
-.entry-card.c-purple:hover .ec-icon { background: #D4E3DA; }
-.entry-card.c-green:hover  .ec-icon { background: #d0eedd; }
-.entry-card.c-yellow:hover .ec-icon { background: #ffeab3; }
-.entry-card.c-pink:hover   .ec-icon { background: #F0E2CE; }
-.entry-card.c-blue:hover   .ec-icon { background: #cfe5ff; }
-.entry-card.c-orange:hover .ec-icon { background: #ffd6ba; }
+/* 入口卡配色：低饱和绿 + 暖杏体系（信件不再高饱和蓝，精选/投票降饱和） */
+.c-study    { background: #E2ECE6; color: #2A4A3D; }
+.c-life     { background: #E4F0E9; color: #35654F; }
+.c-featured { background: #F3EDDA; color: #8F7136; }
+.c-favorite { background: #F4EBDF; color: #A07C52; }
+.c-letter   { background: #E8EFE9; color: #4E6B5C; }
+.c-vote     { background: #F1E6D8; color: #A06E45; }
+.c-hot      { background: #F7E8D4; color: #A8723B; }
+.entry-card.c-study:hover    .ec-icon { background: #D2E0D6; }
+.entry-card.c-life:hover     .ec-icon { background: #D6E9DE; }
+.entry-card.c-featured:hover .ec-icon { background: #EAE0C4; }
+.entry-card.c-favorite:hover .ec-icon { background: #EDE0CC; }
+.entry-card.c-letter:hover   .ec-icon { background: #DCE8DF; }
+.entry-card.c-vote:hover     .ec-icon { background: #EADAC6; }
+.entry-card.c-hot:hover      .ec-icon { background: #F0DDBB; }
 
 /* ---- 首页：最新动态（左右两栏） ---- */
 .latest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; }
+.latest-grid > .latest-col:only-child { grid-column: 1 / -1; }
 .latest-col {
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
   padding: 18px; box-shadow: 0 2px 10px rgba(42, 74, 61, 0.05);
@@ -1627,6 +1643,7 @@ body.lb-lock { overflow: hidden; }
 .vr-pct { font-size: 26px; font-weight: 700; font-family: var(--font-title); }
 .vr-bar { height: 12px; background: #EDF1EB; border-radius: 999px; overflow: hidden; }
 .vr-fill { height: 100%; width: 0; border-radius: 999px; transition: width .6s cubic-bezier(.22,.61,.36,1); }
+.vr-row.c-green { background: #e2f5ea; } /* 入口卡 c-green 已改名 c-life，投票结果行保留此淡绿底 */
 .vr-row.c-green .vr-fill { background: var(--success); }
 .vr-row.c-green .vr-pct, .vr-row.c-green .vr-label { color: #1e9e6e; }
 .vr-row.c-red .vr-fill { background: var(--danger); }
@@ -1650,6 +1667,9 @@ body.lb-lock { overflow: hidden; }
 @media (max-width: 639px) {
   .hero-grid { margin: 18px 0 16px; }
   .student-scope .home-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .student-scope .home-grid > .entry-card,
+  .student-scope .home-grid > .entry-card.c-study,
+  .student-scope .home-grid > .entry-card.c-life { grid-column: span 1; }
   .entry-card { padding: 14px; }
   .ec-icon { width: 38px; height: 38px; border-radius: 11px; }
   .ec-title { font-size: 14px; }
@@ -1800,12 +1820,13 @@ button, .btn { position: relative; overflow: hidden; }
 
 /* ---- 9. 入口图标微动：翻页 / 轻晃 / 闪烁 / 弹跳 / 打勾 ---- */
 .entry-card .ec-icon .icn { transform-origin: center; }
-.entry-card.c-purple:hover .ec-icon .icn { animation: ic-flip .3s ease; }      /* 书本翻一页 */
-.entry-card.c-green:hover  .ec-icon .icn { animation: ic-sway .3s ease; }      /* 叶子轻晃 */
-.entry-card.c-blue:hover   .ec-icon .icn { animation: ic-sway .3s ease; }      /* 信封轻晃 */
-.entry-card.c-yellow:hover .ec-icon .icn { animation: ic-twinkle .3s ease; }   /* 星星闪一下 */
-.entry-card.c-pink:hover   .ec-icon .icn { animation: ic-bounce .3s ease; }    /* 收藏弹一下 */
-.entry-card.c-orange:hover .ec-icon .icn { animation: ic-tick .3s ease; }      /* 投票勾一下 */
+.entry-card.c-study:hover    .ec-icon .icn { animation: ic-flip .3s ease; }      /* 书本翻一页 */
+.entry-card.c-life:hover     .ec-icon .icn { animation: ic-sway .3s ease; }      /* 叶子轻晃 */
+.entry-card.c-letter:hover   .ec-icon .icn { animation: ic-sway .3s ease; }      /* 信封轻晃 */
+.entry-card.c-featured:hover .ec-icon .icn { animation: ic-twinkle .3s ease; }   /* 星星闪一下 */
+.entry-card.c-favorite:hover .ec-icon .icn { animation: ic-bounce .3s ease; }    /* 收藏弹一下 */
+.entry-card.c-vote:hover     .ec-icon .icn { animation: ic-tick .3s ease; }      /* 投票勾一下 */
+.entry-card.c-hot:hover      .ec-icon .icn { animation: ic-heartbeat .3s ease; } /* 热帖火苗跳动 */
 @keyframes ic-flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
 @keyframes ic-sway {
   0%, 100% { transform: rotate(0); }
@@ -2293,23 +2314,26 @@ html[data-theme="dark"] .cc-green { background: #17352c; color: #4fd6a8; }
 html[data-theme="dark"] .cc-red { background: #3E2A26; }
 html[data-theme="dark"] .cc-gray { background: #2E3B33; color: #7E887F; }
 html[data-theme="dark"] .vr-bar { background: #2E3B33; }
+html[data-theme="dark"] .vr-row.c-green { background: #17352c; }
 html[data-theme="dark"] .vr-row.c-gray .vr-fill { background: #4A554E; }
 html[data-theme="dark"] .vr-row.c-gray .vr-pct, html[data-theme="dark"] .vr-row.c-gray .vr-label { color: #7E887F; }
 html[data-theme="dark"] .vs-pending { background: #4A554E; }
 
-/* ---- 首页入口卡片的六种淡色底（深色版） ---- */
-html[data-theme="dark"] .c-purple { background: #2E3B33; color: #8CC7A8; }
-html[data-theme="dark"] .c-green  { background: #17352c; color: #4fd6a8; }
-html[data-theme="dark"] .c-yellow { background: #38301c; color: #e0b45c; }
-html[data-theme="dark"] .c-pink   { background: #3B3324; color: #E0B888; }
-html[data-theme="dark"] .c-blue   { background: #1c2c4a; color: #6ea8ff; }
-html[data-theme="dark"] .c-orange { background: #3a2718; color: #f09a5e; }
-html[data-theme="dark"] .entry-card.c-purple:hover .ec-icon { background: #3E4C43; }
-html[data-theme="dark"] .entry-card.c-green:hover  .ec-icon { background: #1d4538; }
-html[data-theme="dark"] .entry-card.c-yellow:hover .ec-icon { background: #453a22; }
-html[data-theme="dark"] .entry-card.c-pink:hover   .ec-icon { background: #4A4030; }
-html[data-theme="dark"] .entry-card.c-blue:hover   .ec-icon { background: #24385c; }
-html[data-theme="dark"] .entry-card.c-orange:hover .ec-icon { background: #483220; }
+/* ---- 首页入口卡片配色（深色版）：低饱和绿 + 暖杏，信件去蓝 ---- */
+html[data-theme="dark"] .c-study    { background: #2E3B33; color: #8CC7A8; }
+html[data-theme="dark"] .c-life     { background: #22352C; color: #7FC6A2; }
+html[data-theme="dark"] .c-featured { background: #3A3526; color: #C9A96B; }
+html[data-theme="dark"] .c-favorite { background: #393226; color: #C8A37B; }
+html[data-theme="dark"] .c-letter   { background: #2C3931; color: #9BC0A8; }
+html[data-theme="dark"] .c-vote     { background: #372E24; color: #C08B5C; }
+html[data-theme="dark"] .c-hot      { background: #3A2F22; color: #C6935B; }
+html[data-theme="dark"] .entry-card.c-study:hover    .ec-icon { background: #3E4C43; }
+html[data-theme="dark"] .entry-card.c-life:hover     .ec-icon { background: #2B4638; }
+html[data-theme="dark"] .entry-card.c-featured:hover .ec-icon { background: #463D27; }
+html[data-theme="dark"] .entry-card.c-favorite:hover .ec-icon { background: #4A4030; }
+html[data-theme="dark"] .entry-card.c-letter:hover   .ec-icon { background: #3A4A3F; }
+html[data-theme="dark"] .entry-card.c-vote:hover     .ec-icon { background: #48382A; }
+html[data-theme="dark"] .entry-card.c-hot:hover      .ec-icon { background: #4A3A28; }
 
 /* ---- 「我的」页 / 全局组件 ---- */
 html[data-theme="dark"] .ms-item { background: #2B352F; }

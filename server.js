@@ -382,7 +382,38 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
     ORDER BY (like_count + comment_count) DESC, id DESC
     LIMIT 3
   `).all();
-  res.render('student-home', { user: req.session.user, title: '平台首页', unreadLetters, activeVotes, latestPosts, myLetters, hotPosts });
+  // 首页入口卡片实时信息：今日新帖数 + 最新一条摘要 + 精选数 + 收藏数。
+  // 仅取计数与 content 摘要，绝不取 user_id / 真实姓名 / 学号。
+  const todayStudy = db.prepare(`
+    SELECT COUNT(*) AS c FROM posts
+    WHERE zone = 'study' AND deleted_at IS NULL
+      AND created_at >= datetime('now', 'localtime', 'start of day')
+  `).get().c;
+  const todayLife = db.prepare(`
+    SELECT COUNT(*) AS c FROM posts
+    WHERE zone = 'life' AND deleted_at IS NULL
+      AND created_at >= datetime('now', 'localtime', 'start of day')
+  `).get().c;
+  const latestStudy = db.prepare(`
+    SELECT content FROM posts WHERE zone = 'study' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1
+  `).get();
+  const latestLife = db.prepare(`
+    SELECT content FROM posts WHERE zone = 'life' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1
+  `).get();
+  const featuredCount = db.prepare(`
+    SELECT COUNT(*) AS c FROM featured f JOIN posts p ON p.id = f.post_id WHERE p.deleted_at IS NULL
+  `).get().c;
+  const latestFeatured = db.prepare(`
+    SELECT p.content FROM featured f JOIN posts p ON p.id = f.post_id
+    WHERE p.deleted_at IS NULL ORDER BY f.id DESC LIMIT 1
+  `).get();
+  const favoriteCount = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE user_id = ?').get(req.session.user.id).c;
+  res.render('student-home', {
+    user: req.session.user, title: '平台首页', unreadLetters, activeVotes,
+    latestPosts, myLetters, hotPosts,
+    todayStudy, todayLife, latestStudy, latestLife,
+    featuredCount, latestFeatured, favoriteCount
+  });
 });
 
 // 列表排序白名单：仅调整 ORDER BY（URL 参数 sort：new / comments / likes）

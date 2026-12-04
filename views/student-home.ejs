@@ -12,7 +12,7 @@
   <!-- 问候区：左问候 + 右发帖按钮（弹出选区面板）；逐字浮现由 main.js 处理 -->
   <section class="hero-grid">
     <div class="hero-left">
-      <h1 class="hero-title">你好，<%= user.nickname || user.realName %></h1>
+      <h1 class="hero-title">你好，<%= user.nickname || '同学' %></h1>
       <p class="hero-sub">今天想说点什么？</p>
     </div>
     <div class="hero-right">
@@ -29,45 +29,62 @@
     </div>
   </section>
 
-  <!-- 六个入口卡片 -->
-  <div class="home-grid">
-    <a class="entry-card c-purple reveal" href="/student/zone/study">
-      <span class="ec-icon"><%- icon('book', 24) %></span>
-      <span class="ec-title">学习交流区</span>
-      <span class="ec-desc">课程讨论、学习互助</span>
-    </a>
-    <a class="entry-card c-green reveal" href="/student/zone/life">
-      <span class="ec-icon"><%- icon('leaf', 24) %></span>
-      <span class="ec-title">生活交流区</span>
-      <span class="ec-desc">生活分享、经验交流</span>
-    </a>
-    <a class="entry-card c-yellow reveal" href="/student/featured">
-      <span class="ec-icon"><%- icon('star', 24) %></span>
-      <span class="ec-title">精选专区</span>
-      <span class="ec-desc">管理员精选的优质帖子</span>
-    </a>
-    <a class="entry-card c-pink reveal" href="/student/favorites">
-      <span class="ec-icon"><%- icon('bookmark', 24) %></span>
-      <span class="ec-title">我的收藏</span>
-      <span class="ec-desc">我收藏过的帖子</span>
-    </a>
-    <a class="entry-card c-blue reveal" href="/student/letters">
-      <span class="ec-icon"><%- icon('envelope', 24) %></span>
-      <span class="ec-title">私密信件</span>
-      <span class="ec-desc"><%= unreadLetters > 0 ? '有 ' + unreadLetters + ' 条未读回复' : '给指定管理员写信反馈' %></span>
-      <% if (unreadLetters > 0) { %><span class="ec-badge"><%= unreadLetters %></span><% } %>
-    </a>
-    <a class="entry-card c-orange reveal" href="/student/votes">
-      <span class="ec-icon"><%- icon('vote', 24) %></span>
-      <span class="ec-title">投票</span>
-      <span class="ec-desc"><%= activeVotes > 0 ? '有 ' + activeVotes + ' 个投票进行中' : '查看投票与结果' %></span>
-      <% if (activeVotes > 0) { %><span class="ec-badge"><%= activeVotes %></span><% } %>
-    </a>
-  </div>
+  <!-- 入口卡片分组：逛一逛（两张大卡 + 三张小卡）/ 与我有关（两张） -->
+  <% function excerpt(s, n) { s = (typeof s === 'string' ? s : ''); return s.length > n ? s.slice(0, n) + '…' : s; } %>
+  <section class="home-cards">
+    <h2 class="group-title reveal">逛一逛</h2>
+    <div class="home-grid">
+      <a class="entry-card c-study reveal" href="/student/zone/study">
+        <span class="ec-icon"><%- icon('book', 24) %></span>
+        <span class="ec-title">学习交流区</span>
+        <span class="ec-desc"><%= todayStudy > 0 ? '今日 ' + todayStudy + ' 条新帖' : '课程讨论、学习互助' %></span>
+        <% if (latestStudy) { %><span class="ec-latest">最新：<%= excerpt(latestStudy.content, 20) %></span><% } %>
+      </a>
+      <a class="entry-card c-life reveal" href="/student/zone/life">
+        <span class="ec-icon"><%- icon('leaf', 24) %></span>
+        <span class="ec-title">生活交流区</span>
+        <span class="ec-desc"><%= todayLife > 0 ? '今日 ' + todayLife + ' 条新帖' : '生活分享、经验交流' %></span>
+        <% if (latestLife) { %><span class="ec-latest">最新：<%= excerpt(latestLife.content, 20) %></span><% } %>
+      </a>
+      <a class="entry-card c-featured reveal" href="/student/featured">
+        <span class="ec-icon"><%- icon('star', 24) %></span>
+        <span class="ec-title">精选专区</span>
+        <span class="ec-desc"><%= featuredCount > 0 ? '精选 ' + featuredCount + ' 篇' : '管理员精选的优质帖子' %></span>
+        <% if (latestFeatured) { %><span class="ec-latest"><%= excerpt(latestFeatured.content, 20) %></span><% } %>
+      </a>
+      <a class="entry-card c-vote reveal" href="/student/votes">
+        <span class="ec-icon"><%- icon('vote', 24) %></span>
+        <span class="ec-title">投票</span>
+        <span class="ec-desc"><%= activeVotes > 0 ? '有 ' + activeVotes + ' 个投票进行中' : '查看投票与结果' %></span>
+        <% if (activeVotes > 0) { %><span class="ec-badge"><%= activeVotes %></span><% } %>
+      </a>
+      <a class="entry-card c-hot reveal" href="#hot">
+        <span class="ec-icon"><%- icon('flame', 24) %></span>
+        <span class="ec-title">本周热帖</span>
+        <span class="ec-desc"><%= hotPosts.length > 0 ? '看看大家最近在聊什么' : '暂无热帖' %></span>
+        <% if (hotPosts.length > 0) { %><span class="ec-latest">Top1：<%= excerpt(hotPosts[0].content, 20) %></span><% } %>
+      </a>
+    </div>
+
+    <h2 class="group-title reveal">与我有关</h2>
+    <div class="home-grid home-grid-me">
+      <a class="entry-card c-letter reveal" href="/student/letters">
+        <span class="ec-icon"><%- icon('envelope', 24) %></span>
+        <span class="ec-title">私密信件</span>
+        <span class="ec-desc"><%= unreadLetters > 0 ? '有 ' + unreadLetters + ' 条未读回复' : '给指定管理员写信反馈' %></span>
+        <% if (unreadLetters > 0) { %><span class="ec-badge"><%= unreadLetters %></span><% } %>
+      </a>
+      <a class="entry-card c-favorite reveal" href="/student/favorites">
+        <span class="ec-icon"><%- icon('bookmark', 24) %></span>
+        <span class="ec-title">我的收藏</span>
+        <span class="ec-desc"><%= favoriteCount > 0 ? '已收藏 ' + favoriteCount + ' 篇' : '我收藏过的帖子' %></span>
+      </a>
+    </div>
+  </section>
 
   <% if (hotPosts.length > 0) { %>
   <!-- 本周热帖：近 7 天点赞 + 评论最多的 3 篇（金银铜序号） -->
-  <section class="hot-col reveal">
+  <section class="hot-col reveal" id="hot">
     <h2 class="latest-title"><%- icon('flame', 18) %> 本周热帖</h2>
     <% hotPosts.forEach(function(p, i) { %>
       <a class="latest-item" href="/student/posts/<%= p.id %>">
@@ -85,42 +102,40 @@
   </section>
   <% } %>
 
-  <!-- 最新动态：左最新帖子 / 右我的信件 -->
+  <!-- 最新动态：左最新帖子 / 右我的信件（有内容才渲染对应栏目，空数据不保留空白容器） -->
+  <% if (latestPosts.length > 0 || myLetters.length > 0) { %>
   <section class="latest-grid">
+    <% if (latestPosts.length > 0) { %>
     <div class="latest-col">
       <h2 class="latest-title"><%- icon('message', 18) %> 最新帖子</h2>
-      <% if (latestPosts.length === 0) { %>
-        <div class="latest-empty"><%- icon('inbox', 48) %><p>还没有帖子，来发第一帖吧</p></div>
-      <% } else { %>
-        <% latestPosts.forEach(function(p) { %>
-          <a class="latest-item" href="/student/posts/<%= p.id %>">
-            <%- avatarHTML(p.display_name, 32) %>
-            <div class="li-body">
-              <div class="li-meta"><span class="li-name"><%= p.display_name %></span><time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time></div>
-              <p class="li-content"><%= p.content %></p>
-            </div>
-          </a>
-        <% }) %>
-      <% } %>
+      <% latestPosts.forEach(function(p) { %>
+        <a class="latest-item" href="/student/posts/<%= p.id %>">
+          <%- avatarHTML(p.display_name, 32) %>
+          <div class="li-body">
+            <div class="li-meta"><span class="li-name"><%= p.display_name %></span><time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time></div>
+            <p class="li-content"><%= p.content %></p>
+          </div>
+        </a>
+      <% }) %>
     </div>
+    <% } %>
+    <% if (myLetters.length > 0) { %>
     <div class="latest-col">
       <h2 class="latest-title"><%- icon('envelope', 18) %> 我的信件</h2>
-      <% if (myLetters.length === 0) { %>
-        <div class="latest-empty"><%- icon('envelope', 48) %><p>还没有信件，向管理员写一封吧</p></div>
-      <% } else { %>
-        <% myLetters.forEach(function(l) { %>
-          <a class="latest-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>">
-            <%- avatarHTML(l.admin_display_name, 32) %>
-            <div class="li-body">
-              <div class="li-meta"><span class="li-name">发给 <%= l.admin_display_name %></span><time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time></div>
-              <p class="li-content"><%= l.last_content || '' %></p>
-            </div>
-            <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="未读"></span><% } %>
-          </a>
-        <% }) %>
-      <% } %>
+      <% myLetters.forEach(function(l) { %>
+        <a class="latest-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>">
+          <%- avatarHTML(l.admin_display_name, 32) %>
+          <div class="li-body">
+            <div class="li-meta"><span class="li-name">发给 <%= l.admin_display_name %></span><time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time></div>
+            <p class="li-content"><%= l.last_content || '' %></p>
+          </div>
+          <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="未读"></span><% } %>
+        </a>
+      <% }) %>
     </div>
+    <% } %>
   </section>
+  <% } %>
 
   <footer class="page-footer">© 2026 校园匿名交流与意见反馈平台 · 让每一次发声都被温柔以待</footer>
 </div>
