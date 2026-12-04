@@ -3,7 +3,7 @@
 <div class="container">
   <div class="page-title reveal">
     <a class="back-btn" href="/student/zone/<%= post.zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
-    <h1>帖子详情</h1>
+    <h1 class="pd-title"><%= String(post.title || '').trim() || '无标题' %></h1>
   </div>
 
   <article class="card post-card reveal">

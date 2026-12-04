@@ -36,7 +36,7 @@
             <tr>
               <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
               <td><%= p.display_name %></td>
-              <td class="admin-content-cell"><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td class="admin-content-cell"><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
               <td><%= p.comment_count %></td>
               <td><%= p.is_featured ? '是' : '—' %></td>
               <td>

@@ -90,6 +90,7 @@
       <a class="latest-item" href="/student/posts/<%= p.id %>">
         <span class="hot-rank hot-rank-<%= i + 1 %>"><%= i + 1 %></span>
         <div class="li-body">
+          <% if (String(p.title || '').trim()) { %><p class="li-title"><%= p.title %></p><% } %>
           <p class="li-content"><%= p.content %></p>
           <div class="hot-stats">
             <span class="chip chip-zone"><%= p.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
@@ -113,6 +114,7 @@
           <%- avatarHTML(p.display_name, 32) %>
           <div class="li-body">
             <div class="li-meta"><span class="li-name"><%= p.display_name %></span><time class="pi-time" data-time="<%= p.created_at %>"><%= p.created_at %></time></div>
+            <% if (String(p.title || '').trim()) { %><p class="li-title"><%= p.title %></p><% } %>
             <p class="li-content"><%= p.content %></p>
           </div>
         </a>

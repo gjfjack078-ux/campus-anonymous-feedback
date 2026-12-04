@@ -14,10 +14,12 @@
         <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> <%- icon('book', 16) %> 学习交流区</label>
         <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>> <%- icon('leaf', 16) %> 生活交流区</label>
       </div>
+      <label>标题</label>
+      <input type="text" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
       <label>内容</label>
-      <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"></textarea>
+      <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
       <label>话题（可选）</label>
-      <input type="text" name="tags" maxlength="80" placeholder="#考研 #期末　空格分隔，最多 5 个">
+      <input type="text" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　空格分隔，最多 5 个">
       <label>添加图片（可选，最多 9 张）</label>
       <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">

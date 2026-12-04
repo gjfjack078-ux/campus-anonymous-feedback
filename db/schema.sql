@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS posts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,                 -- 作者（内部关联，仅学生本人可见）
   zone TEXT NOT NULL,                       -- study=学习交流区 / life=生活交流区
+  title TEXT NOT NULL DEFAULT '',           -- 标题（4-40 字，旧帖可能为空，为空时前端回退正文摘要）
   content TEXT NOT NULL,                    -- 正文（<=800 字）
   is_anonymous INTEGER NOT NULL DEFAULT 1,  -- 1=匿名 0=实名
   display_name TEXT NOT NULL,               -- 展示名（匿名=网名快照，实名=真实姓名）
