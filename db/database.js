@@ -12,6 +12,11 @@ const db = new DatabaseSync(DB_PATH);
 // 开启外键约束
 db.exec('PRAGMA foreign_keys = ON;');
 
+// 性能与并发：WAL 减少读写互斥，NORMAL 同步级别足够安全，busy_timeout 缓解锁冲突
+db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA synchronous = NORMAL;');
+db.exec('PRAGMA busy_timeout = 5000;');
+
 // 旧库幂等迁移：posts 补 accepted_comment_id（求助帖采纳的最佳回答）
 try { db.exec('ALTER TABLE posts ADD COLUMN accepted_comment_id INTEGER'); } catch (e) { /* 列已存在则忽略 */ }
 

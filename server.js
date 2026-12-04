@@ -227,12 +227,14 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 会话管理（开发环境用内存存储即可）
+// 会话管理：持久化到 SQLite（服务重启不丢登录态），密钥支持环境变量覆盖
+const SqliteSessionStore = require('./db/session-store');
 app.use(session({
-  secret: 'campus-anonymous-platform-dev-secret',
+  secret: process.env.SESSION_SECRET || 'campus-anonymous-platform-dev-secret',
+  store: new SqliteSessionStore(),
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 } // 1 天
+  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24, sameSite: 'lax' } // 1 天
 }));
 
 // 渲染学生账户管理页（复用）

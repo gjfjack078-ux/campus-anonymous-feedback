@@ -215,6 +215,36 @@ CREATE TABLE IF NOT EXISTS reports (
   FOREIGN KEY (reporter_user_id) REFERENCES students(id)
 );
 
+-- 会话持久化（express-session 自定义 Store 存储，服务重启不丢登录态）
+CREATE TABLE IF NOT EXISTS sessions (
+  sid TEXT PRIMARY KEY,                     -- 会话 id
+  sess TEXT NOT NULL,                       -- JSON 序列化的会话内容
+  expired_at INTEGER NOT NULL               -- 过期时间（毫秒时间戳）
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_expired ON sessions(expired_at);
+
+-- ============================================================
+-- 高频查询索引（IF NOT EXISTS 幂等）
+-- 注意：post_likes/post_favorites 的 UNIQUE(post_id, user_id)、
+-- featured 的 UNIQUE(post_id)、vote_records 的 UNIQUE(vote_id, user_id)
+-- 已覆盖对应首列查询，不再重复建索引。
+-- ============================================================
+CREATE INDEX IF NOT EXISTS idx_posts_zone_id ON posts(zone, deleted_at, id);
+CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created_at);
+CREATE INDEX IF NOT EXISTS idx_posts_type_status ON posts(post_type, help_status);
+CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id, deleted_at, id);
+CREATE INDEX IF NOT EXISTS idx_comments_user_created ON comments(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_post_favorites_user ON post_favorites(user_id);
+CREATE INDEX IF NOT EXISTS idx_post_images_post ON post_images(post_id);
+CREATE INDEX IF NOT EXISTS idx_comment_images_comment ON comment_images(comment_id);
+CREATE INDEX IF NOT EXISTS idx_letters_sender ON letters(sender_user_id, deleted_by_student);
+CREATE INDEX IF NOT EXISTS idx_letters_receiver ON letters(receiver_admin_id, deleted_by_admin);
+CREATE INDEX IF NOT EXISTS idx_letter_messages_letter_id ON letter_messages(letter_id, id);
+CREATE INDEX IF NOT EXISTS idx_letter_messages_read ON letter_messages(letter_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, id);
+CREATE INDEX IF NOT EXISTS idx_announcements_pinned ON announcements(pinned, id);
+
 -- 帖子表情回应（一人对每个表情只能回应一次，再次点击则取消）
 CREATE TABLE IF NOT EXISTS post_reactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
