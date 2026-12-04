@@ -1,8 +1,11 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'votes' }) %>
 <div class="container">
-  <h1>投票统计</h1>
+  <div class="page-title">
+    <h1>投票统计</h1>
+  </div>
 
+  <!-- 投票信息 -->
   <div class="card">
     <h2><%= vote.title %></h2>
     <% if (vote.description) { %><p><%= vote.description %></p><% } %>
@@ -11,24 +14,27 @@
       <% if (status === 'pending') { %><span class="status-badge st-pending">未开始</span>
       <% } else if (status === 'active') { %><span class="status-badge st-active">进行中</span>
       <% } else { %><span class="status-badge st-ended">已结束</span><% } %>
-      共 <%= total %> 人参与
     </p>
   </div>
 
+  <!-- 统计结果（仅汇总，来自真实投票记录） -->
   <div class="card">
     <h2>统计结果</h2>
-    <table class="table">
-      <thead><tr><th>选项</th><th>票数</th><th>占比</th></tr></thead>
-      <tbody>
-        <% ['支持','反对','中立'].forEach(function(c) { %>
-        <tr>
-          <td><%= c %></td>
-          <td><%= counts[c] %></td>
-          <td><%= total === 0 ? '—' : Math.round(counts[c] / total * 100) + '%' %></td>
-        </tr>
-        <% }) %>
-      </tbody>
-    </table>
+    <p class="muted">共 <%= total %> 人参与</p>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>选项</th><th>票数</th><th>占比</th></tr></thead>
+        <tbody>
+          <% ['支持','反对','中立'].forEach(function(c) { %>
+          <tr>
+            <td><%= c %></td>
+            <td><%= counts[c] %></td>
+            <td><%= total === 0 ? '—' : Math.round(counts[c] / total * 100) + '%' %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
     <% if (total === 0) { %><p class="muted">暂无投票。</p><% } %>
     <p class="muted">此处只显示汇总统计，不会显示任何学生的个人选择。</p>
   </div>

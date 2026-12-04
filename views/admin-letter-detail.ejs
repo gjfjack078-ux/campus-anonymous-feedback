@@ -1,6 +1,12 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'letters' }) %>
 <div class="container">
+  <div class="page-title">
+    <h1>信件详情</h1>
+    <span class="title-count">共 <%= messages.length %> 条消息</span>
+  </div>
+
+  <!-- 会话元信息 -->
   <div class="card">
     <div class="post-head">
       <strong>来自：<%= letter.sender_display_name %></strong>
@@ -10,6 +16,7 @@
     </div>
   </div>
 
+  <!-- 对话记录 -->
   <div class="card">
     <h2>对话记录（<%= messages.length %> 条）</h2>
     <% messages.forEach(function(m) { %>
@@ -17,8 +24,10 @@
         <div class="post-head">
           <% if (m.sender_type === 'admin') { %>
             <strong>我（管理员）</strong>
+            <span class="badge badge-admin">管理员回复</span>
           <% } else { %>
             <strong><%= m.display_name %></strong>
+            <span class="badge badge-zone">学生来信</span>
           <% } %>
           <span class="muted"><%= m.created_at %></span>
         </div>
@@ -35,6 +44,7 @@
   </div>
 
   <% if (!letter.closed) { %>
+  <!-- 回复 -->
   <div class="card">
     <h2>回复</h2>
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
@@ -44,8 +54,9 @@
       <button type="submit" class="btn btn-primary">发送回复</button>
     </form>
   </div>
+  <!-- 关闭 -->
   <div class="card">
-    <form method="POST" action="/admin/letters/<%= letter.id %>/close" onsubmit="return confirm('确认关闭这封信？关闭后双方都不能再回复')" style="display:inline;">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/close" onsubmit="return confirm('确认关闭这封信？关闭后双方都不能再回复')">
       <button type="submit" class="btn-sm">关闭信件</button>
     </form>
   </div>
@@ -53,9 +64,10 @@
   <div class="card"><p class="muted">该信件已关闭。</p></div>
   <% } %>
 
+  <!-- 删除 -->
   <div class="card">
     <form method="POST" action="/admin/letters/<%= letter.id %>/delete" onsubmit="return confirm('确认删除这封信？删除后你的列表里将不再显示（学生端仍保留）')">
-      <button type="submit" class="btn-sm">删除信件</button>
+      <button type="submit" class="btn-sm danger">删除信件</button>
     </form>
   </div>
 </div>
