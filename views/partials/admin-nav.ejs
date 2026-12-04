@@ -1,16 +1,26 @@
-<div class="topnav">
-  <a href="/admin">后台首页</a>
-  <a href="/admin/posts">帖子管理</a>
-  <a href="/admin/comments">评论管理</a>
-  <a href="/admin/featured">精选管理</a>
-  <a href="/admin/reports">举报管理</a>
-  <a href="/admin/letters">私密信件</a>
-  <a href="/admin/votes">投票管理</a>
-  <% if (user && user.role === 'super') { %>
-    <a href="/admin/students">学生账户管理</a>
-    <a href="/admin/admins">管理员账户管理</a>
-  <% } %>
-</div>
+<% var navActive = typeof active !== 'undefined' ? active : ''; %>
+<!-- 管理端导航：胶囊分段 + 主题切换，移动端横向滚动；菜单与权限可见性保持现状 -->
+<nav class="admin-nav" aria-label="管理端主导航">
+  <div class="admin-pills">
+    <a class="ap-item<%= navActive === 'home' ? ' active' : '' %>" href="/admin">后台首页</a>
+    <a class="ap-item<%= navActive === 'posts' ? ' active' : '' %>" href="/admin/posts">帖子管理</a>
+    <a class="ap-item<%= navActive === 'comments' ? ' active' : '' %>" href="/admin/comments">评论管理</a>
+    <a class="ap-item<%= navActive === 'featured' ? ' active' : '' %>" href="/admin/featured">精选管理</a>
+    <a class="ap-item<%= navActive === 'reports' ? ' active' : '' %>" href="/admin/reports">举报管理</a>
+    <a class="ap-item<%= navActive === 'letters' ? ' active' : '' %>" href="/admin/letters">私密信件</a>
+    <a class="ap-item<%= navActive === 'votes' ? ' active' : '' %>" href="/admin/votes">投票管理</a>
+    <% if (user && user.role === 'super') { %>
+      <a class="ap-item<%= navActive === 'students' ? ' active' : '' %>" href="/admin/students">学生账户管理</a>
+      <a class="ap-item<%= navActive === 'admins' ? ' active' : '' %>" href="/admin/admins">管理员账户管理</a>
+    <% } %>
+  </div>
+  <button type="button" class="ap-theme" id="themeToggle" aria-label="切换深色 / 浅色模式">
+    <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
+    <span class="theme-ic theme-dark"><%- icon('sun', 16) %></span>
+    <span class="theme-txt-light">深色</span>
+    <span class="theme-txt-dark">浅色</span>
+  </button>
+</nav>
 <% if (typeof backHref !== 'undefined' && backHref) { %>
-<div class="container"><a class="back-link" href="<%= backHref %>">← 返回</a></div>
+<div class="container admin-back"><a class="back-link" href="<%= backHref %>">← 返回</a></div>
 <% } %>

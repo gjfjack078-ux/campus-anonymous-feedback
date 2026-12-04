@@ -1,29 +1,82 @@
 <%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/admin-nav', { active: 'home' }) %>
 <div class="container">
-  <h1>管理后台</h1>
-  <p class="muted">当前登录：<%= user.username %>（<%= user.role === 'super' ? '顶级管理员' : '普通管理员' %>）</p>
-  <div class="card">
-    <h2>日常内容管理</h2>
-    <ul>
-      <li><a href="/admin/posts">帖子管理</a>（删除、收藏/取消收藏）</li>
-      <li><a href="/admin/comments">评论管理</a>（删除）</li>
-      <li><a href="/admin/featured">精选内容管理</a></li>
-      <li><a href="/admin/letters">私密信件管理</a>（查看/回复发给我的信件）</li>
-      <li><a href="/admin/votes">投票管理</a>（创建投票、查看统计）</li>
-    </ul>
-  </div>
-  <% if (user.role === 'super') { %>
-  <div class="card">
-    <h2>账户管理</h2>
-    <ul>
-      <li><a href="/admin/students">学生账户管理</a>（批量导入、重置密码）</li>
-      <li><a href="/admin/admins">管理员账户管理</a>（增加、停用）</li>
-    </ul>
-  </div>
-  <% } %>
-  <div class="card">
-    <p class="muted">后续阶段将加入：更多功能。</p>
-  </div>
+  <!-- 身份问候区：管理后台标题 + 当前登录身份 -->
+  <section class="admin-hero">
+    <h1 class="admin-hero-title">管理后台</h1>
+    <p class="admin-hero-sub">当前登录：<strong><%= user.username %></strong>（<%= user.role === 'super' ? '顶级管理员' : '普通管理员' %>）</p>
+  </section>
+
+  <section class="admin-modules">
+    <h2 class="admin-group-title">内容管理</h2>
+    <div class="admin-grid">
+      <a class="admin-card" href="/admin/posts">
+        <span class="ac-icon"><%- icon('book', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">帖子管理</span>
+          <span class="ac-desc">删除、收藏 / 取消收藏帖子</span>
+        </span>
+      </a>
+      <a class="admin-card" href="/admin/comments">
+        <span class="ac-icon"><%- icon('message', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">评论管理</span>
+          <span class="ac-desc">删除违规评论</span>
+        </span>
+      </a>
+      <a class="admin-card" href="/admin/featured">
+        <span class="ac-icon"><%- icon('star', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">精选管理</span>
+          <span class="ac-desc">管理精选内容</span>
+        </span>
+      </a>
+      <a class="admin-card" href="/admin/reports">
+        <span class="ac-icon"><%- icon('flag', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">举报管理</span>
+          <span class="ac-desc">处理学生举报</span>
+        </span>
+      </a>
+    </div>
+
+    <h2 class="admin-group-title">沟通与反馈</h2>
+    <div class="admin-grid">
+      <a class="admin-card" href="/admin/letters">
+        <span class="ac-icon"><%- icon('envelope', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">私密信件管理</span>
+          <span class="ac-desc">查看 / 回复发给我的信件</span>
+        </span>
+      </a>
+      <a class="admin-card" href="/admin/votes">
+        <span class="ac-icon"><%- icon('vote', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">投票管理</span>
+          <span class="ac-desc">创建投票、查看统计</span>
+        </span>
+      </a>
+    </div>
+
+    <% if (user.role === 'super') { %>
+    <h2 class="admin-group-title">账户管理</h2>
+    <div class="admin-grid">
+      <a class="admin-card" href="/admin/students">
+        <span class="ac-icon"><%- icon('user', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">学生账户管理</span>
+          <span class="ac-desc">批量导入、重置密码</span>
+        </span>
+      </a>
+      <a class="admin-card" href="/admin/admins">
+        <span class="ac-icon"><%- icon('lock', 22) %></span>
+        <span class="ac-body">
+          <span class="ac-title">管理员账户管理</span>
+          <span class="ac-desc">增加、停用管理员</span>
+        </span>
+      </a>
+    </div>
+    <% } %>
+  </section>
 </div>
 <%- include('partials/footer') %>

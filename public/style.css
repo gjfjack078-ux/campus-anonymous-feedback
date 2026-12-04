@@ -2418,6 +2418,91 @@ html[data-theme="dark"] .chip.cat-psy   { background: #3B3324; color: #E0B888; }
 html[data-theme="dark"] .chip.cat-life  { background: #17352c; color: #4fd6a8; }
 html[data-theme="dark"] .chip.cat-study { background: #1c2c4a; color: #6ea8ff; }
 
+/* ============================================================
+   ===== 管理端样板（第一阶段）：导航 / 首页 / 帖子管理 =====
+   前缀 .admin- / .ap- / .ac-，作用域独立，不污染学生端样式
+   ============================================================ */
+
+/* ---- 管理端导航：胶囊分段 + 主题切换 + 移动端横向滚动 ---- */
+.admin-nav {
+  max-width: 1080px; margin: 14px auto 4px; padding: 5px;
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 230, 224, 0.9);
+  border-radius: 16px; box-shadow: 0 2px 10px rgba(42, 74, 61, 0.05);
+}
+.admin-pills { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.ap-item {
+  display: inline-block; padding: 7px 15px; border-radius: 999px;
+  font-size: 14px; color: var(--text-muted); text-decoration: none;
+  white-space: nowrap; transition: background .15s, color .15s;
+}
+.ap-item:hover { color: var(--primary); background: rgba(53, 94, 77, 0.07); }
+.ap-item.active { background: var(--primary); color: #fff; font-weight: 500; }
+html[data-theme="dark"] .ap-item.active { color: #163024; }
+
+.ap-theme {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-muted); cursor: pointer;
+  font-size: 13px; font-family: inherit; line-height: 1;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.ap-theme:hover { color: var(--primary); border-color: var(--primary); }
+
+/* 管理端首页返回链接：与顶部胶囊保持同宽 */
+.admin-back { max-width: 1080px; }
+
+/* 移动端：胶囊横向滚动（内部滚动，不撑破页面），主题按钮仅留图标 */
+@media (max-width: 639px) {
+  .admin-nav { margin: 10px 12px 4px; border-radius: 14px; }
+  .admin-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .admin-pills::-webkit-scrollbar { display: none; }
+  .ap-item { font-size: 13px; padding: 6px 12px; }
+  .ap-theme { padding: 7px 10px; }
+  #themeToggle .theme-txt-light, #themeToggle .theme-txt-dark { display: none !important; }
+}
+
+/* ---- 管理端首页：入口卡片分组 ---- */
+.admin-hero { margin: 26px 0 22px; }
+.admin-hero-title { font-size: 28px; margin: 0 0 4px; font-weight: 700; font-family: var(--font-title); }
+.admin-hero-sub { font-size: 15px; color: var(--text-muted); margin: 0; }
+.admin-hero-sub strong { color: var(--text); font-weight: 600; }
+.admin-group-title {
+  font-size: 16px; font-weight: 600; font-family: var(--font-title);
+  color: var(--text); margin: 20px 0 10px;
+}
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.admin-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  box-shadow: var(--shadow); text-decoration: none;
+  transition: transform .18s, box-shadow .18s;
+}
+.admin-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.admin-card:active { transform: translateY(1px); }
+.ac-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 12px; flex: none;
+  background: var(--soft-bg); color: var(--primary);
+}
+.ac-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ac-title { font-weight: 600; font-size: 15px; color: var(--text); font-family: var(--font-title); }
+.ac-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+/* ---- 管理端帖子管理：卡片化表格 ---- */
+.admin-table-card { padding: 0; overflow: hidden; }
+.admin-table-card > .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin-table { min-width: 680px; }
+.admin-table th, .admin-table td { padding: 12px 14px; white-space: nowrap; }
+.admin-table td { vertical-align: middle; }
+.admin-table .admin-content-cell { max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+.admin-table .action-row { margin-top: 0; flex-wrap: nowrap; gap: 6px; }
+.admin-empty { text-align: center; padding: 44px 20px; color: var(--text-muted); }
+.admin-empty .muted { font-size: 14px; }
+
 
 /* ============================================================
    ===== 首页热帖榜（近 7 天 点赞+评论 Top3，金银铜序号） =====
