@@ -1056,4 +1056,46 @@
     });
     syncTpl();
   })();
+
+  /* ---------- 39. 我的页：区块折叠（状态记忆在本机；顶部统计卡锚点自动展开目标区块） ---------- */
+  (function () {
+    var sections = document.querySelectorAll('.me-section .me-sec-head');
+    if (!sections.length) return;
+    var KEY = 'student-me-folded';
+    var readFolded = function () {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+    };
+    var apply = function (sec, folded) {
+      var head = sec.querySelector('.me-sec-head');
+      sec.classList.toggle('folded', folded);
+      if (head) head.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    };
+    var folded = readFolded();
+    // 初始化：恢复上次的折叠状态；若 URL 带 #锚点，强制展开对应区块
+    var hash = decodeURIComponent(window.location.hash || '').slice(1);
+    sections.forEach(function (head) {
+      var sec = head.closest('.me-section');
+      var id = sec.id;
+      apply(sec, hash ? id !== hash : !!folded[id]);
+      head.addEventListener('click', function () {
+        var nowFolded = !sec.classList.contains('folded');
+        apply(sec, nowFolded);
+        folded = readFolded();
+        if (nowFolded) folded[id] = 1; else delete folded[id];
+        try { localStorage.setItem(KEY, JSON.stringify(folded)); } catch (e) { /* 存储不可用时仅本次生效 */ }
+      });
+    });
+    // 顶部统计卡点击锚点时，先展开目标区块再平滑滚动
+    document.querySelectorAll('.ms-item[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var target = document.getElementById((a.getAttribute('href') || '').slice(1));
+        if (target && target.classList.contains('folded')) {
+          apply(target, false);
+          folded = readFolded();
+          delete folded[target.id];
+          try { localStorage.setItem(KEY, JSON.stringify(folded)); } catch (e) { /* 忽略 */ }
+        }
+      });
+    });
+  })();
 })();

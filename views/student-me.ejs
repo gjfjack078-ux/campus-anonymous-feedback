@@ -26,9 +26,13 @@
     </div>
   </section>
 
-  <!-- 我的帖子 -->
+  <!-- 我的帖子（可折叠：点击标题收起/展开，状态记忆在本机） -->
   <section class="me-section reveal" id="my-posts">
-    <h2 class="latest-title"><%- icon('message', 18) %> 我的帖子</h2>
+    <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-posts-body">
+      <h2 class="latest-title"><%- icon('message', 18) %> 我的帖子<span class="title-count"><%= counts.posts %></span></h2>
+      <span class="me-sec-arrow" aria-hidden="true"><%- icon('chevron-right', 16) %></span>
+    </button>
+    <div class="me-sec-body" id="my-posts-body">
     <% if (myPosts.length === 0) { %>
       <div class="empty-state">
         <%- emptyArt('post') %>
@@ -40,11 +44,16 @@
         <%- include('partials/post-item', { p: p, showZone: true }) %>
       <% }) %>
     <% } %>
+    </div>
   </section>
 
-  <!-- 我的评论 -->
+  <!-- 我的评论（可折叠） -->
   <section class="me-section reveal" id="my-comments">
-    <h2 class="latest-title"><%- icon('message', 18) %> 我的评论</h2>
+    <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-comments-body">
+      <h2 class="latest-title"><%- icon('message', 18) %> 我的评论<span class="title-count"><%= counts.comments %></span></h2>
+      <span class="me-sec-arrow" aria-hidden="true"><%- icon('chevron-right', 16) %></span>
+    </button>
+    <div class="me-sec-body" id="my-comments-body">
     <% if (myComments.length === 0) { %>
       <p class="muted">还没有评论过帖子。</p>
     <% } else { %>
@@ -58,10 +67,16 @@
         <% }) %>
       </div>
     <% } %>
+    </div>
   </section>
-  <!-- 我赞过的 -->
+
+  <!-- 我赞过的（可折叠） -->
   <section class="me-section reveal" id="my-liked">
-    <h2 class="latest-title"><%- icon('star', 18) %> 我赞过的</h2>
+    <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-liked-body">
+      <h2 class="latest-title"><%- icon('star', 18) %> 我赞过的<span class="title-count"><%= myLiked.length %></span></h2>
+      <span class="me-sec-arrow" aria-hidden="true"><%- icon('chevron-right', 16) %></span>
+    </button>
+    <div class="me-sec-body" id="my-liked-body">
     <% if (myLiked.length === 0) { %>
       <p class="muted">还没有点赞过帖子。</p>
     <% } else { %>
@@ -74,11 +89,16 @@
         <% }) %>
       </div>
     <% } %>
+    </div>
   </section>
 
-  <!-- 我关注的话题（可取消关注） -->
+  <!-- 我关注的话题（可折叠，可取消关注） -->
   <section class="me-section reveal" id="my-follows">
-    <h2 class="latest-title"><%- icon('star', 18) %> 我关注的话题</h2>
+    <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-follows-body">
+      <h2 class="latest-title"><%- icon('star', 18) %> 我关注的话题<span class="title-count"><%= followedTopics.length %></span></h2>
+      <span class="me-sec-arrow" aria-hidden="true"><%- icon('chevron-right', 16) %></span>
+    </button>
+    <div class="me-sec-body" id="my-follows-body">
     <% if (followedTopics.length === 0) { %>
       <p class="muted">还没有关注话题，去 <a href="/student/topics">话题广场</a> 看看。</p>
     <% } else { %>
@@ -94,13 +114,19 @@
         <% }) %>
       </div>
     <% } %>
+    </div>
   </section>
 
-  <!-- 浏览历史：localStorage 最近 20 条，由 main.js 在本页渲染 -->
+  <!-- 浏览历史（可折叠）：localStorage 最近 20 条，由 main.js 在本页渲染 -->
   <section class="me-section reveal" id="my-viewed">
-    <h2 class="latest-title"><%- icon('book', 18) %> 浏览历史</h2>
-    <div class="me-comments" id="viewedList"><p class="muted" id="viewedEmpty">暂无浏览记录，去逛逛帖子吧。</p></div>
-    <button type="button" class="btn btn-ghost" id="viewedClear" hidden style="margin-top: 8px;">清空浏览记录</button>
+    <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-viewed-body">
+      <h2 class="latest-title"><%- icon('book', 18) %> 浏览历史</h2>
+      <span class="me-sec-arrow" aria-hidden="true"><%- icon('chevron-right', 16) %></span>
+    </button>
+    <div class="me-sec-body" id="my-viewed-body">
+      <div class="me-comments" id="viewedList"><p class="muted" id="viewedEmpty">暂无浏览记录，去逛逛帖子吧。</p></div>
+      <button type="button" class="btn btn-ghost" id="viewedClear" hidden style="margin-top: 8px;">清空浏览记录</button>
+    </div>
   </section>
 </div>
 <%- include('partials/footer') %>
