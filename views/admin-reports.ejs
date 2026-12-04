@@ -1,12 +1,17 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'reports' }) %>
 <div class="container">
-  <h1>举报管理</h1>
+  <div class="page-title">
+    <h1>举报管理</h1>
+    <span class="title-count">共 <%= reports.length %> 条</span>
+  </div>
 
   <% if (reports.length === 0) { %>
-    <div class="card empty-state">
-      <div class="empty-icon">🛡️</div>
-      <p>暂无举报。</p>
+    <div class="card">
+      <div class="admin-empty">
+        <%- emptyArt('flag') %>
+        <p class="muted">暂无举报。</p>
+      </div>
     </div>
   <% } %>
 

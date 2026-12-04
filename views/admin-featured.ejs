@@ -1,34 +1,43 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'featured' }) %>
 <div class="container">
-  <h1>精选内容管理</h1>
+  <div class="page-title">
+    <h1>精选内容管理</h1>
+    <span class="title-count">共 <%= featured.length %> 篇</span>
+  </div>
 
-  <div class="card">
-    <h2>精选帖子（共 <%= featured.length %> 篇）</h2>
+  <div class="card admin-table-card">
     <% if (featured.length === 0) { %>
-      <p class="muted">暂无精选帖子。可前往「帖子管理」收藏有价值的内容。</p>
+      <div class="admin-empty">
+        <%- emptyArt('star') %>
+        <p class="muted">暂无精选帖子。可前往「帖子管理」收藏有价值的内容。</p>
+      </div>
     <% } else { %>
-      <table class="table">
-        <thead>
-          <tr><th>区域</th><th>作者</th><th>内容</th><th>操作</th></tr>
-        </thead>
-        <tbody>
-          <% featured.forEach(function(p) { %>
-          <tr>
-            <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
-            <td><%= p.display_name %></td>
-            <td><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
-            <td>
-              <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
-              <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')" style="display:inline;">
-                <input type="hidden" name="redirect" value="/admin/featured">
-                <button type="submit" class="btn-sm">取消收藏</button>
-              </form>
-            </td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="table admin-table">
+          <thead>
+            <tr><th>区域</th><th>作者</th><th>内容</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% featured.forEach(function(p) { %>
+            <tr>
+              <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
+              <td><%= p.display_name %></td>
+              <td class="admin-content-cell"><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td>
+                <div class="action-row">
+                  <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
+                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" onsubmit="return confirm('确认取消收藏该帖子？')">
+                    <input type="hidden" name="redirect" value="/admin/featured">
+                    <button type="submit" class="btn-sm">取消收藏</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
     <% } %>
   </div>
 </div>

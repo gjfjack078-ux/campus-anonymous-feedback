@@ -1,37 +1,46 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/admin-nav', { active: 'comments' }) %>
 <div class="container">
-  <h1>评论管理</h1>
+  <div class="page-title">
+    <h1>评论管理</h1>
+    <span class="title-count">共 <%= comments.length %> 条</span>
+  </div>
 
-  <div class="card">
-    <h2>全部评论（共 <%= comments.length %> 条）</h2>
+  <div class="card admin-table-card">
     <% if (comments.length === 0) { %>
-      <p class="muted">暂无评论。</p>
+      <div class="admin-empty">
+        <%- emptyArt('chat') %>
+        <p class="muted">暂无评论。</p>
+      </div>
     <% } else { %>
-      <table class="table">
-        <thead>
-          <tr><th>所在区域</th><th>评论者</th><th>内容</th><th>时间</th><th>操作</th></tr>
-        </thead>
-        <tbody>
-          <% comments.forEach(function(c) { %>
-          <tr>
-            <td><span class="badge badge-zone"><%= c.post_zone === 'study' ? '学习' : '生活' %></span></td>
-            <td>
-              <%= c.display_name %>
-              <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
-            </td>
-            <td><%= c.content.length > 60 ? c.content.slice(0, 60) + '…' : c.content %></td>
-            <td><span class="muted"><%= c.created_at %></span></td>
-            <td>
-              <form method="POST" action="/admin/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')">
-                <input type="hidden" name="redirect" value="/admin/comments">
-                <button type="submit" class="btn-sm">删除</button>
-              </form>
-            </td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="table admin-table">
+          <thead>
+            <tr><th>所在区域</th><th>评论者</th><th>内容</th><th>时间</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            <% comments.forEach(function(c) { %>
+            <tr>
+              <td><span class="badge badge-zone"><%= c.post_zone === 'study' ? '学习' : '生活' %></span></td>
+              <td>
+                <%= c.display_name %>
+                <% if (c.is_admin_reply) { %> <span class="badge badge-admin">管理员</span><% } %>
+              </td>
+              <td class="admin-content-cell"><%= c.content.length > 60 ? c.content.slice(0, 60) + '…' : c.content %></td>
+              <td><span class="muted"><%= c.created_at %></span></td>
+              <td>
+                <div class="action-row">
+                  <form method="POST" action="/admin/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')">
+                    <input type="hidden" name="redirect" value="/admin/comments">
+                    <button type="submit" class="btn-sm danger">删除</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
     <% } %>
   </div>
 </div>

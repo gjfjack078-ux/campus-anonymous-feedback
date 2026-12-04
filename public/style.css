@@ -2562,6 +2562,12 @@ html[data-theme="dark"] .ap-theme:hover {
 .admin-empty { text-align: center; padding: 44px 20px; color: var(--text-muted); }
 .admin-empty .muted { font-size: 14px; }
 
+/* ---- 管理端通用页（列表 / 详情 / 账户）：作用域内共享修正 ---- */
+/* 页面标题行内的主按钮不再占满整行（.btn-primary 全局为 100% 宽） */
+.admin-scope .btn-primary { width: auto; }
+/* 宽表在 375px 下仅容器内部横向滚动，页面本身不溢出 */
+.admin-scope .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 
 /* ============================================================
    ===== 首页热帖榜（近 7 天 点赞+评论 Top3，金银铜序号） =====
