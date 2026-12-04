@@ -98,6 +98,30 @@
     </div>
   </section>
 
+  <!-- 我关注的话题：新帖数前 3 + 关注话题最新帖子（跨话题去重）；无关注时给引导 -->
+  <section class="follow-col reveal" id="followed">
+    <div class="ht-head">
+      <h2 class="latest-title"><%- icon('star', 18) %> 我关注的话题</h2>
+      <a class="ht-all" href="/student/topics">话题广场 <%- icon('chevron-right', 14) %></a>
+    </div>
+    <% if (followedTopics.length === 0) { %>
+      <p class="muted">还没有关注任何话题。去话题广场点「+ 关注」，新帖动态就会汇总在这里。</p>
+    <% } else { %>
+      <div class="ht-row">
+        <% followedTopics.forEach(function(t) { %>
+          <a class="tag-chip ht-chip" href="/student/tag/<%= encodeURIComponent(t.name) %>">#<%= t.name %><span class="ht-count"><%= t.newCount > 0 ? '+' + t.newCount + ' 新帖' : '暂无新帖' %></span></a>
+        <% }) %>
+      </div>
+      <% if (followedLatest.length > 0) { %>
+      <div class="post-list follow-latest">
+        <% followedLatest.forEach(function(p) { %>
+          <%- include('partials/post-item', { p: p, showZone: true }) %>
+        <% }) %>
+      </div>
+      <% } %>
+    <% } %>
+  </section>
+
   <% if (hotPosts.length > 0) { %>
   <!-- 本周热帖：近 7 天点赞 + 评论最多的 3 篇（金银铜序号） -->
   <section class="hot-col reveal" id="hot">

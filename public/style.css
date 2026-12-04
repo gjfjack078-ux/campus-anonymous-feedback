@@ -2794,3 +2794,43 @@ html[data-theme="dark"] .compose-guide { background: rgba(140, 199, 168, 0.08); 
 .ann-field-label { font-size: 13px; color: var(--text-muted); }
 .ann-field input, .ann-field textarea { width: 100%; }
 
+
+/* ============================================================
+   ===== 关注话题 + 相似帖子 =====
+   ============================================================ */
+/* 关注按钮（话题广场卡片 / 标签页标题 / 我的页取消关注共用） */
+.follow-inline-form { margin-left: auto; }
+.follow-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+  font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 12px;
+  cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+}
+.follow-btn:hover { border-color: var(--primary); color: var(--primary); }
+.follow-btn.on { background: rgba(53, 94, 77, 0.09); border-color: transparent; color: var(--primary); }
+html[data-theme="dark"] .follow-btn.on { background: rgba(140, 199, 168, 0.14); color: #8CC7A8; }
+
+/* 话题广场：卡片 + 关注按钮的纵向组合 */
+.topic-card-wrap { display: flex; flex-direction: column; gap: 6px; }
+.topic-card-wrap .topic-card { flex: 1; }
+
+/* 首页：我关注的话题区块 */
+.follow-col {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(42, 74, 61, 0.05);
+}
+.follow-col .muted { font-size: 13px; margin: 4px 0 0; }
+.follow-latest { margin-top: 12px; }
+
+/* 我的页：关注话题行（话题名 + 新帖数 + 取消关注） */
+.follow-me-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.follow-me-row .mc-content { flex: 1; min-width: 0; }
+.follow-new-cnt { font-size: 12px; color: var(--primary); margin-left: 8px; }
+html[data-theme="dark"] .follow-new-cnt { color: #8CC7A8; }
+
+/* 帖子详情：相似帖子区块 */
+.similar-col {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-top: 18px; box-shadow: 0 2px 10px rgba(42, 74, 61, 0.05);
+}
+.similar-col .post-list { margin-top: 8px; }
+

@@ -172,6 +172,17 @@ CREATE TABLE IF NOT EXISTS announcements (
   FOREIGN KEY (created_by_admin_id) REFERENCES admins(id)
 );
 
+-- 话题关注（学生关注话题，首页「与我有关」按关注后新帖数汇总；一人最多 50 个）
+CREATE TABLE IF NOT EXISTS topic_follows (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  topic TEXT NOT NULL,                      -- 话题名（1-12 字，关注时已规范化）
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE(user_id, topic),
+  FOREIGN KEY (user_id) REFERENCES students(id)
+);
+CREATE INDEX IF NOT EXISTS idx_topic_follows_topic ON topic_follows(topic);
+
 -- 评论图片（一个评论可有多张）
 CREATE TABLE IF NOT EXISTS comment_images (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

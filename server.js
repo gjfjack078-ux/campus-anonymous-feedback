@@ -67,6 +67,67 @@ function hotTopics(days, limit, zone) {
     .slice(0, limit);
 }
 
+// ===== 话题关注 =====
+// 规范化话题名：trim、去开头 #、限 1-12 字；非法返回空串
+function normalizeTopic(name) {
+  const t = str(name).replace(/^#+/, '');
+  return t && t.length <= 12 ? t : '';
+}
+
+// 标签整词匹配的 LIKE 参数（配合 (' ' || tags || ' ') LIKE ? ESCAPE '\' 使用）
+function topicLikeParam(topic) {
+  return '% ' + topic.replace(/[\\%_]/g, (m) => '\\' + m) + ' %';
+}
+
+// 用户已关注的话题名列表（按关注时间倒序）
+function followedTopicNames(userId) {
+  return db.prepare('SELECT topic FROM topic_follows WHERE user_id = ? ORDER BY id DESC').all(userId).map(r => r.topic);
+}
+
+// 关注话题统计：每个话题的关注后新帖数（未删除且整词命中该标签），按新帖数降序。
+// 用 >= 比较：SQLite 时间戳为秒级精度，同一秒内「关注后立刻发的帖」也应计入新帖。
+function followStats(userId) {
+  return followedTopicNames(userId).map(t => ({
+    name: t,
+    newCount: db.prepare(`
+      SELECT COUNT(*) AS c FROM posts p
+      WHERE p.deleted_at IS NULL
+        AND p.created_at >= (SELECT created_at FROM topic_follows tf WHERE tf.user_id = ? AND tf.topic = ?)
+        AND (' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'
+    `).get(userId, t, topicLikeParam(t)).c
+  })).sort((a, b) => b.newCount - a.newCount || a.name.localeCompare(b.name, 'zh'));
+}
+
+// 相似帖子：优先共享话题，不足补同类型，再不足补同分区；排除当前帖，
+// 按点赞+评论热度降序；只取标题/标签等展示字段，不含作者身份信息。
+function similarPosts(post, limit) {
+  const select = `
+    SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+      (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
+    FROM posts p
+    WHERE p.id != ? AND p.deleted_at IS NULL`;
+  const hot = 'ORDER BY (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) + (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) DESC, p.id DESC LIMIT 9';
+  const seen = new Set();
+  const result = [];
+  const push = (rows) => rows.forEach(r => {
+    if (!seen.has(r.id) && result.length < limit) { seen.add(r.id); result.push(r); }
+  });
+  const tags = String(post.tags || '').split(/\s+/).filter(Boolean);
+  if (tags.length) {
+    const ors = tags.map(() => `(' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'`).join(' OR ');
+    push(db.prepare(`${select} AND (${ors}) ${hot}`).all(post.id, ...tags.map(topicLikeParam)));
+  }
+  if (result.length < limit && post.post_type) {
+    push(db.prepare(`${select} AND p.post_type = ? ${hot}`).all(post.id, post.post_type));
+  }
+  if (result.length < limit) {
+    push(db.prepare(`${select} AND p.zone = ? ${hot}`).all(post.id, post.zone));
+  }
+  return result;
+}
+
 // 当前服务器本地时间，格式 YYYY-MM-DD HH:MM:SS（与投票时间一致，便于字符串比较）
 function nowStr() {
   const d = new Date();
@@ -436,9 +497,29 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   const homeTopics = hotTopics(30, 8);
   // 站内公告：置顶优先，最多展示 3 条（独立表，不参与帖子列表排序）
   const announcements = db.prepare('SELECT id, title, content, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+  // 关注话题：按关注后新帖数取前 3；关注话题最新 3 条（跨话题去重）
+  const followNames = followedTopicNames(req.session.user.id);
+  const allFollowStats = followStats(req.session.user.id);
+  const followedTopics = allFollowStats.slice(0, 3);
+  let followedLatest = [];
+  if (followNames.length) {
+    const ors = followNames.map(() => `(' ' || IFNULL(p.tags, '') || ' ') LIKE ? ESCAPE '\\'`).join(' OR ');
+    const rows = db.prepare(`
+      SELECT p.id, p.zone, p.title, p.post_type, p.help_status, p.content, p.display_name, p.tags, p.created_at,
+        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+        (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id) AS like_count,
+        (SELECT file_path FROM post_images i WHERE i.post_id = p.id ORDER BY i.id LIMIT 1) AS first_image
+      FROM posts p
+      WHERE p.deleted_at IS NULL AND (${ors})
+      ORDER BY p.id DESC LIMIT 10
+    `).all(...followNames.map(topicLikeParam));
+    const seen = new Set();
+    followedLatest = rows.filter(r => (seen.has(r.id) ? false : (seen.add(r.id), true))).slice(0, 3);
+  }
   res.render('student-home', {
     user: req.session.user, title: '平台首页', unreadLetters, activeVotes,
     latestPosts, myLetters, hotPosts, homeTopics, announcements,
+    followedTopics, followedLatest,
     todayStudy, todayLife, latestStudy, latestLife,
     featuredCount, latestFeatured, favoriteCount
   });
@@ -629,6 +710,8 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   res.render('tag-list', {
     user: req.session.user, title: '#' + name, tagName: name, posts, total, backHref: '/student',
     filters: { zone, time: str(req.query.time), image: str(req.query.image), type: str(req.query.type) },
+    isFollowing: followedTopicNames(req.session.user.id).includes(name),
+    currentUrl: req.originalUrl,
     page, hasMore
   });
 });
@@ -645,8 +728,26 @@ app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) =>
   const moreTopics = hot.filter(t => !presetNames.has(t.name)).slice(0, 24);
   res.render('topics', {
     user: req.session.user, title: '话题广场', backHref: '/student',
-    studyTopics: withCount(studyNames), lifeTopics: withCount(lifeNames), moreTopics
+    studyTopics: withCount(studyNames), lifeTopics: withCount(lifeNames), moreTopics,
+    followedSet: followedTopicNames(req.session.user.id)
   });
+});
+
+// 关注 / 取消关注话题（单用户上限 50 个；redirect 隐藏字段安全回跳）
+app.post('/student/topics/:name/follow', requireStudent, requirePasswordChanged, (req, res) => {
+  const name = normalizeTopic(req.params.name);
+  if (name) {
+    const uid = req.session.user.id;
+    const cnt = db.prepare('SELECT COUNT(*) AS c FROM topic_follows WHERE user_id = ?').get(uid).c;
+    if (cnt < 50) db.prepare('INSERT OR IGNORE INTO topic_follows (user_id, topic) VALUES (?, ?)').run(uid, name);
+  }
+  res.redirect(safeRedirect(req.body.redirect, '/student/topics'));
+});
+
+app.post('/student/topics/:name/unfollow', requireStudent, requirePasswordChanged, (req, res) => {
+  const name = normalizeTopic(req.params.name);
+  if (name) db.prepare('DELETE FROM topic_follows WHERE user_id = ? AND topic = ?').run(req.session.user.id, name);
+  res.redirect(safeRedirect(req.body.redirect, '/student/topics'));
 });
 
 // 发布帖子页
@@ -710,7 +811,9 @@ app.get('/student/posts/:id', requireStudent, requirePasswordChanged, (req, res)
   const id = parseInt(req.params.id, 10);
   const detail = buildPostDetail(id, req.session.user);
   if (!detail) return res.status(404).send('帖子不存在');
-  res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, error: null, backHref: '/student/zone/' + detail.post.zone });
+  // 相似帖子：最多 3 条，优先共享话题 → 同类型 → 同分区（不含作者身份信息）
+  detail.similarPosts = similarPosts(detail.post, 3);
+  res.render('post-detail', { user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner, comments: detail.comments, similarPosts: detail.similarPosts, error: null, backHref: '/student/zone/' + detail.post.zone });
 });
 
 // 求助帖作者切换「已解决」状态（仅作者本人可操作，仅 help 类型；可来回切换便于误操作撤销）
@@ -1070,7 +1173,7 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
     WHERE l.user_id = ? AND p.deleted_at IS NULL
     ORDER BY l.id DESC LIMIT 10
   `).all(uid);
-  res.render('student-me', { user: req.session.user, title: '我的', myPosts, myComments, myLiked, counts, backHref: '/student' });
+  res.render('student-me', { user: req.session.user, title: '我的', myPosts, myComments, myLiked, followedTopics: followStats(req.session.user.id), counts, backHref: '/student' });
 });
 
 // ===== 管理员端首页 =====

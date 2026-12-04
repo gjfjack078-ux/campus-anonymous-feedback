@@ -11,10 +11,16 @@
     <h2 class="ts-title"><%- icon('book', 18) %> 学习区话题</h2>
     <div class="topic-grid">
       <% studyTopics.forEach(function(t) { %>
+      <div class="topic-card-wrap">
         <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>">
           <span class="tc-name">#<%= t.name %></span>
           <span class="tc-count"><%= t.count %> 帖</span>
         </a>
+        <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= followedSet.indexOf(t.name) > -1 ? 'unfollow' : 'follow' %>">
+          <input type="hidden" name="redirect" value="/student/topics">
+          <button type="submit" class="follow-btn<%= followedSet.indexOf(t.name) > -1 ? ' on' : '' %>"><%= followedSet.indexOf(t.name) > -1 ? '已关注' : '+ 关注' %></button>
+        </form>
+      </div>
       <% }) %>
     </div>
   </section>
@@ -23,10 +29,16 @@
     <h2 class="ts-title"><%- icon('leaf', 18) %> 生活区话题</h2>
     <div class="topic-grid">
       <% lifeTopics.forEach(function(t) { %>
+      <div class="topic-card-wrap">
         <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>">
           <span class="tc-name">#<%= t.name %></span>
           <span class="tc-count"><%= t.count %> 帖</span>
         </a>
+        <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= followedSet.indexOf(t.name) > -1 ? 'unfollow' : 'follow' %>">
+          <input type="hidden" name="redirect" value="/student/topics">
+          <button type="submit" class="follow-btn<%= followedSet.indexOf(t.name) > -1 ? ' on' : '' %>"><%= followedSet.indexOf(t.name) > -1 ? '已关注' : '+ 关注' %></button>
+        </form>
+      </div>
       <% }) %>
     </div>
   </section>
@@ -36,10 +48,16 @@
     <h2 class="ts-title"><%- icon('flame', 18) %> 更多热门话题</h2>
     <div class="topic-grid">
       <% moreTopics.forEach(function(t) { %>
+      <div class="topic-card-wrap">
         <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>">
           <span class="tc-name">#<%= t.name %></span>
           <span class="tc-count"><%= t.count %> 帖</span>
         </a>
+        <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= followedSet.indexOf(t.name) > -1 ? 'unfollow' : 'follow' %>">
+          <input type="hidden" name="redirect" value="/student/topics">
+          <button type="submit" class="follow-btn<%= followedSet.indexOf(t.name) > -1 ? ' on' : '' %>"><%= followedSet.indexOf(t.name) > -1 ? '已关注' : '+ 关注' %></button>
+        </form>
+      </div>
       <% }) %>
     </div>
   </section>

@@ -130,6 +130,18 @@
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发表评论</button>
     </form>
   </section>
+
+  <% if (similarPosts && similarPosts.length > 0) { %>
+  <!-- 相似帖子：优先共享话题 → 同类型 → 同分区，按点赞+评论热度（无结果整块不渲染） -->
+  <section class="similar-col reveal" id="similar-posts">
+    <h2 class="latest-title"><%- icon('flame', 18) %> 相似帖子</h2>
+    <div class="post-list">
+      <% similarPosts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true }) %>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
 </div>
 
 <!-- 举报原因选择模态框 -->

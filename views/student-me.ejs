@@ -76,6 +76,26 @@
     <% } %>
   </section>
 
+  <!-- 我关注的话题（可取消关注） -->
+  <section class="me-section reveal" id="my-follows">
+    <h2 class="latest-title"><%- icon('star', 18) %> 我关注的话题</h2>
+    <% if (followedTopics.length === 0) { %>
+      <p class="muted">还没有关注话题，去 <a href="/student/topics">话题广场</a> 看看。</p>
+    <% } else { %>
+      <div class="me-comments">
+        <% followedTopics.forEach(function(t) { %>
+        <div class="mc-item follow-me-row">
+          <a class="mc-content" href="/student/tag/<%= encodeURIComponent(t.name) %>">#<%= t.name %><span class="follow-new-cnt"><%= t.newCount > 0 ? t.newCount + ' 条新帖' : '' %></span></a>
+          <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/unfollow">
+            <input type="hidden" name="redirect" value="/student/me">
+            <button type="submit" class="btn btn-ghost btn-sm follow-btn<%= '' %>">取消关注</button>
+          </form>
+        </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
   <!-- 浏览历史：localStorage 最近 20 条，由 main.js 在本页渲染 -->
   <section class="me-section reveal" id="my-viewed">
     <h2 class="latest-title"><%- icon('book', 18) %> 浏览历史</h2>
