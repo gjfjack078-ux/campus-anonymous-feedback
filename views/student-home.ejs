@@ -103,6 +103,21 @@
   </section>
   <% } %>
 
+  <% if (homeTopics.length > 0) { %>
+  <!-- 热门话题：近 30 天标签按帖子数排序（只聚合标签，不含作者信息） -->
+  <section class="home-topics reveal">
+    <div class="ht-head">
+      <h2 class="latest-title"><%- icon('flame', 18) %> 热门话题</h2>
+      <a class="ht-all" href="/student/topics">全部话题 <%- icon('chevron-right', 14) %></a>
+    </div>
+    <div class="ht-row">
+      <% homeTopics.forEach(function(t) { %>
+        <a class="tag-chip ht-chip" href="/student/tag/<%= encodeURIComponent(t.name) %>">#<%= t.name %><span class="ht-count"><%= t.count %> 帖</span></a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
   <!-- 最新动态：左最新帖子 / 右我的信件（有内容才渲染对应栏目，空数据不保留空白容器） -->
   <% if (latestPosts.length > 0 || myLetters.length > 0) { %>
   <section class="latest-grid">

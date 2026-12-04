@@ -18,8 +18,15 @@
       <input type="text" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
       <label>内容</label>
       <textarea name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
-      <label>话题（可选）</label>
-      <input type="text" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　空格分隔，最多 5 个">
+      <label>话题（可选，最多 5 个）</label>
+      <div class="topic-chip-row" id="zoneTopics">
+        <% Object.keys(zoneTopics).forEach(function(z) { %>
+          <% zoneTopics[z].forEach(function(t) { %>
+            <button type="button" class="topic-chip" data-zone="<%= z %>" data-tag="<%= t %>">#<%= t %></button>
+          <% }) %>
+        <% }) %>
+      </div>
+      <input type="text" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　点选上方话题或自由输入">
       <label>添加图片（可选，最多 9 张）</label>
       <input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">

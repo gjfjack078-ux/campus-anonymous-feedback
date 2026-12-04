@@ -907,4 +907,44 @@
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
   })();
+
+  /* ---------- 34. 发帖页：预设话题点选（写入/移出输入框，跟随分区切换，最多 5 个） ---------- */
+  (function () {
+    var tagsInput = document.querySelector('input[name="tags"]');
+    var chipWrap = document.getElementById('zoneTopics');
+    if (!tagsInput || !chipWrap) return;
+    var parsed = function () {
+      return tagsInput.value.split(/\s+/).map(function (s) { return s.replace(/^#+/, ''); }).filter(Boolean);
+    };
+    function syncChips() {
+      var checked = document.querySelector('input[name="zone"]:checked');
+      var z = checked ? checked.value : 'study';
+      var cur = parsed();
+      chipWrap.querySelectorAll('.topic-chip').forEach(function (c) {
+        c.hidden = c.getAttribute('data-zone') !== z;
+        c.classList.toggle('on', cur.indexOf(c.getAttribute('data-tag')) > -1);
+      });
+    }
+    chipWrap.addEventListener('click', function (e) {
+      var chip = e.target.closest('.topic-chip');
+      if (!chip) return;
+      e.preventDefault();
+      var name = chip.getAttribute('data-tag');
+      var cur = parsed();
+      var i = cur.indexOf(name);
+      if (i > -1) {
+        cur.splice(i, 1);
+      } else {
+        if (cur.length >= 5) { showToast('最多添加 5 个话题'); return; }
+        cur.push(name);
+      }
+      tagsInput.value = cur.map(function (n) { return '#' + n; }).join(' ');
+      syncChips();
+    });
+    tagsInput.addEventListener('input', syncChips);
+    document.querySelectorAll('input[name="zone"]').forEach(function (r) {
+      r.addEventListener('change', syncChips);
+    });
+    syncChips();
+  })();
 })();

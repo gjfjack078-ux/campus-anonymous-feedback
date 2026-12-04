@@ -19,6 +19,12 @@ const INITIAL_PASSWORD = '123456';
 // 交流区名称映射
 const ZONE_NAMES = { study: '学习交流区', life: '生活交流区' };
 
+// 各分区预设话题（发帖页可点选辅助输入，也支持自由输入；不限制帖子必须用预设话题）
+const ZONE_TOPICS = {
+  study: ['选课', '考试', '考研', '竞赛', '资料', '自习', '转专业'],
+  life: ['食堂', '宿舍', '社团', '兼职', '二手', '失物招领', '情感', '求助']
+};
+
 // 私密信件类别
 const LETTER_CATEGORIES = ['心理', '生活权益', '学习方面', '其他'];
 const LETTER_CONTENT_MAX = 1000; // 信件正文/回复长度上限（字）
@@ -41,6 +47,23 @@ function parseTags(input) {
     tags.push(name);
   });
   return tags.slice(0, 5).join(' ');
+}
+
+// 统计近 N 天未删除帖子的标签热度：返回 [{ name, count }] 按数量降序。
+// 只聚合 tags 字段本身，不查询作者身份，匿名信息不会出现在结果里。
+function hotTopics(days, limit) {
+  const rows = db.prepare(
+    `SELECT IFNULL(tags, '') AS tags FROM posts
+     WHERE deleted_at IS NULL AND created_at >= datetime('now', 'localtime', '-${days} day')`
+  ).all();
+  const counter = {};
+  rows.forEach(function (r) {
+    String(r.tags).split(/\s+/).forEach(function (t) { if (t) counter[t] = (counter[t] || 0) + 1; });
+  });
+  return Object.keys(counter)
+    .map(name => ({ name, count: counter[name] }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh'))
+    .slice(0, limit);
 }
 
 // 当前服务器本地时间，格式 YYYY-MM-DD HH:MM:SS（与投票时间一致，便于字符串比较）
@@ -408,9 +431,11 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
     WHERE p.deleted_at IS NULL ORDER BY f.id DESC LIMIT 1
   `).get();
   const favoriteCount = db.prepare('SELECT COUNT(*) AS c FROM post_favorites WHERE user_id = ?').get(req.session.user.id).c;
+  // 热门话题：近 30 天标签按帖子数取前 8（首页展示）
+  const homeTopics = hotTopics(30, 8);
   res.render('student-home', {
     user: req.session.user, title: '平台首页', unreadLetters, activeVotes,
-    latestPosts, myLetters, hotPosts,
+    latestPosts, myLetters, hotPosts, homeTopics,
     todayStudy, todayLife, latestStudy, latestLife,
     featuredCount, latestFeatured, favoriteCount
   });
@@ -526,10 +551,24 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   });
 });
 
+// 话题广场：预设话题 + 近 30 天热门话题（按帖子数排序，点击进聚合页）
+app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) => {
+  const hot = hotTopics(30, 200);
+  const countMap = {};
+  hot.forEach(t => { countMap[t.name] = t.count; });
+  const withCount = (names) => names.map(n => ({ name: n, count: countMap[n] || 0 }));
+  const presetNames = new Set([].concat(ZONE_TOPICS.study, ZONE_TOPICS.life));
+  const moreTopics = hot.filter(t => !presetNames.has(t.name)).slice(0, 24);
+  res.render('topics', {
+    user: req.session.user, title: '话题广场', backHref: '/student',
+    studyTopics: withCount(ZONE_TOPICS.study), lifeTopics: withCount(ZONE_TOPICS.life), moreTopics
+  });
+});
+
 // 发布帖子页
 app.get('/student/posts/new', requireStudent, requirePasswordChanged, (req, res) => {
   const zone = req.query.zone === 'life' ? 'life' : 'study';
-  res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: null, values: { title: '', content: '', tags: '' }, backHref: '/student/zone/' + zone });
+  res.render('create-post', { user: req.session.user, title: '发布帖子', zone, error: null, values: { title: '', content: '', tags: '' }, zoneTopics: ZONE_TOPICS, backHref: '/student/zone/' + zone });
 });
 
 // 创建帖子（支持最多 9 张图片）
@@ -541,7 +580,7 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   // 校验失败时回显用户已输入的内容，避免重填
   const values = { title, content, tags: str(req.body.tags) };
   const renderError = (msg, z) => res.render('create-post', {
-    user: req.session.user, title: '发布帖子', zone: z, error: msg, values, backHref: '/student/zone/' + z
+    user: req.session.user, title: '发布帖子', zone: z, error: msg, values, zoneTopics: ZONE_TOPICS, backHref: '/student/zone/' + z
   });
 
   if (zone !== 'study' && zone !== 'life') {
