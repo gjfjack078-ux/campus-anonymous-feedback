@@ -1178,10 +1178,11 @@ body.page-leaving .auth-wrap {
 .zs-item {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px;
   border-radius: 999px; font-size: 14px; color: var(--text-muted); text-decoration: none;
-  transition: background .15s, color .15s; white-space: nowrap; flex: none;
+  transition: background .18s, color .18s, transform .18s, box-shadow .18s; white-space: nowrap; flex: none;
 }
-.zs-item:hover { color: var(--primary); background: rgba(53, 94, 77, 0.07); }
-.zs-item.on { background: var(--primary); color: #fff; font-weight: 500; }
+.zs-item:hover { color: var(--primary); background: rgba(53, 94, 77, 0.09); transform: translateY(-1px); }
+.zs-item:active { transform: translateY(1px) scale(.98); }
+.zs-item.on { background: var(--primary); color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(53, 94, 77, .2); }
 
 /* ---- 统一入场动画：淡入 + 上浮 12px / 350ms ---- */
 .reveal { animation: fade-up .35s cubic-bezier(.22,.61,.36,1) both; }
@@ -3177,6 +3178,7 @@ body.echo-home {
 .echo-home-intro { grid-area: intro; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .echo-home .ig-right { grid-area: topics; }
 .echo-home .ig-feed { grid-area: feed; min-width: 0; }
+.echo-zone .zone-feed { grid-area: feed; min-width: 0; }
 .ig-followed-list { max-height: 288px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 #my-followed-topics { scroll-margin-top: 64px; }
 #my-followed-topics .ig-side-more { white-space: nowrap; }
@@ -3449,6 +3451,14 @@ img[data-lightbox]:focus-visible { outline: 2px solid var(--primary); outline-of
   .echo-home .ig-shell { grid-template-columns: 196px minmax(0, 1fr); }
   .echo-home .ig-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'feed' 'topics'; grid-template-rows: auto; }
   .echo-home .ig-right { position: static; display: flex; gap: 12px; }
+}
+/* 交流区在中等桌面宽度仍保持首页的左 / 中 / 右结构；更窄时再改为单列 */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .echo-zone .ig-main {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-areas: 'intro topics' 'feed topics';
+  }
+  .echo-zone .ig-right { display: flex; }
 }
 @media (max-width: 639px) {
   .page-auth.echo-login .auth-wrap {
@@ -4111,9 +4121,19 @@ html[data-theme="dark"] .ig-card .ig-act:hover,
 html[data-theme="dark"] .ig-card .ig-act.active { color: #8cc7a8; }
 
 /* 区域页沿用首页的三栏网格与天空主题。 */
-.zone-side-channels { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px 20px; padding-left: 12px; border-left: 1px solid var(--border); }
-.zone-side-channels a { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--text-muted); }
-.zone-side-channels a.on, .zone-side-channels a:hover { color: var(--primary); background: var(--soft-bg); }
+.zone-side-channels { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px 20px; padding-left: 12px; border-left: 1px solid var(--border); }
+.zone-side-channels a {
+  display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 9px 13px;
+  border: 1px solid transparent; border-radius: 13px; font-size: 15px; color: var(--text-muted);
+  text-decoration: none; transition: color .18s, background .18s, border-color .18s, transform .18s, box-shadow .18s;
+}
+.zone-side-channels a:hover { color: var(--primary); background: var(--soft-bg); border-color: var(--border); transform: translateX(3px); }
+.zone-side-channels a:active { transform: translateX(3px) scale(.98); }
+.zone-side-channels a.on {
+  color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+  box-shadow: 0 6px 16px rgba(53, 94, 77, .1); font-weight: 700;
+}
 .echo-zone .zone-switch { display: none; }
 .echo-zone .zone-hero { min-height: 190px; padding: 26px 24px; }
 .echo-zone .zone-hero h1 { font-size: clamp(24px, 2.4vw, 32px); }
@@ -4157,6 +4177,12 @@ body.student-scope .letter-item.has-unread,
 body.student-scope .letter-item:hover { background: var(--soft-bg); color: var(--text); }
 .student-back { display: inline-flex; align-items: center; gap: 7px; width: fit-content; min-height: 40px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 11px; color: var(--text); background: var(--surface); font-size: 13px; text-decoration: none; }
 .student-back:hover { color: var(--primary); border-color: var(--primary); }
+.status-page { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+.status-page > .card { width: min(100%, 520px); padding: 30px; }
+.status-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); margin-bottom: 20px; }
+.status-page h1 { font-size: 26px; margin-bottom: 14px; }
+.status-page p { color: var(--text-muted); margin-bottom: 20px; line-height: 1.8; }
+.msg-name { display: block; margin-bottom: 5px; font-size: 12px; opacity: .8; }
 .avatar-custom { overflow: hidden; background: transparent; flex: none; }
 .avatar-custom img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .avatar-settings h2 { font-size: 20px; }

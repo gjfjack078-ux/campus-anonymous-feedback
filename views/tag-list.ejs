@@ -38,56 +38,9 @@ function fq(over) {
       <% posts.forEach(function(p) { %>
         <%- include('partials/post-item', { p: p, showZone: true }) %>
       <% }) %>
-    </nav>
-    <%- include('partials/exchange-filters', {
-      filterAction, clearFiltersHref, selectedFilters, hiddenParams: { zone: filters.zone },
-      filterTypes: POST_TYPES.filter(type => !filters.zone || type.zones.includes(filters.zone)),
-      filterTopics: null
-    }) %>
-  </div>
-
-  <% if (selectedFilters.length) { %>
-    <div class="topic-active-filters">
-      <% selectedFilters.forEach(([label, clear]) => { %>
-        <a class="chip chip-on" href="<%= filterUrl(clear) %>" aria-label="移除筛选：<%= label %>"><%= label %> <%- icon('x', 14) %></a>
-      <% }) %>
-      <% if (posts.length || !hasTopicPosts) { %><a class="filter-clear" href="<%= clearFiltersHref %>">清除筛选</a><% } %>
     </div>
+    <% if(hasMore) { %><div class="load-more-wrap"><button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button></div><% } %>
   <% } %>
-
-  <section aria-labelledby="topic-results">
-    <div class="topic-result-heading">
-      <h2 id="topic-results">帖子</h2>
-      <span><%= total %> 篇</span>
-    </div>
-    <% if (!posts.length) { %>
-      <div class="empty-state">
-        <%- emptyArt('search') %>
-        <% if (hasTopicPosts && (selectedFilters.length || filters.zone)) { %>
-          <p>当前筛选下没有帖子。</p>
-          <a class="btn btn-ghost" href="<%= selectedFilters.length ? filterUrl({ ...clearFilters, zone: '' }) : filterUrl({ zone: '' }) %>">清除筛选</a>
-        <% } else if (hasTopicPosts) { %>
-          <p>这一页没有帖子。</p>
-          <a class="btn btn-ghost" href="<%= filterUrl({}) %>">返回第一页</a>
-        <% } else { %>
-          <p>这个话题还没有帖子</p>
-          <a class="btn btn-primary" href="/student/posts/new<%= filters.zone ? '?zone=' + filters.zone : '' %>"><%- icon('pencil', 16) %> 发帖</a>
-        <% } %>
-      </div>
-    <% } else { %>
-      <div class="post-list">
-        <% posts.forEach(p => { %>
-          <%- include('partials/post-item', { p, showZone: true }) %>
-        <% }); %>
-      </div>
-      <% if (hasMore) { %>
-        <div class="load-more-wrap">
-          <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
-          <noscript><a class="btn btn-ghost" href="<%= nextPostPage(postSource, page) %>">下一页</a></noscript>
-        </div>
-      <% } %>
-    <% } %>
-  </section>
 </div>
 <%- include('partials/student-shell-end', { section: 'topics', guideTitle: '分享你的想法', guideText: '发帖时添加话题，让更多感兴趣的同学找到你。', guideHref: '/student/posts/new', guideLink: '发布帖子' }) %>
 <%- include('partials/footer') %>

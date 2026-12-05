@@ -1,4 +1,4 @@
-<%- include('partials/header') %>
+<%- include('partials/header', {bodyClass:'page-ig echo-home'}) %>
 <%- include('partials/student-nav', { active: 'home' }) %>
 <%
 // ===== IG 风格三栏首页：左导航 / 中信息流 / 右话题广场 =====
@@ -34,26 +34,21 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         <span class="echo-hero-plane"><%- icon('send', 86) %></span>
       </div>
     </section>
-    <section class="campus-panel campus-topics">
-      <header class="campus-section-heading"><h2>话题</h2><a class="campus-text-link" href="/student/topics">浏览话题 <%- icon('chevron-right', 15) %></a></header>
-      <% (homeTopics.length ? homeTopics : starterTopics).slice(0, 5).forEach(t => { %>
-        <a class="campus-topic-row" href="/student/tag/<%= encodeURIComponent(t.name) %>"><span># <%= t.name %></span><% if (typeof t.count === 'number') { %><small><%= t.count %> 帖</small><% } %></a>
-      <% }) %>
-      <% if (followedTopics.length) { %>
-        <details class="campus-topic-details" id="my-followed-topics"><summary>已关注的话题</summary>
-          <% followedTopics.forEach(t => { %><a class="campus-topic-row" href="/student/tag/<%= encodeURIComponent(t.name) %>"><span># <%= t.name %></span><small><%= t.newCount %> 条新帖</small></a><% }) %>
-        </details>
-      <% } %>
-      <% if (recommendTopics.length) { %>
-        <details class="campus-topic-details"><summary>推荐话题</summary>
-          <% recommendTopics.forEach(t => { %>
-            <div class="campus-topic-row"><a href="/student/tag/<%= encodeURIComponent(t.name) %>"># <%= t.name %></a>
-              <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/follow"><input type="hidden" name="redirect" value="/student"><button class="btn-sm" type="submit">关注</button></form>
-            </div>
-          <% }) %>
-        </details>
-      <% } %>
-    </section>
+    <form class="ig-search" action="/student/search" role="search">
+      <%- icon('search',18) %><input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词"><button type="submit" class="home-search-submit">搜索</button>
+    </form>
+    <nav class="home-mobile-links" aria-label="校园内容入口">
+      <a href="/student/featured"><%- icon('star',17) %> 精选专区</a>
+      <a href="/student/topics"><%- icon('hash',17) %> 话题广场</a>
+      <a href="/student/votes"><%- icon('vote',17) %> 投票</a>
+    </nav>
+    <% if(announcements.length) { %><div class="home-mobile-ann"><%- include('partials/home-announcements', {announcements:announcements}) %></div><% } %>
+  </div>
+  <section class="ig-feed" aria-labelledby="home-feed-title">
+    <h2 id="home-feed-title" class="echo-feed-title">最新动态</h2>
+    <% if(!feedPosts.length) { %><div class="empty-state ig-empty"><%- emptyArt('post') %><p>还没有帖子，来发第一帖吧。</p></div><% } %>
+    <% feedPosts.forEach(function(p) { %><%- include('partials/ig-card', {p:p}) %><% }) %>
+  </section>
   <aside class="ig-right" aria-label="话题与公告">
     <%- include('partials/followed-topics') %>
     <% if (announcements.length) { %>
@@ -107,4 +102,5 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
   </aside>
   </main>
 </div>
+<script src="/lightbox.js?v=7" defer></script>
 <%- include('partials/footer') %>

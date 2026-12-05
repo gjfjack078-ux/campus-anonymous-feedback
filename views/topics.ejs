@@ -8,34 +8,25 @@
     <span class="title-count">近 30 天</span>
   </div>
 
-  <% if (hotTopics.length) { %>
-    <section class="campus-panel topic-section" aria-labelledby="topic-hot-heading">
-      <header class="topic-section-heading">
-        <h2 id="topic-hot-heading">近期热门</h2>
-        <p>近 30 天</p>
-      </header>
-      <%- include('partials/topic-rows', { entries: hotTopics.slice(0, 4), redirectTo: '/student/topics#topic-hot-heading' }) %>
-      <% if (hotTopics.length > 4) { %>
-        <details class="topic-expand" id="topic-hot-extra"<%= expandedHot ? ' open' : '' %>>
-          <summary><span class="topic-expand-more">查看全部热门话题</span><span class="topic-expand-less">收起热门话题</span><%- icon('chevron-down', 16) %></summary>
-          <%- include('partials/topic-rows', { entries: hotTopics.slice(4), redirectTo: '/student/topics?hot=all#topic-hot-extra' }) %>
-        </details>
-      <% } %>
+  <% var topicGroups=[['study','book','学习区话题',studyTopics],['life','leaf','生活区话题',lifeTopics]];
+     if(typeof hotTopics !== 'undefined' && hotTopics.length)topicGroups.push(['hot','flame','近期热门话题',hotTopics]);
+     topicGroups.forEach(function(group) { %>
+    <section class="card topic-scope" aria-labelledby="topic-<%= group[0] %>-heading">
+      <h2 class="ts-title" id="topic-<%= group[0] %>-heading"><%- icon(group[1],18) %> <%= group[2] %></h2>
+      <div class="topic-grid">
+        <% group[3].forEach(function(t) { %>
+          <div class="topic-card-wrap">
+            <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>"><span class="tc-name">#<%= t.name %></span><span class="tc-count"><%= t.count || 0 %> 帖</span></a>
+            <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= followedSet.indexOf(t.name)>-1?'unfollow':'follow' %>">
+              <input type="hidden" name="redirect" value="/student/topics">
+              <button type="submit" class="follow-btn<%= followedSet.indexOf(t.name)>-1?' on':'' %>"><%= followedSet.indexOf(t.name)>-1?'已关注':'+ 关注' %></button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+      <% if(!group[3].length) { %><p class="field-hint">当前分类暂无话题。</p><% } %>
     </section>
-  <% } %>
-
-  <div class="topic-sections">
-    <% [['study', '学习区话题', studyTopics], ['life', '生活区话题', lifeTopics]].forEach(([key, label, entries]) => { %>
-      <section class="campus-panel topic-section" aria-labelledby="topic-<%= key %>-heading">
-        <h2 id="topic-<%= key %>-heading"><%= label %></h2>
-        <% if (entries.length) { %>
-          <%- include('partials/topic-rows', { entries, redirectTo: '/student/topics#topic-' + key + '-heading' }) %>
-        <% } else { %>
-          <p class="muted">此分区还没有预设话题。</p>
-        <% } %>
-      </section>
-    <% }) %>
-  </div>
+  <% }) %>
 </div>
 <%- include('partials/student-shell-end', { section: 'topics', guideTitle: '从话题开始交流', guideText: '关注话题后，可以在首页快速找到它们。', guideHref: '/student/zone/study', guideLink: '进入交流区' }) %>
 <%- include('partials/footer') %>

@@ -38,7 +38,7 @@
       <% if (!letter.closed) { %>
         <h2>回复</h2>
         <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-        <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" class="campus-form" data-ajax-form>
+        <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
           <label for="letterReply">回复内容（不超过 1000 字）</label>
           <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
           <label for="letterReplyImages">添加图片（可选，最多 9 张）</label>

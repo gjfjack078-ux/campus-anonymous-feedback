@@ -638,7 +638,7 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
     .filter(name => !followedSet.has(name)).slice(0, 5)
     .map(name => ({ name }));
   res.render('student-home', {
-    user: req.session.user, title: '校园动态', navigation,
+    user: req.session.user, title: '平台首页', navigation, unreadLetters:navigation.unread, activeVotes:navigation.activeVotes,
     feedPosts, homeTopics, starterTopics, announcements, recommendTopics, followedTopics
   });
 });
@@ -843,9 +843,6 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
   `).all(...tagParams, limit, offset);
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
-  const hasTopicPosts = total > 0 || Boolean(
-    (zone || f.sql) && db.prepare(`SELECT 1 FROM posts p WHERE ${topicWhere} LIMIT 1`).get(tagPattern)
-  );
   res.render('tag-list', {
     user: req.session.user, title: '#' + name, tagName: name, posts, total, backHref: '/student',
     filters: { time: ['today', 'yesterday', 'week'].includes(req.query.time) ? req.query.time : '', image: req.query.image === '1' ? '1' : '', identity: ['real','anonymous'].includes(req.query.identity) ? req.query.identity : '' },
