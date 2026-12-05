@@ -1,0 +1,5 @@
+<div class="publish-identity-preview" data-publish-identity>
+  <span data-identity-anonymous><%- avatarHTML(user.nickname || '匿名', 38, user.anonymousAvatar || 'planet') %><span><b><%= user.nickname || '匿名' %></b><small>匿名发布时显示</small></span></span>
+  <span data-identity-real hidden><%- avatarHTML(user.realName || '同学', 38, user.personalAvatar || 'initial') %><span><b><%= user.realName || '同学' %></b><small>实名发布时显示</small></span></span>
+  <a href="/student/me#avatarSettings" target="_blank" rel="noopener">设置头像（新窗口）</a>
+</div>

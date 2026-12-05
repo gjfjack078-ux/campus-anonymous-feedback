@@ -1,9 +1,10 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'letters' }) %>
+<%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container narrow">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student/letters" aria-label="返回信件列表"><%- icon('arrow-left', 20) %></a>
-    <h1>写信</h1>
+    <%- include('partials/student-back', { href: '/student/letters', label: '返回信件列表' }) %>
+    <h1>写私密信件</h1>
   </div>
 
   <div class="card reveal">
@@ -49,4 +50,5 @@
     </form>
   </div>
 </div>
+<%- include('partials/student-shell-end', { section: 'letters', guideTitle: '表达得更清楚', guideText: '可以按事情经过、遇到的困难和期望的帮助来组织内容。', guideHref: '/student/letters', guideLink: '查看我的信件' }) %>
 <%- include('partials/footer') %>

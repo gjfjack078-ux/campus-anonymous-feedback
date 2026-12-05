@@ -5,7 +5,10 @@ const db = require('../db/database');
 function requireStudent(req, res, next) {
   if (req.session && req.session.user && req.session.user.type === 'student') {
     // 学生可能已被超管删除，session 里的 id 会指向不存在的行，补一次主键查询兜底
-    if (db.prepare('SELECT id FROM students WHERE id = ?').get(req.session.user.id)) {
+    const profile = db.prepare('SELECT id, personal_avatar, anonymous_avatar FROM students WHERE id = ?').get(req.session.user.id);
+    if (profile) {
+      req.session.user.personalAvatar = profile.personal_avatar;
+      req.session.user.anonymousAvatar = profile.anonymous_avatar;
       return next();
     }
     return req.session.destroy(() => res.redirect('/login'));

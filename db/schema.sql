@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS students (
   real_name TEXT NOT NULL,                  -- 真实姓名
   password_hash TEXT NOT NULL,              -- 密码哈希
   nickname TEXT,                            -- 网名（6 字以内）
+  personal_avatar TEXT NOT NULL DEFAULT 'initial',
+  anonymous_avatar TEXT NOT NULL DEFAULT 'planet',
   must_change_password INTEGER NOT NULL DEFAULT 1,  -- 1=需首次改密
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
@@ -29,6 +31,7 @@ CREATE TABLE IF NOT EXISTS posts (
   user_id INTEGER NOT NULL,                 -- 作者（内部关联，仅学生本人可见）
   zone TEXT NOT NULL,                       -- study=学习交流区 / life=生活交流区
   title TEXT NOT NULL DEFAULT '',           -- 标题（4-40 字，旧帖可能为空，为空时前端回退正文摘要）
+  avatar_key TEXT NOT NULL DEFAULT 'initial',
   post_type TEXT NOT NULL DEFAULT 'discussion',  -- 内容类型：discussion讨论 / help求助 / share分享 / lost失物招领 / secondhand二手
   help_status TEXT NOT NULL DEFAULT 'open', -- 仅 help 类型有效：open待解决 / solved已解决
   accepted_comment_id INTEGER DEFAULT NULL, -- 求助帖采纳的最佳回答（评论 id；不建外键，由代码校验）
@@ -51,6 +54,7 @@ CREATE TABLE IF NOT EXISTS comments (
   is_anonymous INTEGER NOT NULL DEFAULT 1,
   display_name TEXT NOT NULL,
   is_admin_reply INTEGER NOT NULL DEFAULT 0,
+  avatar_key TEXT NOT NULL DEFAULT 'initial',
   deleted_at TEXT,                          -- 软删除时间（NULL=未删除）
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
   FOREIGN KEY (post_id) REFERENCES posts(id),
@@ -178,6 +182,7 @@ CREATE TABLE IF NOT EXISTS topic_follows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
   topic TEXT NOT NULL,                      -- 话题名（1-12 字，关注时已规范化）
+  last_seen_post_id INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
   UNIQUE(user_id, topic),
   FOREIGN KEY (user_id) REFERENCES students(id)
@@ -246,6 +251,29 @@ CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, id);
 CREATE INDEX IF NOT EXISTS idx_announcements_pinned ON announcements(pinned, id);
 
 -- 帖子表情回应（一人对每个表情只能回应一次，再次点击则取消）
+CREATE TABLE IF NOT EXISTS student_preferences (
+  user_id INTEGER PRIMARY KEY REFERENCES students(id),
+  sidebar TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS post_drafts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES students(id),
+  title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL DEFAULT '',
+  zone TEXT NOT NULL DEFAULT 'study',
+  tags TEXT NOT NULL DEFAULT '',
+  post_type TEXT NOT NULL DEFAULT 'discussion',
+  help_solved TEXT NOT NULL DEFAULT '',
+  is_anonymous INTEGER NOT NULL DEFAULT 1,
+  images TEXT NOT NULL DEFAULT '[]',
+  client_key TEXT NOT NULL DEFAULT '',
+  version INTEGER NOT NULL DEFAULT 1,
+  published_post_id INTEGER REFERENCES posts(id),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_drafts_owner ON post_drafts(user_id, published_post_id, updated_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_drafts_client ON post_drafts(user_id, client_key) WHERE client_key != '';
+
 CREATE TABLE IF NOT EXISTS post_reactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL,

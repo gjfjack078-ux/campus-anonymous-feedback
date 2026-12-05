@@ -1,37 +1,42 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'topics' }) %>
-<%
-const filterAction = '/student/tag/' + encodeURIComponent(tagName);
-const clearFilters = { time: '', image: '', type: '', solved: '' };
-const filterUrl = overrides => {
-  const values = { ...filters, ...overrides };
-  const search = Object.keys(values).filter(key => values[key])
-    .map(key => key + '=' + encodeURIComponent(values[key])).join('&');
-  return filterAction + (search ? '?' + search : '');
-};
-const selectedType = POST_TYPES.find(type => type.value === filters.type);
-const selectedFilters = [
-  [filters.time === 'today' ? '今天' : filters.time === 'week' ? '一周内' : '', { time: '' }],
-  [filters.image === '1' ? '有图' : '', { image: '' }],
-  [selectedType ? selectedType.label : '', { type: '', solved: '' }],
-  [filters.solved === '1' ? '已解决' : '', { solved: '' }]
-].filter(([label]) => label);
-const clearFiltersHref = filterUrl(clearFilters);
-%>
-<div class="container topic-detail">
-  <a class="topic-back" href="/student/topics"><%- icon('arrow-left', 17) %> 返回话题</a>
-  <div class="page-title topic-detail-heading">
-    <h1>#<%= tagName %></h1>
-    <%- include('partials/topic-follow', { topicName: tagName, following: isFollowing, redirectTo: currentUrl }) %>
+<%- include('partials/student-shell-start', { active: 'topics' }) %>
+<div class="container">
+  <div class="page-title reveal">
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
+    <h1>#<%= tagName %><span class="title-count"><%= total %> 篇</span></h1>
+    <!-- 关注 / 取消关注该话题：POST 后带 redirect 安全回跳本页（保留当前筛选与页码） -->
+    <form method="POST" action="/student/topics/<%= encodeURIComponent(tagName) %>/<%= isFollowing ? 'unfollow' : 'follow' %>" class="follow-inline-form">
+      <input type="hidden" name="redirect" value="<%= currentUrl %>">
+      <button type="submit" class="btn btn-ghost btn-sm follow-btn<%= isFollowing ? ' on' : '' %>">
+        <%- icon(isFollowing ? 'check' : 'star', 14) %> <%= isFollowing ? '已关注' : '关注话题' %>
+      </button>
+    </form>
   </div>
 
-  <div class="exchange-tools topic-tools">
-    <nav class="chip-row" aria-label="按分区查看">
-      <% [['', '全部'], ['study', '学习'], ['life', '生活']].forEach(([key, label]) => {
-        const compatible = !key || !selectedType || selectedType.zones.includes(key);
-        const changes = compatible ? { zone: key } : { zone: key, type: '', solved: '' };
-      %>
-        <a class="chip<%= filters.zone === key ? ' chip-on' : '' %>" href="<%= filterUrl(changes) %>"<% if (filters.zone === key) { %> aria-current="true"<% } %>><%= label %></a>
+<%
+// 所有组合筛选始终限定当前话题。
+function fq(over) {
+  var p = { time: filters.time, image: filters.image, identity: filters.identity };
+  var k;
+  for (k in over) p[k] = over[k];
+  var s = Object.keys(p).filter(function (x) { return p[x]; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
+  return '/student/tag/' + encodeURIComponent(tagName) + (s ? '?' + s : '');
+}
+%>
+  <%- include('partials/list-filters', { filters: filters, fq: fq, topicLabel: tagName }) %>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state reveal">
+      <%- emptyArt('search') %>
+      <p><%= filters.time || filters.image || filters.identity ? '当前筛选下暂无相关帖子。' : '暂无带这个话题的帖子。' %></p>
+      <% if(filters.time || filters.image || filters.identity) { %><a class="btn btn-ghost" href="<%= fq({time:'',image:'',identity:''}) %>">查看话题全部帖子</a><% } %>
+      <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
+    </div>
+  <% } else { %>
+    <div class="post-list">
+      <% posts.forEach(function(p) { %>
+        <%- include('partials/post-item', { p: p, showZone: true }) %>
       <% }) %>
     </nav>
     <%- include('partials/exchange-filters', {
@@ -84,4 +89,5 @@ const clearFiltersHref = filterUrl(clearFilters);
     <% } %>
   </section>
 </div>
+<%- include('partials/student-shell-end', { section: 'topics', guideTitle: '分享你的想法', guideText: '发帖时添加话题，让更多感兴趣的同学找到你。', guideHref: '/student/posts/new', guideLink: '发布帖子' }) %>
 <%- include('partials/footer') %>

@@ -1,0 +1,44 @@
+  <aside class="ig-left" aria-label="站内导航">
+    <div class="ig-user-card">
+      <details class="ig-user-pop">
+        <summary class="ig-user-id" title="点我打开菜单">
+          <span class="ig-user-avwrap">
+            <%- avatarHTML(user.nickname || '同', 38, user.personalAvatar) %>
+            <i class="ig-user-dot" aria-hidden="true"></i>
+          </span>
+          <span class="ig-user-meta">
+            <span class="ig-user-name"><%= user.nickname || '同学' %></span>
+            <span class="ig-user-sub">匿名身份</span>
+          </span>
+          <span class="ig-user-caret"><%- icon('chevron-down', 14) %></span>
+        </summary>
+        <div class="ig-pop-menu" role="menu" aria-label="个人菜单">
+          <a class="igpm-item" role="menuitem" href="/student/me"><%- icon('user', 16) %> 我的</a>
+          <a class="igpm-item" role="menuitem" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
+          <a class="igpm-item" role="menuitem" href="/student/letters"><%- icon('envelope', 16) %> 私密信件</a>
+          <div class="igpm-sep" role="separator"></div>
+          <a class="igpm-item" role="menuitem" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+          <button type="button" class="igpm-item" data-theme-toggle role="menuitem" aria-label="切换到深色星空"><%- icon('moon', 16) %> <span data-theme-label>深色星空</span></button>
+          <a class="igpm-item igpm-out" role="menuitem" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
+        </div>
+      </details>
+    </div>
+    <nav class="ig-nav" aria-label="主导航">
+      <% var studentNavItems = [
+        ['home','/student','home','首页'], ['zone','/student/zone/study','message','交流区'],
+        ['featured','/student/featured','star','精选专区'], ['topics','/student/topics','hash','话题广场'],
+        ['search','/student/search','search','搜索'], ['letters','/student/letters','envelope','私密信件'],
+        ['votes','/student/votes','vote','投票'], ['favorites','/student/favorites','bookmark','我的收藏'],
+        ['me','/student/me','user','我的']
+      ]; studentNavItems.forEach(function(item) { var current = active === item[0]; %>
+        <a class="ig-nav-item<%= current ? ' active' : '' %>" href="<%= item[1] %>"<% if (current) { %> aria-current="page"<% } %>><%- icon(item[2], 20) %><span><%= item[3] %></span><% if (item[0] === 'letters' && typeof unreadLetters !== 'undefined' && unreadLetters > 0) { %><b class="ig-badge"><%= unreadLetters > 9 ? '9+' : unreadLetters %></b><% } %><% if (item[0] === 'votes' && typeof activeVotes !== 'undefined' && activeVotes > 0) { %><b class="ig-badge"><%= activeVotes > 9 ? '9+' : activeVotes %></b><% } %></a>
+        <% if (item[0] === 'zone' && active === 'zone') { %>
+          <div class="zone-side-channels" role="navigation" aria-label="交流区频道">
+            <% ['study','life'].forEach(function(z) { var currentZone = typeof zone !== 'undefined' && zone === z; %>
+              <a class="<%= currentZone ? 'on' : '' %>" href="/student/zone/<%= z %>"<% if (currentZone) { %> aria-current="page"<% } %>><%- icon(z === 'study' ? 'book' : 'leaf',16) %> <%= z === 'study' ? '学习交流区' : '生活交流区' %></a>
+            <% }) %>
+          </div>
+        <% } %>
+      <% }) %>
+    </nav>
+  </aside>

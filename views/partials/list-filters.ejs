@@ -1,0 +1,27 @@
+<div class="common-list-filters">
+  <nav class="chip-row" aria-label="时间筛选">
+    <span class="rs-label"><%= typeof topicLabel !== 'undefined' ? '#' + topicLabel : '时间' %></span>
+    <% [['','全部'],['today','今天'],['yesterday','昨天'],['week','一周内']].forEach(function(item) { var on = (filters.time || '') === item[0]; %>
+      <a class="chip<%= on ? ' chip-on' : '' %>" href="<%= fq({time:item[0]}) %>"<% if(on) { %> aria-current="true"<% } %>><%= item[1] %></a>
+    <% }) %>
+  </nav>
+  <details class="zone-filters">
+    <summary><%- icon('filter',16) %> 更多筛选<% if(filters.image || filters.identity) { %> · 已选条件<% } %></summary>
+    <div class="zone-filter-options">
+      <nav class="chip-row" aria-label="图片筛选"><span class="rs-label">图片</span>
+        <% [['','不限'],['1','有图']].forEach(function(item) { var on=(filters.image || '')===item[0]; %><a class="chip<%= on?' chip-on':'' %>" href="<%= fq({image:item[0]}) %>"<% if(on) { %> aria-current="true"<% } %>><%= item[1] %></a><% }) %>
+      </nav>
+      <nav class="chip-row" aria-label="发布身份筛选"><span class="rs-label">发布身份</span>
+        <% [['','不限'],['anonymous','匿名'],['real','实名']].forEach(function(item) { var on=(filters.identity || '')===item[0]; %><a class="chip<%= on?' chip-on':'' %>" href="<%= fq({identity:item[0]}) %>"<% if(on) { %> aria-current="true"<% } %>><%= item[1] %></a><% }) %>
+      </nav>
+    </div>
+  </details>
+  <% if(filters.time || filters.image || filters.identity) { %>
+    <div class="chip-row selected-filter-chips" aria-label="已选筛选条件">
+      <% if(filters.time) { %><a class="chip chip-on" href="<%= fq({time:''}) %>"> <%= ({today:'今天',yesterday:'昨天',week:'一周内'})[filters.time] || '时间' %> ×</a><% } %>
+      <% if(filters.image) { %><a class="chip chip-on" href="<%= fq({image:''}) %>">有图 ×</a><% } %>
+      <% if(filters.identity) { %><a class="chip chip-on" href="<%= fq({identity:''}) %>"><%= filters.identity==='real'?'实名':'匿名' %> ×</a><% } %>
+      <a class="filter-clear" href="<%= fq({time:'',image:'',identity:''}) %>">清除以上筛选</a>
+    </div>
+  <% } %>
+</div>

@@ -1,14 +1,16 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'me' }) %>
+<%- include('partials/student-shell-start', { active: 'me' }) %>
 <div class="container">
   <div class="page-title reveal">
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
     <h1>我的</h1>
   </div>
 
   <!-- 身份卡片 -->
   <section class="card me-card reveal">
     <div class="me-id">
-      <%- avatarHTML(user.nickname || user.realName, 56) %>
+      <%- avatarHTML(user.nickname || user.realName, 56, user.personalAvatar) %>
       <div class="me-id-text">
         <div class="me-name"><%= user.nickname || user.realName %></div>
         <div class="me-sub"><%= user.realName %> · 学号 <%= user.studentNo || '' %></div>
@@ -28,6 +30,7 @@
   </section>
 
   <!-- 我的帖子（可折叠：点击标题收起/展开，状态记忆在本机） -->
+  <%- include('partials/avatar-settings') %>
   <section class="me-section reveal" id="my-posts">
     <button type="button" class="me-sec-head" aria-expanded="true" aria-controls="my-posts-body">
       <h2 class="latest-title"><%- icon('message', 18) %> 我的帖子<span class="title-count"><%= counts.posts %></span></h2>
@@ -131,4 +134,5 @@
     </div>
   </section>
 </div>
+<%- include('partials/student-shell-end', { section: 'me', guideTitle: '常用入口', guideText: '收藏喜欢的帖子，也可以通过私密信件向管理员反馈。', guideHref: '/student/favorites', guideLink: '查看收藏' }) %>
 <%- include('partials/footer') %>

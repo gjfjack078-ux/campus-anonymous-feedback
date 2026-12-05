@@ -1,8 +1,9 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'search' }) %>
+<%- include('partials/student-shell-start', { active: 'search' }) %>
 <div class="container">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
     <h1>搜索帖子</h1>
   </div>
 
@@ -15,7 +16,7 @@
       <option value="life" <%= zone === 'life' ? 'selected' : '' %>>生活交流区</option>
     </select>
     <input type="hidden" name="sort" value="<%= sort %>">
-    <% Object.entries(filters).forEach(([name, value]) => { if (value) { %><input type="hidden" name="<%= name %>" value="<%= value %>"><% } }); %>
+    <% ['time','image','identity','type','solved'].forEach(function(key) { %><input type="hidden" name="<%= key %>" value="<%= filters[key] || '' %>"><% }) %>
     <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>
 
@@ -44,7 +45,7 @@
 <%
 // 生成保留全部参数的搜索链接（只覆盖传入项）；sort=new 时不带 sort
 function fq(over) {
-  var p = { q: q, zone: zone, sort: (sort && sort !== 'new') ? sort : '', time: filters.time, image: filters.image, type: filters.type, solved: filters.solved };
+  var p = { q: q, zone: zone, sort: (sort && sort !== 'new') ? sort : '', time: filters.time, image: filters.image, identity: filters.identity || '', type: filters.type, solved: filters.solved };
   var k;
   for (k in over) p[k] = over[k];
   var s = Object.keys(p).filter(function (x) { return p[x] !== ''; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
@@ -53,15 +54,7 @@ function fq(over) {
 %>
   <p class="muted result-count reveal"><%= (zone ? (zone === 'study' ? '学习交流区' : '生活交流区') : '全站') + ' · ' + (q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子') %></p>
 
-  <div class="chip-row reveal">
-    <span class="rs-label">时间</span>
-    <a class="chip<%= !filters.time ? ' chip-on' : '' %>" href="<%= fq({ time: '' }) %>">全部</a>
-    <a class="chip<%= filters.time === 'today' ? ' chip-on' : '' %>" href="<%= fq({ time: 'today' }) %>">今天</a>
-    <a class="chip<%= filters.time === 'week' ? ' chip-on' : '' %>" href="<%= fq({ time: 'week' }) %>">一周内</a>
-    <span class="rs-label">图片</span>
-    <a class="chip<%= filters.image !== '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '' }) %>">不限</a>
-    <a class="chip<%= filters.image === '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '1' }) %>">有图</a>
-  </div>
+  <%- include('partials/list-filters', { filters: filters, fq: fq }) %>
   <div class="chip-row reveal">
     <span class="rs-label">类型</span>
     <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
@@ -92,8 +85,8 @@ function fq(over) {
         <% }) %>
       </div>
       <% } %>
-      <% if (filters.time || filters.image || filters.type || filters.solved || zone) { %>
-        <a class="btn btn-ghost" href="<%= fq({ time: '', image: '', type: '', solved: '', zone: '' }) %>">清除筛选</a>
+      <% if (filters.time || filters.image || filters.identity || filters.type || filters.solved || zone) { %>
+        <a class="btn btn-ghost" href="<%= fq({ time: '', image: '', identity: '', type: '', solved: '', zone: '' }) %>">清除筛选</a>
       <% } %>
       <% if (q) { %><a class="btn btn-ghost" href="<%= fq({ q: '' }) %>">清除关键词</a><% } %>
     </div>
@@ -111,4 +104,5 @@ function fq(over) {
     <% } %>
   <% } %>
 </div>
+<%- include('partials/student-shell-end', { section: 'search', guideTitle: '搜索小提示', guideText: '试试具体的课程、活动名称，或通过区域与话题缩小范围。', guideHref: '/student/topics', guideLink: '浏览话题' }) %>
 <%- include('partials/footer') %>

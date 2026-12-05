@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'votes' }) %>
 <div class="container vote-reading">
   <div class="page-title">
@@ -20,4 +20,5 @@
   <%- include('partials/vote-results', { resultHeading: '统计结果' }) %>
   <a class="btn btn-ghost" href="/admin/votes/<%= vote.id %>/edit">修改起止时间</a>
 </div>
+<%- include('partials/admin-shell-end', {active:'votes'}) %>
 <%- include('partials/footer') %>

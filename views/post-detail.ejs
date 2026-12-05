@@ -1,14 +1,15 @@
-<%- include('partials/header') %>
-<%- include('partials/student-nav', { active: source === '/student' ? 'home' : /^\/student\/(me|favorites)(\?|$)/.test(source) ? 'me' : post.zone }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/student-nav', { active: post.zone }) %>
+<%- include('partials/student-shell-start', { active: 'zone', zone: post.zone }) %>
 <div class="container">
   <div class="page-title reveal">
-    <a class="back-link post-back" href="<%= backHref %>"<% if (source) { %> data-post-back="<%= source %>"<% } %>><%- icon('arrow-left', 18) %> <%= backLabel %></a>
+    <%- include('partials/student-back', { href: backHref, label: backLabel, source: source }) %>
     <h1 class="pd-title"><%= String(post.title || '').trim() || '无标题' %></h1>
   </div>
 
   <article class="card post-card reveal">
     <header class="post-head-line">
-      <%- avatarHTML(post.display_name, 40) %>
+      <%- avatarHTML(post.display_name, 40, post.avatar_key) %>
       <div class="phl-meta">
         <span class="post-author"><%= post.display_name %></span>
         <time class="pi-time" data-time="<%= post.created_at %>"><%= post.created_at %></time>
@@ -82,7 +83,7 @@
     <div class="best-answer">
       <span class="best-badge"><%- icon('check', 13) %> 最佳回答</span>
       <header class="comment-head">
-        <%- avatarHTML(best.display_name, 32) %>
+        <%- avatarHTML(best.display_name, 32, best.avatar_key) %>
         <span class="c-name"><%= best.display_name %></span>
         <% if (best.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
         <time class="pi-time" data-time="<%= best.created_at %>"><%= best.created_at %></time>
@@ -124,7 +125,7 @@
     <% comments.forEach(function(c) { if (c.is_accepted) return; %>
       <div class="comment<%= c.is_admin_reply ? ' is-admin' : '' %>">
         <header class="comment-head">
-          <%- avatarHTML(c.display_name, 32) %>
+          <%- avatarHTML(c.display_name, 32, c.avatar_key) %>
           <span class="c-name"><%= c.display_name %></span>
           <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
           <time class="pi-time" data-time="<%= c.created_at %>"><%= c.created_at %></time>
@@ -166,6 +167,7 @@
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
     <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-new-comment>
+      <%- include('partials/publish-identity') %>
       <label for="commentContent">内容（不超过 300 字）</label>
       <textarea id="commentContent" name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"><%= commentValues.content %></textarea>
       <div class="switch-row">
@@ -216,4 +218,5 @@
 </div>
 
 <script src="/lightbox.js?v=7" defer></script>
+<%- include('partials/student-shell-end', { section: 'zone', guideTitle: '让交流更友善', guideText: '围绕内容交流观点，回复时尊重他人的经历与感受。', guideHref: '/student/zone/' + post.zone, guideLink: '浏览更多帖子' }) %>
 <%- include('partials/footer') %>

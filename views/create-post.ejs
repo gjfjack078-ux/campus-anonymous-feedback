@@ -1,28 +1,33 @@
-<%- include('partials/header') %>
-<%- include('partials/student-nav', { active: 'compose' }) %>
-<div class="container narrow compose-page">
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section echo-compose' }) %>
+<%- include('partials/student-nav', { active: 'zone' }) %>
+<%- include('partials/student-shell-start', { active: 'zone', zone: zone }) %>
+<div class="container narrow">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student/zone/<%= zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
+    <%- include('partials/student-back', { href: '/student/zone/' + zone, label: '返回交流区' }) %>
     <h1>发布帖子</h1>
+    <span class="compose-mascot" aria-hidden="true"><%- icon('send', 32) %></span>
+    <p class="compose-welcome">今天，有什么想和校园分享？<br><span>一个疑问、一段经验、一件小事，都值得被听见。</span></p>
   </div>
 
   <div class="card reveal">
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-    <form method="POST" action="/student/posts" enctype="multipart/form-data">
-  <!-- 发帖引导：先标题、再话题，降低低信息量内容 -->
-  <p class="field-hint compose-guide"><%- icon('flame', 14) %> 先写标题，再选话题，别人更容易找到你</p>
-  <p class="field-hint compose-guide"><%- icon('lock', 14) %> 请勿在匿名内容中留下手机号、微信号等联系方式</p>
-      <label>发布到</label>
-      <div class="radio-group zone-radios">
-        <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>> <%- icon('book', 16) %> 学习交流区</label>
-        <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>> <%- icon('leaf', 16) %> 生活交流区</label>
-      </div>
-      <label>内容类型</label>
-      <div class="radio-group type-radios">
+    <form method="POST" action="/student/posts" enctype="multipart/form-data" id="composeForm">
+      <% var savedDraft = typeof draft !== 'undefined' && draft ? draft : null; %>
+      <input type="hidden" name="draft_id" value="<%= savedDraft ? savedDraft.id : '' %>">
+      <input type="hidden" name="draft_version" value="<%= savedDraft ? savedDraft.version : '' %>">
+      <input type="hidden" name="draft_images" value="<%= savedDraft ? savedDraft.images : '[]' %>">
+      <fieldset class="compose-fieldset"><legend>先选一个分享的地方</legend>
+      <div class="radio-group zone-radios compose-zones">
+        <label class="radio"><input type="radio" name="zone" value="study" <%= zone === 'study' ? 'checked' : '' %>><span class="compose-zone-icon"><%- icon('book', 24) %></span><span><b>学习交流区</b><small>提问解惑，一起进步</small></span><span class="compose-selected" aria-hidden="true"><%- icon('check', 16) %></span></label>
+        <label class="radio"><input type="radio" name="zone" value="life" <%= zone === 'life' ? 'checked' : '' %>><span class="compose-zone-icon"><%- icon('leaf', 24) %></span><span><b>生活交流区</b><small>分享日常，发现同频</small></span><span class="compose-selected" aria-hidden="true"><%- icon('check', 16) %></span></label>
+      </div></fieldset>
+      <fieldset class="compose-fieldset"><legend>这次想聊些什么？</legend>
+      <div class="radio-group type-radios compose-types">
         <% POST_TYPES.forEach(function(t) { %>
-        <label class="radio" data-zones="<%= t.zones.join(',') %>" <%= t.zones.indexOf(zone) === -1 ? 'hidden' : '' %>><input type="radio" name="post_type" value="<%= t.value %>" <%= (values.post_type || 'discussion') === t.value ? 'checked' : '' %>> <%= t.label %></label>
+        <label class="radio" data-zones="<%= t.zones.join(',') %>" <%= t.zones.indexOf(zone) === -1 ? 'hidden' : '' %>><input type="radio" name="post_type" value="<%= t.value %>" <%= (values.post_type || 'discussion') === t.value ? 'checked' : '' %>><%- icon(({discussion:'message',help:'help',share:'star',lost:'search',secondhand:'bookmark'})[t.value] || 'message', 16) %><span><%= t.label %></span></label>
         <% }) %>
-      </div>
+      </div></fieldset>
+      <div class="compose-tip" role="status"><span aria-hidden="true"><%- icon('star', 19) %></span><p id="composeTip">抛出一个话题吧，说说你的看法，也邀请同学一起聊聊。</p></div>
       <div class="switch-row" id="helpStatusRow" hidden>
         <label class="switch">
           <input type="checkbox" name="help_solved" value="1" <%= values.help_solved === '1' ? 'checked' : '' %> aria-label="标记为已解决">
@@ -30,35 +35,53 @@
         </label>
         <span class="switch-note">已解决（求助已有结果时勾选）</span>
       </div>
-      <label for="postTitle">标题</label>
-      <input type="text" id="postTitle" name="title" maxlength="40" required value="<%= values.title %>" placeholder="一句话说清主题，如：有没有人一起考研自习？">
-      <p class="field-hint">示例：有没有人一起考研自习？ / 三食堂新出的麻辣香锅测评</p>
+      <label for="postTitle">标题（可选）</label>
+      <input type="text" id="postTitle" name="title" maxlength="40" value="<%= values.title %>" placeholder="可以留空，也可以用一句话介绍你的分享" aria-describedby="composeTitleHint">
+      <div class="compose-field-meta"><p class="field-hint" id="composeTitleHint">具体一点更容易获得回应，例如：找一位周末图书馆自习搭子。</p><span id="composeTitleCount">0 / 40</span></div>
       <label for="postContent">内容</label>
       <textarea id="postContent" name="content" maxlength="800" data-max="800" rows="6" required placeholder="想说什么？不超过 800 字"><%= values.content %></textarea>
       <p class="field-hint" id="contentHint" hidden><%- icon('flame', 13) %> 正文有点短，建议补充一些细节（时间、地点、具体诉求），别人才能帮上你</p>
-      <label for="postTags">话题（可选，最多 5 个）</label>
+      <div class="compose-topic-heading"><label for="postTags">话题（可选，最多 5 个）</label><button type="button" class="btn btn-ghost btn-sm" id="openTopicPicker" aria-haspopup="dialog" aria-controls="composeTopicPicker"><%- icon('hash', 16) %> 查看话题</button></div>
       <div class="topic-chip-row" id="zoneTopics">
         <% Object.keys(zoneTopics).forEach(function(z) { %>
           <% zoneTopics[z].forEach(function(t) { %>
-            <button type="button" class="topic-chip" data-zone="<%= z %>" data-tag="<%= t %>">#<%= t %></button>
+            <button type="button" class="topic-chip" data-zone="<%= z %>" data-tag="<%= t %>" aria-pressed="false"><span class="compose-tag-check" aria-hidden="true"><%- icon('check', 12) %></span>#<%= t %></button>
           <% }) %>
         <% }) %>
       </div>
       <input type="text" id="postTags" name="tags" maxlength="80" value="<%= values.tags %>" placeholder="#考研 #期末　点选上方话题或自由输入">
       <label for="postImages">添加图片（可选，最多 9 张）</label>
-      <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <div class="compose-upload" id="composeDropzone">
+        <div data-saved-draft-images></div>
+        <label class="compose-upload-trigger" for="postImages"><%- icon('image', 26) %><b>添加图片，让分享更生动</b><span>点击选择，或将图片拖到这里</span></label>
+        <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      </div>
+      <div class="compose-publish-bar">
+      <%- include('partials/publish-identity') %>
       <div class="switch-row">
         <label class="switch">
           <input type="checkbox" name="is_anonymous" value="1" <%= values.is_anonymous ? 'checked' : '' %> aria-label="匿名发布" aria-describedby="postIdentity">
           <span class="track"></span>
         </label>
-        <span class="switch-note" id="postIdentity">
-          <span class="identity-anonymous">匿名发布。其他人看到「<%= user.nickname || '匿名' %>」。</span>
-          <span class="identity-named">实名发布。其他人看到「<%= user.realName %>」。</span>
-        </span>
+        <span class="switch-note"><b>匿名发布</b><span data-identity-status>开启时显示网名，关闭时显示真实姓名。</span></span>
       </div>
-      <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发布</button>
+      <button type="button" class="btn btn-ghost" data-save-draft><%- icon('bookmark', 16) %> 保存草稿</button>
+      <button type="submit" class="btn btn-primary compose-submit"><%- icon('send', 18) %> 发布帖子</button>
+      </div>
+      <p class="field-hint" role="status" data-draft-status>内容会自动保存为仅自己可见的草稿。</p>
+      <p class="compose-footer-note"><%- icon('lock', 14) %> 发布前看看：是否包含你或他人的手机号、微信号等个人信息？</p>
     </form>
   </div>
 </div>
+<%- include('partials/student-shell-end', { section: 'zone', guideTitle: '发布小提示', guideText: '标题可以留空。描述清楚你想分享的内容，再选择相关话题，让同学更容易找到你。', guideHref: '/student/zone/' + zone, guideLink: '浏览交流区' }) %>
+<dialog class="compose-topic-picker" id="composeTopicPicker" aria-labelledby="topicPickerTitle" aria-describedby="topicPickerHint">
+  <h2 id="topicPickerTitle">话题广场 · 选择帖子话题</h2>
+  <p id="topicPickerHint">点击话题即可选中，再点一次取消。选好后点击“完成选择”继续编辑，不选也可以完成。</p>
+  <div class="compose-picker-topics" id="topicPickerOptions"></div>
+  <div class="compose-picker-footer">
+    <p class="field-hint" id="topicPickerStatus" role="status"></p>
+    <button type="button" class="btn btn-primary" id="closeTopicPicker"><%- icon('check', 17) %> 完成选择</button>
+  </div>
+</dialog>
+<script src="/compose-page.js?v=4" defer></script>
 <%- include('partials/footer') %>

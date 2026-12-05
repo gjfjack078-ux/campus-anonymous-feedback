@@ -155,11 +155,32 @@
     }, true);
   }
 
+  function bindLoginGlassPointer() {
+    var card = document.querySelector('.echo-login .auth-card');
+    if (!card || card.dataset.glassPointerBound || reduced) return;
+    card.dataset.glassPointerBound = '1';
+    var frame = 0;
+    card.addEventListener('pointermove', function (event) {
+      if (frame) return;
+      frame = window.requestAnimationFrame(function () {
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--login-pointer-x', ((event.clientX - rect.left) / rect.width * 100) + '%');
+        card.style.setProperty('--login-pointer-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
+        frame = 0;
+      });
+    }, { passive: true });
+    card.addEventListener('pointerleave', function () {
+      card.style.setProperty('--login-pointer-x', '50%');
+      card.style.setProperty('--login-pointer-y', '0%');
+    });
+  }
+
   function bindAll() {
     bindPwToggles();
     bindFloatLabels();
     bindRipples();
     bindForms();
+    bindLoginGlassPointer();
   }
   bindAll();
   window.__rebindAuth = bindAll;   // 卡片内容被替换后重新绑定

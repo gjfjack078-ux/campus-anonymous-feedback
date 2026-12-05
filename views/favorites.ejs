@@ -1,8 +1,9 @@
-<%- include('partials/header') %>
-<%- include('partials/student-nav', { active: 'me' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/student-nav', { active: 'favorites' }) %>
+<%- include('partials/student-shell-start', { active: 'favorites' }) %>
 <div class="container">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
     <h1>我的收藏<span class="title-count"><%= posts.length %> 篇</span></h1>
   </div>
 
@@ -25,4 +26,5 @@
     <% } %>
   <% } %>
 </div>
+<%- include('partials/student-shell-end', { section: 'favorites', guideTitle: '继续发现', guideText: '在交流区发现新的经验、见闻和讨论。', guideHref: '/student/zone/study', guideLink: '浏览交流区' }) %>
 <%- include('partials/footer') %>

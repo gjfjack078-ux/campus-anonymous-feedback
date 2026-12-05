@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'letters' }) %>
 <div class="container">
   <div class="page-title">
@@ -48,4 +48,5 @@
   </div>
 </div>
 <script src="/lightbox.js?v=7" defer></script>
+<%- include('partials/admin-shell-end', {active:'letters'}) %>
 <%- include('partials/footer') %>

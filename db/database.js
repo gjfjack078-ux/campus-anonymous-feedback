@@ -23,6 +23,15 @@ try { db.exec('ALTER TABLE posts ADD COLUMN accepted_comment_id INTEGER'); } cat
 // 执行建表语句（IF NOT EXISTS，可重复执行）
 const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
 db.exec(schema);
+for (const [table, column, fallback] of [['students','personal_avatar','initial'], ['students','anonymous_avatar','planet'], ['posts','avatar_key','initial'], ['comments','avatar_key','initial']]) {
+  if (!db.prepare('PRAGMA table_info(' + table + ')').all().some(item => item.name === column)) {
+    db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + column + " TEXT NOT NULL DEFAULT '" + fallback + "'");
+  }
+}
+// 记录关注话题上次查看到的帖子，升级已有数据库时保留全部关注关系。
+if (!db.prepare('PRAGMA table_info(topic_follows)').all().some(column => column.name === 'last_seen_post_id')) {
+  db.exec('ALTER TABLE topic_follows ADD COLUMN last_seen_post_id INTEGER NOT NULL DEFAULT 0');
+}
 
 // 旧库升级：posts 表补充 tags 话题标签列（新库由 schema.sql 直接创建，列已存在时忽略报错）
 try { db.exec("ALTER TABLE posts ADD COLUMN tags TEXT NOT NULL DEFAULT ''"); } catch (e) { /* 列已存在 */ }

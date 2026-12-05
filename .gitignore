@@ -20,3 +20,6 @@ db/letter-attachments/
 
 # 设计预览临时副本（截图脚本运行目录，含日志与演示库）
 AI_DESIGN/.preview/
+
+# 本地 AI 协作工具临时目录
+.superpowers/

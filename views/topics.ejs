@@ -1,8 +1,12 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'topics' }) %>
-<div class="container topic-directory">
-  <div class="page-title"><h1>话题</h1></div>
-  <%- include('partials/exchange-tabs', { current: 'topics' }) %>
+<%- include('partials/student-shell-start', { active: 'topics' }) %>
+<div class="container">
+  <div class="page-title reveal">
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
+    <h1>话题广场</h1>
+    <span class="title-count">近 30 天</span>
+  </div>
 
   <% if (hotTopics.length) { %>
     <section class="campus-panel topic-section" aria-labelledby="topic-hot-heading">
@@ -33,4 +37,5 @@
     <% }) %>
   </div>
 </div>
+<%- include('partials/student-shell-end', { section: 'topics', guideTitle: '从话题开始交流', guideText: '关注话题后，可以在首页快速找到它们。', guideHref: '/student/zone/study', guideLink: '进入交流区' }) %>
 <%- include('partials/footer') %>

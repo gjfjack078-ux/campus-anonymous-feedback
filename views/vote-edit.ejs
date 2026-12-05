@@ -1,7 +1,7 @@
-<%- include('partials/header') %>
-<%- include('partials/admin-nav', { active: 'votes' }) %>
+<%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
+<%- include('partials/admin-nav', {active:'votes'}) %>
 <div class="container">
-  <h1>修改投票时间</h1>
+  <div class="page-title"><h1>修改投票时间</h1></div>
 
   <div class="card">
     <h2><%= vote.title %></h2>
@@ -18,4 +18,5 @@
     </form>
   </div>
 </div>
+<%- include('partials/admin-shell-end', {active:'votes'}) %>
 <%- include('partials/footer') %>

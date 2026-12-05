@@ -1,3 +1,5 @@
-<% if (user && !user.mustChangePassword && !(typeof hideNav !== 'undefined' && hideNav) && (typeof bodyClass === 'undefined' || !bodyClass.includes('page-auth'))) { %></main><% } %>
+<% if (typeof user !== 'undefined' && user && user.type === 'student') { %><script src="/followed-topics.js?v=1" defer></script><script src="/student-workspace.js?v=1" defer></script><% } %>
+<% if (typeof user !== 'undefined' && user && user.type === 'student') { %><script src="/avatar-settings.js?v=2" defer></script><% } %>
+<% if(typeof user !== 'undefined' && user && user.type === 'admin') { %><script src="/admin-workspace.js?v=1" defer></script><% } %>
 </body>
 </html>

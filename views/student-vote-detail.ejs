@@ -1,8 +1,9 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'votes' }) %>
-<div class="container vote-reading">
+<%- include('partials/student-shell-start', { active: 'votes' }) %>
+<div class="container">
   <div class="page-title reveal">
-    <a class="back-btn" href="/student/votes" aria-label="返回投票列表"><%- icon('arrow-left', 20) %></a>
+    <%- include('partials/student-back', { href: '/student/votes', label: '返回投票列表' }) %>
     <h1><%= vote.title %></h1>
   </div>
 
@@ -57,4 +58,5 @@
     <%- include('partials/vote-results', { resultHeading: '投票结果' }) %>
   <% } %>
 </div>
+<%- include('partials/student-shell-end', { section: 'votes', guideTitle: '投票提示', guideText: '每人可投一次，提交后不可修改。统计结果在投票结束后显示。', guideHref: '/student/votes', guideLink: '返回投票列表' }) %>
 <%- include('partials/footer') %>

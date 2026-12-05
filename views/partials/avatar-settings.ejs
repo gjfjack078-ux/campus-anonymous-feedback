@@ -1,0 +1,23 @@
+<details class="card avatar-settings" id="avatarSettings">
+  <summary class="avatar-settings-summary">
+    <span class="avatar-settings-heading"><b id="avatarSettingsTitle">我的头像</b><small data-avatar-summary-status>点击展开设置</small></span>
+    <span class="avatar-summary-previews"><span title="个人头像"><%- avatarHTML(user.realName || '同学', 32, user.personalAvatar || 'initial') %></span><span title="匿名头像"><%- avatarHTML(user.nickname || '匿名', 32, user.anonymousAvatar || 'planet') %></span></span>
+    <span class="avatar-settings-caret" aria-hidden="true"><%- icon('chevron-down',16) %></span>
+  </summary>
+  <div class="avatar-settings-content">
+  <p class="field-hint">个人头像用于个人中心和实名发布；匿名头像单独设置，用于之后匿名发布的帖子和评论。</p>
+  <form method="POST" action="/student/avatar" id="avatarSettingsForm">
+    <% [['personal_avatar','个人头像',user.personalAvatar || 'initial',user.realName || '同学'],['anonymous_avatar','匿名头像',user.anonymousAvatar || 'planet',user.nickname || '匿名']].forEach(function(group) { %>
+    <fieldset class="avatar-fieldset"><legend><%= group[1] %></legend>
+      <div class="avatar-settings-preview"><span data-avatar-preview="<%= group[0] %>"><%- avatarHTML(group[3], 64, group[2]) %></span><span><b><%= group[3] %></b><small><%= group[1] %></small></span></div>
+      <div class="avatar-option-grid">
+        <% AVATAR_OPTIONS.forEach(function(option) { %><label class="avatar-pick"><input type="radio" name="<%= group[0] %>" value="<%= option.key %>" <%= group[2] === option.key ? 'checked' : '' %>><%- avatarHTML(group[3], 48, option.key) %><span><%= option.label %></span></label><% }) %>
+      </div>
+    </fieldset>
+    <% }) %>
+    <p class="field-hint">头像可以分别选择；旧帖子和评论不会随设置变更。若希望减少身份关联，建议匿名头像与个人头像选用不同图案。</p>
+    <button type="submit" class="btn btn-primary"><%- icon('check',16) %> 保存头像</button>
+    <p class="field-hint" role="status" data-avatar-save-status></p>
+  </form>
+  </div>
+</details>

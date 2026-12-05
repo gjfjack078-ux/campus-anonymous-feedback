@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'topics' }) %>
 <div class="container">
   <div class="page-title">
@@ -55,4 +55,5 @@
     </form>
   </section>
 </div>
+<%- include('partials/admin-shell-end', {active:'topics'}) %>
 <%- include('partials/footer') %>

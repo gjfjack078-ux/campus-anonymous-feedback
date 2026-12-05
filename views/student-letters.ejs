@@ -1,14 +1,19 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section echo-mailbox' }) %>
 <%- include('partials/student-nav', { active: 'letters' }) %>
+<%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container container-wide">
   <div class="page-title reveal">
-    <h1>信件</h1>
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
+    <h1>私密信件</h1>
+    <p class="mailbox-subtitle">在这里查看信件、跟进回复，与管理员继续沟通。</p>
     <a class="btn btn-primary btn-head" href="/student/letters/new"><%- icon('pencil', 16) %> 写信</a>
   </div>
 
   <div class="letters-layout">
     <!-- 左栏：信件列表 -->
     <aside class="letter-list reveal">
+      <div class="mailbox-list-head"><h2>我的信件</h2><span><%= letters.length %> 封</span></div>
+      <div class="mailbox-list-scroll">
       <% if (letters.length === 0) { %>
         <div class="empty-state">
           <%- emptyArt('mail') %>
@@ -34,18 +39,24 @@
           </a>
         <% }) %>
       <% } %>
+      </div>
     </aside>
 
     <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
     <div class="letter-panel">
+      <div class="mailbox-panel-head"><h2><%- icon('envelope', 18) %> 信件对话</h2><span>选择信件后查看详情与回复</span></div>
       <p class="letter-pane-status" id="letterPaneStatus" role="status"></p>
       <section class="letter-pane" id="letterPane" aria-label="信件对话">
       <div class="pane-placeholder">
         <%- emptyArt('mail', true) %>
-        <p>选择一封信查看对话</p>
+        <h3><%= letters.length ? '选择一封信件' : '从一封信开始沟通' %></h3>
+        <p><%= letters.length ? '点击左侧信件，查看对话记录并继续回复。' : '点击右上角“写信”，选择接收管理员并写下你的想法。' %></p>
       </div>
       </section>
     </div>
   </div>
+</div>
+  <aside class="ig-right" aria-label="关注话题"><%- include('partials/followed-topics') %></aside>
+  </main>
 </div>
 <%- include('partials/footer') %>

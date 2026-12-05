@@ -18,33 +18,66 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=39">
-  <link rel="stylesheet" href="/campus.css?v=5">
-  <script src="/main.js?v=26" defer></script>
+  <link rel="stylesheet" href="/style.css?v=57">
+  <% if(typeof bodyClass !== 'undefined' && bodyClass.indexOf('admin-workspace') !== -1) { %><link rel="stylesheet" href="/admin-workspace.css?v=1"><% } %>
+  <script src="/main.js?v=23" defer></script>
+  <script>
+  // 霞鹜文楷：从 CDN 拉取样式并注入 font-display:swap；
+  // 把样式里的相对路径重写成 CDN 绝对地址，避免被解析成本地 404；
+  // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体。
+  (function () {
+    var baseUrl = 'https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/';
+    var url = baseUrl + 'style.css';
+    var styleEl = null;
+    fetch(url, { mode: 'cors' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (text) {
+        text = text.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;');
+        text = text.replace(/url\(\s*(['"]?)(?!https?:|\/\/|data:|#)([^'")]+)\1\s*\)/g, function (m, q, p) {
+          return 'url("' + baseUrl + p.replace(/^\.\//, '') + '")';
+        });
+        text = text.replace(/@import\s+(['"])(?!https?:|\/\/)([^'"]+)\1/g, function (m, q, p) {
+          return '@import "' + baseUrl + p.replace(/^\.\//, '') + '"';
+        });
+        styleEl = document.createElement('style');
+        styleEl.textContent = text;
+        document.head.appendChild(styleEl);
+      })
+      .catch(function () { /* 样式取不到：交给超时降级 */ });
+    setTimeout(function () {
+      var ok = false;
+      try { ok = document.fonts && document.fonts.check('16px "LXGW WenKai"'); } catch (e) { ok = false; }
+      if (!ok) {
+        if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+        document.documentElement.classList.add('font-fallback');
+      }
+    }, 1500);
+  })();
+  </script>
 </head>
-<body class="campus <%= typeof bodyClass !== 'undefined' ? bodyClass : '' %> <%= showApp ? (studentApp ? 'student-scope app-student' : 'admin-scope app-admin') : '' %>">
-  <% if (showApp) { %>
-    <a class="campus-skip" href="#content">跳到正文</a>
-    <header class="campus-bar">
-      <a class="campus-brand" href="<%= studentApp ? '/student' : '/admin' %>"><span><%- icon('send', 20) %></span>校园回响<% if (!studentApp) { %> · 管理<% } %></a>
-      <% if (studentApp) { %>
-        <form class="campus-global-search" method="GET" action="/student/search" role="search">
-          <button type="submit" aria-label="搜索"><%- icon('search', 19) %></button>
-          <input type="search" name="q" aria-label="搜索校园内容" placeholder="搜索帖子或话题">
-        </form>
-        <a class="campus-mobile-search campus-icon" href="/student/search" aria-label="搜索"><%- icon('search', 20) %></a>
-      <% } %>
-      <div class="campus-account">
-        <button type="button" class="campus-icon campus-theme" data-theme-toggle aria-label="切换深色或浅色模式"><span class="theme-light"><%- icon('moon', 19) %></span><span class="theme-dark"><%- icon('sun', 19) %></span></button>
-        <details class="user-menu campus-user">
-          <summary class="user-chip" aria-label="账号菜单"><%- avatarHTML(studentApp ? user.nickname || user.realName : user.displayName || user.username, 30) %><span><%= studentApp ? user.nickname || user.realName : user.displayName || user.username %></span></summary>
-          <div class="user-dropdown">
-            <% if (studentApp) { %><a class="ud-item" href="/student/me">我的</a><% } %>
-            <a class="ud-item" href="/change-password">修改密码</a>
-            <button class="ud-item" type="button" data-theme-toggle>切换显示主题</button>
-            <a class="ud-item ud-danger" href="/logout">退出登录</a>
-          </div>
-        </details>
+<body class="<%= (typeof bodyClass !== 'undefined' ? bodyClass : '') %> <%= (user && user.type === 'student') ? 'student-scope' : '' %>">
+  <% if (typeof hideNav === 'undefined' || !hideNav) { %>
+  <% if (user && user.type === 'student') { %>
+  <!-- 学生端：浅色玻璃拟态顶栏 -->
+  <header class="topbar topbar-student">
+    <a class="brand" href="/student">校园匿名交流与意见反馈平台</a>
+    <details class="user-menu">
+      <summary class="user-chip">
+        <%- avatarHTML(user.nickname || user.realName, 34, user.personalAvatar) %>
+        <span class="user-name"><%= user.nickname || user.realName %></span>
+        <%- icon('chevron-right', 14, 'uc-chevron') %>
+      </summary>
+      <div class="user-dropdown">
+        <a class="ud-item" href="/student/me"><%- icon('user', 16) %> 我的</a>
+        <a class="ud-item" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
+        <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
+        <button type="button" class="ud-item" id="themeToggle" data-theme-toggle aria-label="切换深色 / 浅色模式">
+          <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
+          <span class="theme-ic theme-dark"><%- icon('sun', 16) %></span>
+          <span class="theme-txt-light" data-theme-label>深色星空</span>
+          <span class="theme-txt-dark" data-theme-label>赤日澄空</span>
+        </button>
+        <a class="ud-item ud-danger" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
       </div>
     </header>
   <% } %>

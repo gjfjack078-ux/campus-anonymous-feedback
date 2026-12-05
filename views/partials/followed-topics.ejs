@@ -1,0 +1,10 @@
+<% var followedSidebar = typeof sidebarTopics !== 'undefined' ? sidebarTopics : []; var unreadTopicCount = followedSidebar.reduce(function(sum, t) { return sum + t.newCount; }, 0); %>
+<section class="ig-side-card followed-topic-panel" id="my-followed-topics" aria-labelledby="followedTopicTitle">
+  <div class="ig-side-head"><h2 id="followedTopicTitle">我关注的话题</h2><span class="followed-total" data-followed-total<% if (!unreadTopicCount) { %> hidden<% } %>><%= unreadTopicCount %> 条新帖</span></div>
+  <div class="followed-topic-list" data-followed-list>
+    <% if (!followedSidebar.length) { %><p class="ig-side-empty">还没有关注话题，去<a href="/student/topics">话题广场</a>看看。</p><% } %>
+    <% followedSidebar.forEach(function(t) { %><a class="followed-topic-link" href="/student/tag/<%= encodeURIComponent(t.name) %>"><span>#<%= t.name %></span><% if (t.newCount) { %><b class="followed-new"><%= t.newCount %> 新帖</b><% } %></a><% }) %>
+  </div>
+  <p class="sr-only" role="status" data-followed-announcement></p>
+  <a class="followed-manage" href="/student/topics">管理关注话题</a>
+</section>

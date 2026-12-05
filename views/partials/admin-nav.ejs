@@ -1,25 +1,9 @@
-<%
-var navActive = typeof active !== 'undefined' ? active : 'home';
-var groups = [
-  { name: '内容治理', links: [['reports', '举报处理', 'flag'], ['posts', '帖子', 'message'], ['comments', '评论', 'message'], ['featured', '精选', 'star'], ['topics', '话题', 'hash'], ['announcements', '公告', 'bell']] },
-  { name: '沟通与反馈', links: [['letters', '收到的信件', 'envelope'], ['votes', '投票', 'vote']] }
-];
-if (user && user.role === 'super') groups.push({ name: '账号管理', links: [['students', '学生账号', 'user'], ['admins', '管理员账号', 'lock']] });
-%>
-<details class="campus-nav admin-navigation">
-  <summary>菜单 <%- icon('chevron-down', 16) %></summary>
-  <nav aria-label="管理端主导航">
-    <a href="/admin"<% if (navActive === 'home') { %> aria-current="page"<% } %>><%- icon('home', 19) %> 工作台</a>
-    <% groups.forEach(function(group) { %>
-      <div class="campus-nav-label"><%= group.name %></div>
-      <% group.links.forEach(([key, label, glyph]) => { %>
-        <a href="/admin/<%= key %>"<% if (key === navActive) { %> aria-current="page"<% } %>><%- icon(glyph, 19) %> <%= label %></a>
-      <% }) %>
-    <% }) %>
-  </nav>
-</details>
-<main id="content" class="campus-content" tabindex="-1">
-<% if (typeof backHref !== 'undefined' && backHref) { %>
-  <% var backPaths = { '/admin': '工作台', '/admin/posts': '帖子列表', '/admin/letters': '信件列表', '/admin/votes': '投票列表' }; %>
-  <div class="container admin-back"><a class="back-link" href="<%= backHref %>"><%- icon('arrow-left', 16) %> 返回<%= backPaths[backHref.split('?')[0]] || '上一页' %></a></div>
-<% } %>
+<%- include('icons') %>
+<% var adminActive=typeof active !== 'undefined' ? active : 'home'; %>
+<div class="admin-shell">
+  <%- include('admin-sidebar', {active:adminActive}) %>
+  <main class="admin-main">
+    <div class="admin-primary">
+      <% if(typeof backHref !== 'undefined' && backHref) { var backLabels={'/admin':'工作台首页','/admin/posts':'帖子列表','/admin/letters':'信件列表','/admin/votes':'投票列表'}; %>
+        <div class="admin-return"><%- include('student-back', {href:backHref,label:'返回'+(backLabels[backHref.split('?')[0]] || '上一页')}) %></div>
+      <% } %>

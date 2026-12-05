@@ -11,7 +11,7 @@ var hlQ = (typeof hlQ !== 'undefined' && hlQ) ? String(hlQ) : '';
 %>
 <%- include('icons') %>
 <a class="post-item<%= typeof isFeatured !== 'undefined' && isFeatured ? ' is-featured' : '' %>" id="thread-<%= p.id %>" href="<%= postDetailHref(p.id, postSource) %>">
-  <%- avatarHTML(p.display_name, 36) %>
+  <%- avatarHTML(p.display_name, 36, p.avatar_key) %>
   <div class="pi-body">
     <div class="pi-meta">
       <span class="pi-name"><%= p.display_name %></span>

@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'admin-scope' }) %>
+<%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'posts' }) %>
 <div class="container">
   <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
@@ -67,4 +67,5 @@
     <% } %>
   </div>
 </div>
+<%- include('partials/admin-shell-end', {active:'posts'}) %>
 <%- include('partials/footer') %>

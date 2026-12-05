@@ -1,15 +1,17 @@
-<%- include('partials/header') %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
 <%- include('partials/student-nav', { active: 'votes' }) %>
+<%- include('partials/student-shell-start', { active: 'votes' }) %>
 <div class="container">
   <div class="page-title reveal">
+    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
     <h1>投票</h1>
   </div>
 
   <% if (votes.length === 0) { %>
     <div class="empty-state reveal">
       <%- emptyArt('vote') %>
-      <p>当前没有投票。</p>
-      <a class="btn btn-primary" href="/student"><%- icon('home', 16) %> 回首页</a>
+      <p>暂时没有投票</p>
+      <p class="field-hint">有新的校园议题时，会在这里展示。</p>
     </div>
   <% } else { %>
     <% [['active', '进行中'], ['pending', '未开始'], ['ended', '已结束']].forEach(function(group) {
@@ -37,4 +39,5 @@
     <% }) %>
   <% } %>
 </div>
+<%- include('partials/student-shell-end', { section: 'votes', guideTitle: '参与前看看', guideText: '留意投票的起止时间，进入详情了解议题后再做选择。', guideHref: '/student/featured', guideLink: '看看精选' }) %>
 <%- include('partials/footer') %>

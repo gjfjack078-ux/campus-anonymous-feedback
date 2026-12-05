@@ -179,6 +179,16 @@
     });
   }
 
+  document.querySelectorAll('[data-identity-status]').forEach(function (notice) {
+    var toggle = notice.closest('.switch-row').querySelector('input[type="checkbox"]');
+    function syncIdentity() {
+      var isPost = !!notice.closest('#composeForm');
+      notice.textContent = isPost ? (toggle.checked ? '同学们会看到你的网名。' : '当前为实名发布，会显示真实姓名。') : (toggle.checked ? '匿名：收件人看到你的网名。' : '实名：收件人看到你的真实姓名。');
+    }
+    toggle.addEventListener('change', syncIdentity);
+    syncIdentity();
+  });
+
   /* ---------- 文本域字数统计（支持动态注入内容重新初始化） ---------- */
   function bindCounter(ta) {
     if (ta.__counterBound) return;
@@ -988,6 +998,17 @@
   })();
 
   /* ---------- 深色模式切换（顶栏用户菜单按钮） ---------- */
+  function syncThemeLabels() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var targetName = isDark ? '赤日澄空' : '深色星空';
+    document.querySelectorAll('[data-theme-label]').forEach(function (el) {
+      el.textContent = targetName;
+    });
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (el) {
+      el.setAttribute('aria-label', '切换到' + targetName);
+    });
+  }
+  syncThemeLabels();
   document.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('#themeToggle, [data-theme-toggle]') : null;
     if (!btn) return;
@@ -995,6 +1016,7 @@
     var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (err) {}
+    syncThemeLabels();
   });
 
   var adminGroups = document.querySelectorAll('.admin-navigation');
@@ -1124,6 +1146,7 @@
       chipWrap.querySelectorAll('.topic-chip').forEach(function (c) {
         c.hidden = c.getAttribute('data-zone') !== z;
         c.classList.toggle('on', cur.indexOf(c.getAttribute('data-tag')) > -1);
+        c.setAttribute('aria-pressed', cur.indexOf(c.getAttribute('data-tag')) > -1 ? 'true' : 'false');
       });
     }
     chipWrap.addEventListener('click', function (e) {
@@ -1245,7 +1268,7 @@
     var templates = {
       help: '描述你遇到的问题：做了什么、结果如何、希望得到什么帮助…',
       share: '分享你的经验或发现：做了什么、有什么收获、推荐给谁…',
-      lost: '物品名称、丢失或捡到的时间地点、如何联系你…',
+      lost: '物品名称、丢失或捡到的时间地点、可用于辨认的特征；请勿公开个人联系方式…',
       secondhand: '物品名称、成色、价格、交易方式…'
     };
     var syncTpl = function () {
@@ -1255,6 +1278,7 @@
     document.querySelectorAll('input[name="post_type"]').forEach(function (r) {
       r.addEventListener('change', syncTpl);
     });
+    form.querySelectorAll('input[name="zone"]').forEach(function (r) { r.addEventListener('change', syncTpl); });
     syncTpl();
   })();
 

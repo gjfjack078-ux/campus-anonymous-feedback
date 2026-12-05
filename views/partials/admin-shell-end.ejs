@@ -1,0 +1,27 @@
+    </div>
+    <aside class="admin-context" aria-label="管理提示与快捷入口">
+      <% var summary = typeof adminSummary !== 'undefined' ? adminSummary : {posts:0,reports:0,letters:0}; %>
+      <section class="card admin-status-card">
+        <h2><%- icon('flame',18) %> 工作概览</h2>
+        <a href="/admin/reports"><span>待处理举报</span><b><%= summary.reports %></b></a>
+        <a href="/admin/letters"><span>我的未读信件</span><b><%= summary.letters %></b></a>
+        <a href="/admin/posts"><span>校园帖子</span><b><%= summary.posts %></b></a>
+      </section>
+      <% var guides = {
+        home:['从这里开始','通过左侧导航进入管理模块，查看举报与发给你的信件。'],
+        posts:['内容管理','先查看帖子上下文，再进行精选或删除操作。'],
+        comments:['评论管理','结合原帖理解评论内容，再处理违规评论。'],
+        featured:['校园精选','让有价值的经验与分享被更多同学看见。'],
+        reports:['举报处理','先核实被举报内容，再决定处理或驳回。'],
+        topics:['话题维护','预设话题会同步出现在学生端的发帖、筛选和话题广场。'],
+        announcements:['公告发布','标题简洁清晰，补充具体时间及需要同学留意的事项。'],
+        letters:['私密沟通','这里仅展示发给你的信件。回复时留意具体诉求和沟通进展。'],
+        votes:['校园投票','检查议题说明、起止时间和当前状态，结束后查看统计。'],
+        students:['学生账号','导入前检查学号与姓名两列。重置密码后提醒学生重新设置。'],
+        admins:['管理权限','确认管理员的职责与使用范围，再创建或停用账号。']
+      }; var guide=guides[active] || guides.home; %>
+      <details class="card admin-guide" open><summary><%- icon('star',16) %> <%= guide[0] %></summary><p><%= guide[1] %></p></details>
+      <section class="card admin-shortcuts"><h2>快捷入口</h2><a href="/admin/announcements"><%- icon('message',16) %> 公告管理</a><a href="/admin/topics"><%- icon('hash',16) %> 维护话题</a><a href="/admin/votes/new"><%- icon('vote',16) %> 创建投票</a></section>
+    </aside>
+  </main>
+</div>
