@@ -7,7 +7,7 @@
     <a href="/admin/votes/new" class="btn btn-primary btn-head">创建投票</a>
   </div>
 
-  <div class="card admin-table-card">
+  <div class="card admin-table-card admin-records">
     <% if (votes.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('vote') %>
@@ -22,16 +22,16 @@
           <tbody>
             <% votes.forEach(function(v) { %>
             <tr>
-              <td><%= v.title %></td>
-              <td><%= v.start_time %></td>
-              <td><%= v.end_time %></td>
-              <td>
+              <td data-label="标题"><%= v.title %></td>
+              <td data-label="开始时间"><%= v.start_time %></td>
+              <td data-label="结束时间"><%= v.end_time %></td>
+              <td data-label="状态">
                 <% if (v.status === 'pending') { %><span class="status-badge st-pending">未开始</span>
                 <% } else if (v.status === 'active') { %><span class="status-badge st-active">进行中</span>
                 <% } else { %><span class="status-badge st-ended">已结束</span><% } %>
               </td>
-              <td><%= v.vote_count %></td>
-              <td>
+              <td data-label="票数"><%= v.vote_count %></td>
+              <td data-label="操作">
                 <div class="action-row">
                   <a href="/admin/votes/<%= v.id %>" class="btn-sm">查看统计</a>
                   <a href="/admin/votes/<%= v.id %>/edit" class="btn-sm">编辑</a>

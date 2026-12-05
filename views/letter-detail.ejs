@@ -8,10 +8,10 @@
 
   <!-- #letterDetail 整块可被信件列表页右侧对话区抽取复用 -->
   <% if (typeof sent !== 'undefined' && sent) { %>
-    <p class="alert-success" data-toast-send><%- icon('send', 18) %><span>私信已发送</span></p>
+    <p class="alert-success" role="status" data-toast-send><%- icon('send', 18) %><span>信件已发送。</span></p>
   <% } %>
   <div id="letterDetail">
-    <div class="card lt-head reveal">
+    <div class="card lt-head reveal" tabindex="-1" role="group" aria-label="信件对话">
       <div class="post-head-line">
         <%- avatarHTML(letter.admin_display_name, 40) %>
         <div class="phl-meta">
@@ -19,53 +19,25 @@
           <time class="pi-time" data-time="<%= letter.created_at %>"><%= letter.created_at %></time>
         </div>
         <span class="chip chip-zone<%= ({ '心理': ' cat-psy', '生活权益': ' cat-life', '学习方面': ' cat-study' })[letter.category] || '' %>"><%= letter.category %></span>
-        <% if (letter.closed) { %><span class="chip chip-closed">已关闭</span><% } else { %><span class="chip chip-open">进行中</span><% } %>
+        <% if (letter.closed) { %><span class="chip chip-closed">信件已关闭</span><% } else { %><span class="chip chip-open">进行中</span><% } %>
         <details class="menu-pop post-menu">
           <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
           <div class="menu-list">
-            <form method="POST" action="/student/letters/<%= letter.id %>/delete" data-confirm="确认删除这封信？删除后你的列表里将不再显示（管理员端仍保留）" data-confirm-btn="删除">
-              <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除信件</button>
+            <form method="POST" action="/student/letters/<%= letter.id %>/delete" data-confirm="隐藏后，这封信只会从你的列表中移除。" data-confirm-btn="隐藏">
+              <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 隐藏信件</button>
             </form>
           </div>
         </details>
       </div>
     </div>
 
-    <div class="card lt-body reveal">
-      <h2>对话记录（<%= messages.length %> 条）</h2>
-      <div class="msg-scroll">
-        <div class="letter-conv" id="letterConv">
-          <% var prevSender = null; %>
-          <% messages.forEach(function(m) { %>
-            <% var mine = m.sender_type === 'student'; %>
-            <div class="msg-row <%= mine ? 'mine' : 'theirs' %><%= prevSender === m.sender_type ? ' grp' : '' %>">
-              <% if (prevSender !== m.sender_type) { %>
-                <%- avatarHTML(mine ? (user.nickname || user.realName) : m.display_name, 30) %>
-              <% } else { %><span class="msg-avatar-ph"></span><% } %>
-              <div class="msg-bubble">
-                <p><%= m.content %></p>
-                <% if (m.images && m.images.length) { %>
-                  <div class="msg-images">
-                    <% m.images.forEach(function(img) { %>
-                      <img src="<%= img %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
-                    <% }) %>
-                  </div>
-                <% } %>
-                <time><%= m.created_at %></time>
-              </div>
-            </div>
-            <% prevSender = m.sender_type; %>
-          <% }) %>
-          <% if (messages.length === 0) { %><p class="muted">还没有消息。</p><% } %>
-        </div>
-      </div>
-    </div>
+    <%- include('partials/letter-messages', { viewer: 'student' }) %>
 
     <div class="card reveal">
       <% if (!letter.closed) { %>
         <h2>回复</h2>
         <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-        <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
+        <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" class="campus-form" data-ajax-form>
           <label for="letterReply">回复内容（不超过 1000 字）</label>
           <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
           <label for="letterReplyImages">添加图片（可选，最多 9 张）</label>
@@ -74,7 +46,7 @@
           <p class="reply-status" role="status" data-reply-status></p>
         </form>
       <% } else { %>
-        <div class="alert alert-warn"><%- icon('alert', 18) %> 该信件已关闭，无法继续回复。</div>
+        <div class="alert alert-warn"><%- icon('alert', 18) %> 信件已关闭。</div>
       <% } %>
     </div>
   </div>

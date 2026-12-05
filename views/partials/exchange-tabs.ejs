@@ -1,0 +1,5 @@
+<nav class="exchange-tabs" aria-label="交流栏目">
+  <% [['study', '/student/zone/study', '学习'], ['life', '/student/zone/life', '生活'], ['featured', '/student/featured', '精选'], ['topics', '/student/topics', '话题']].forEach(([key, href, label]) => { %>
+    <a href="<%= href %>"<% if (current === key) { %> aria-current="page"<% } %>><%= label %></a>
+  <% }) %>
+</nav>

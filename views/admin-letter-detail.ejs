@@ -11,37 +11,12 @@
     <div class="post-head">
       <strong>来自：<%= letter.sender_display_name %></strong>
       <span class="badge badge-zone"><%= letter.category %></span>
-      <% if (letter.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
+      <% if (letter.closed) { %><span class="badge badge-featured">信件已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
       <span class="muted"><%= letter.created_at %></span>
     </div>
   </div>
 
-  <!-- 对话记录 -->
-  <div class="card">
-    <h2>对话记录（<%= messages.length %> 条）</h2>
-    <% messages.forEach(function(m) { %>
-      <div class="comment">
-        <div class="post-head">
-          <% if (m.sender_type === 'admin') { %>
-            <strong>我（管理员）</strong>
-            <span class="badge badge-admin">管理员回复</span>
-          <% } else { %>
-            <strong><%= m.display_name %></strong>
-            <span class="badge badge-zone">学生来信</span>
-          <% } %>
-          <span class="muted"><%= m.created_at %></span>
-        </div>
-        <p><%= m.content %></p>
-        <% if (m.images && m.images.length) { %>
-          <div class="image-grid grid-3">
-            <% m.images.forEach(function(img) { %>
-              <img src="<%= img %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox>
-            <% }) %>
-          </div>
-        <% } %>
-      </div>
-    <% }) %>
-  </div>
+  <%- include('partials/letter-messages', { viewer: 'admin' }) %>
 
   <% if (!letter.closed) { %>
   <!-- 回复 -->
@@ -57,18 +32,18 @@
   </div>
   <!-- 关闭 -->
   <div class="card">
-    <form method="POST" action="/admin/letters/<%= letter.id %>/close" data-confirm="确认关闭这封信？关闭后双方都不能再回复">
+    <form method="POST" action="/admin/letters/<%= letter.id %>/close" data-confirm="关闭后，双方都不能再回复这封信。">
       <button type="submit" class="btn-sm">关闭信件</button>
     </form>
   </div>
   <% } else { %>
-  <div class="card"><p class="muted">该信件已关闭。</p></div>
+  <div class="card"><p class="muted">信件已关闭。</p></div>
   <% } %>
 
   <!-- 删除 -->
   <div class="card">
-    <form method="POST" action="/admin/letters/<%= letter.id %>/delete" data-confirm="确认删除这封信？删除后你的列表里将不再显示（学生端仍保留）">
-      <button type="submit" class="btn-sm danger">删除信件</button>
+    <form method="POST" action="/admin/letters/<%= letter.id %>/delete" data-confirm="隐藏后，这封信只会从你的列表中移除。" data-confirm-btn="隐藏">
+      <button type="submit" class="btn-sm danger">隐藏信件</button>
     </form>
   </div>
 </div>

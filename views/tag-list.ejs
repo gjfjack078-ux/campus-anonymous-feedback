@@ -1,69 +1,87 @@
 <%- include('partials/header') %>
-<%- include('partials/student-nav', { active: '' }) %>
-<div class="container">
-  <div class="page-title reveal">
-    <a class="back-btn" href="/student" aria-label="返回首页"><%- icon('arrow-left', 20) %></a>
-    <h1>#<%= tagName %><span class="title-count"><%= total %> 篇</span></h1>
-    <!-- 关注 / 取消关注该话题：POST 后带 redirect 安全回跳本页（保留当前筛选与页码） -->
-    <form method="POST" action="/student/topics/<%= encodeURIComponent(tagName) %>/<%= isFollowing ? 'unfollow' : 'follow' %>" class="follow-inline-form">
-      <input type="hidden" name="redirect" value="<%= currentUrl %>">
-      <button type="submit" class="btn btn-ghost btn-sm follow-btn<%= isFollowing ? ' on' : '' %>">
-        <%- icon(isFollowing ? 'check' : 'star', 14) %> <%= isFollowing ? '已关注' : '关注话题' %>
-      </button>
-    </form>
-  </div>
-
+<%- include('partials/student-nav', { active: 'topics' }) %>
 <%
-// 生成保留全部筛选参数的链接（只覆盖传入项）
-function fq(over) {
-  var p = { zone: filters.zone, time: filters.time, image: filters.image, type: filters.type, solved: filters.solved };
-  var k;
-  for (k in over) p[k] = over[k];
-  var s = Object.keys(p).filter(function (x) { return p[x]; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
-  return '/student/tag/' + encodeURIComponent(tagName) + (s ? '?' + s : '');
-}
+const filterAction = '/student/tag/' + encodeURIComponent(tagName);
+const clearFilters = { time: '', image: '', type: '', solved: '' };
+const filterUrl = overrides => {
+  const values = { ...filters, ...overrides };
+  const search = Object.keys(values).filter(key => values[key])
+    .map(key => key + '=' + encodeURIComponent(values[key])).join('&');
+  return filterAction + (search ? '?' + search : '');
+};
+const selectedType = POST_TYPES.find(type => type.value === filters.type);
+const selectedFilters = [
+  [filters.time === 'today' ? '今天' : filters.time === 'week' ? '一周内' : '', { time: '' }],
+  [filters.image === '1' ? '有图' : '', { image: '' }],
+  [selectedType ? selectedType.label : '', { type: '', solved: '' }],
+  [filters.solved === '1' ? '已解决' : '', { solved: '' }]
+].filter(([label]) => label);
+const clearFiltersHref = filterUrl(clearFilters);
 %>
-  <div class="chip-row reveal">
-    <span class="rs-label">分区</span>
-    <a class="chip<%= !filters.zone ? ' chip-on' : '' %>" href="<%= fq({ zone: '' }) %>">全部</a>
-    <a class="chip<%= filters.zone === 'study' ? ' chip-on' : '' %>" href="<%= fq({ zone: 'study' }) %>">学习</a>
-    <a class="chip<%= filters.zone === 'life' ? ' chip-on' : '' %>" href="<%= fq({ zone: 'life' }) %>">生活</a>
-    <span class="rs-label">时间</span>
-    <a class="chip<%= !filters.time ? ' chip-on' : '' %>" href="<%= fq({ time: '' }) %>">全部</a>
-    <a class="chip<%= filters.time === 'today' ? ' chip-on' : '' %>" href="<%= fq({ time: 'today' }) %>">今天</a>
-    <a class="chip<%= filters.time === 'week' ? ' chip-on' : '' %>" href="<%= fq({ time: 'week' }) %>">一周内</a>
-    <span class="rs-label">图片</span>
-    <a class="chip<%= filters.image !== '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '' }) %>">不限</a>
-    <a class="chip<%= filters.image === '1' ? ' chip-on' : '' %>" href="<%= fq({ image: '1' }) %>">有图</a>
-  </div>
-  <div class="chip-row reveal">
-    <span class="rs-label">类型</span>
-    <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
-    <% POST_TYPES.filter(function(t) { return !filters.zone || t.zones.indexOf(filters.zone) > -1; }).forEach(function(t) { %>
-      <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value, solved: t.value === 'help' ? filters.solved : '' }) %>"><%= t.label %></a>
-    <% }) %>
-    <% if (filters.type === 'help') { %>
-      <a class="chip<%= filters.solved === '1' ? ' chip-on' : '' %>" href="<%= fq({ solved: filters.solved === '1' ? '' : '1' }) %>">只看已解决</a>
-    <% } %>
+<div class="container topic-detail">
+  <a class="topic-back" href="/student/topics"><%- icon('arrow-left', 17) %> 返回话题</a>
+  <div class="page-title topic-detail-heading">
+    <h1>#<%= tagName %></h1>
+    <%- include('partials/topic-follow', { topicName: tagName, following: isFollowing, redirectTo: currentUrl }) %>
   </div>
 
-  <% if (posts.length === 0) { %>
-    <div class="empty-state reveal">
-      <%- emptyArt('search') %>
-      <p>暂无带这个话题的帖子。</p>
-      <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
-    </div>
-  <% } else { %>
-    <div class="post-list">
-      <% posts.forEach(function(p) { %>
-        <%- include('partials/post-item', { p: p, showZone: true }) %>
+  <div class="exchange-tools topic-tools">
+    <nav class="chip-row" aria-label="按分区查看">
+      <% [['', '全部'], ['study', '学习'], ['life', '生活']].forEach(([key, label]) => {
+        const compatible = !key || !selectedType || selectedType.zones.includes(key);
+        const changes = compatible ? { zone: key } : { zone: key, type: '', solved: '' };
+      %>
+        <a class="chip<%= filters.zone === key ? ' chip-on' : '' %>" href="<%= filterUrl(changes) %>"<% if (filters.zone === key) { %> aria-current="true"<% } %>><%= label %></a>
       <% }) %>
+    </nav>
+    <%- include('partials/exchange-filters', {
+      filterAction, clearFiltersHref, selectedFilters, hiddenParams: { zone: filters.zone },
+      filterTypes: POST_TYPES.filter(type => !filters.zone || type.zones.includes(filters.zone)),
+      filterTopics: null
+    }) %>
+  </div>
+
+  <% if (selectedFilters.length) { %>
+    <div class="topic-active-filters">
+      <% selectedFilters.forEach(([label, clear]) => { %>
+        <a class="chip chip-on" href="<%= filterUrl(clear) %>" aria-label="移除筛选：<%= label %>"><%= label %> <%- icon('x', 14) %></a>
+      <% }) %>
+      <% if (posts.length || !hasTopicPosts) { %><a class="filter-clear" href="<%= clearFiltersHref %>">清除筛选</a><% } %>
     </div>
-    <% if (hasMore) { %>
-      <div class="load-more-wrap">
-        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
-      </div>
-    <% } %>
   <% } %>
+
+  <section aria-labelledby="topic-results">
+    <div class="topic-result-heading">
+      <h2 id="topic-results">帖子</h2>
+      <span><%= total %> 篇</span>
+    </div>
+    <% if (!posts.length) { %>
+      <div class="empty-state">
+        <%- emptyArt('search') %>
+        <% if (hasTopicPosts && (selectedFilters.length || filters.zone)) { %>
+          <p>当前筛选下没有帖子。</p>
+          <a class="btn btn-ghost" href="<%= selectedFilters.length ? filterUrl({ ...clearFilters, zone: '' }) : filterUrl({ zone: '' }) %>">清除筛选</a>
+        <% } else if (hasTopicPosts) { %>
+          <p>这一页没有帖子。</p>
+          <a class="btn btn-ghost" href="<%= filterUrl({}) %>">返回第一页</a>
+        <% } else { %>
+          <p>这个话题还没有帖子</p>
+          <a class="btn btn-primary" href="/student/posts/new<%= filters.zone ? '?zone=' + filters.zone : '' %>"><%- icon('pencil', 16) %> 发帖</a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="post-list">
+        <% posts.forEach(p => { %>
+          <%- include('partials/post-item', { p, showZone: true }) %>
+        <% }); %>
+      </div>
+      <% if (hasMore) { %>
+        <div class="load-more-wrap">
+          <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
+          <noscript><a class="btn btn-ghost" href="<%= nextPostPage(postSource, page) %>">下一页</a></noscript>
+        </div>
+      <% } %>
+    <% } %>
+  </section>
 </div>
 <%- include('partials/footer') %>

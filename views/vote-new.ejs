@@ -1,5 +1,5 @@
 <%- include('partials/header') %>
-<%- include('partials/admin-nav') %>
+<%- include('partials/admin-nav', { active: 'votes' }) %>
 <div class="container">
   <h1>创建投票</h1>
 
@@ -7,16 +7,16 @@
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
     <form method="POST" action="/admin/votes">
       <label>投票标题（不超过 100 字）</label>
-      <input type="text" name="title" maxlength="100" required>
+      <input type="text" name="title" value="<%= values.title || '' %>" maxlength="100" required>
 
       <label>投票说明（可选）</label>
-      <textarea name="description" rows="3"></textarea>
+      <textarea name="description" rows="3"><%= values.description || '' %></textarea>
 
       <label>开始时间</label>
-      <input type="datetime-local" name="start_time" required>
+      <input type="datetime-local" name="start_time" value="<%= values.start || '' %>" required>
 
       <label>结束时间</label>
-      <input type="datetime-local" name="end_time" required>
+      <input type="datetime-local" name="end_time" value="<%= values.end || '' %>" required>
 
       <p class="muted">投票固定三个选项：支持 / 反对 / 中立。开始时间必须早于结束时间。</p>
       <button type="submit" class="btn btn-primary">创建投票</button>

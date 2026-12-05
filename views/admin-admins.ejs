@@ -2,7 +2,7 @@
 <%- include('partials/admin-nav', { active: 'admins' }) %>
 <div class="container">
   <div class="page-title">
-    <h1>管理员账户管理</h1>
+    <h1>管理员账号</h1>
     <span class="title-count">共 <%= admins.length %> 个</span>
   </div>
 
@@ -22,7 +22,7 @@
     </form>
   </div>
 
-  <div class="card admin-table-card">
+  <div class="card admin-table-card admin-records">
     <div class="table-scroll">
       <table class="table admin-table">
         <thead>
@@ -31,11 +31,11 @@
         <tbody>
           <% admins.forEach(function(a) { %>
           <tr>
-            <td><%= a.username %></td>
-            <td><%= a.display_name || '—' %></td>
-            <td><%= a.role === 'super' ? '顶级管理员' : '普通管理员' %></td>
-            <td><%= a.is_active === 1 ? '启用' : '已停用' %></td>
-            <td>
+            <td data-label="账号"><%= a.username %></td>
+            <td data-label="显示名"><%= a.display_name || '—' %></td>
+            <td data-label="角色"><%= a.role === 'super' ? '顶级管理员' : '普通管理员' %></td>
+            <td data-label="状态"><%= a.is_active === 1 ? '启用' : '已停用' %></td>
+            <td data-label="操作">
               <% if (a.role !== 'super') { %>
               <div class="action-row">
                 <form method="POST" action="/admin/admins/<%= a.id %>/toggle" onsubmit="return confirm('确认<%= a.is_active === 1 ? "停用" : "启用" %>该管理员？')">

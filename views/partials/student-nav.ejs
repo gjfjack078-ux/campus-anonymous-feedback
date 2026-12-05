@@ -1,39 +1,21 @@
-<%- include('icons') %>
 <%
 var navActive = typeof active !== 'undefined' ? active : '';
-var isZone = ['study', 'life', 'topics', 'tag'].indexOf(navActive) !== -1;
-var browse = isZone || navActive === 'featured';
-var nav = [
-  ['home', '/student', '首页'],
-  ['zone', '/student/zone/study', '交流区'],
-  ['featured', '/student/featured', '精选专区'],
-  ['search', '/student/search', '搜索'],
-  ['letters', '/student/letters', '私密信件'],
-  ['votes', '/student/votes', '投票'],
-  ['me', '/student/me', '我的']
-];
-var mobile = [
-  ['home', '/student', '首页', 'home'],
-  ['zone', '/student/zone/study', '交流', 'message'],
-  ['search', '/student/search', '搜索', 'search'],
-  ['compose', '/student/posts/new', '发帖', 'plus'],
-  ['letters', '/student/letters', '私密信件', 'envelope'],
-  ['me', '/student/me', '我的', 'user']
+if (['study', 'life', 'topics', 'tag', 'featured', 'compose'].includes(navActive)) navActive = 'zone';
+var counts = typeof navigation !== 'undefined' ? navigation : studentNavigation(user.id);
+var sections = [
+  ['home', '/student', '首页', 'home', 0],
+  ['zone', '/student/zone/study', '交流', 'message', 0],
+  ['letters', '/student/letters', '信件', 'envelope', counts.unread],
+  ['votes', '/student/votes', '投票', 'vote', counts.activeVotes],
+  ['me', '/student/me', '我的', 'user', 0]
 ];
 %>
-<nav class="nav-pills" aria-label="学生端主导航">
-  <% nav.forEach(function(item) {
-    var on = item[0] === navActive || (item[0] === 'zone' && isZone);
-  %>
-    <a class="np-item<%= on ? ' active' : '' %>" href="<%= item[1] %>"<% if (on) { %> aria-current="page"<% } %>><%= item[2] %></a>
-  <% }) %>
-</nav>
-<nav class="bottom-nav" aria-label="移动端主导航">
-  <% mobile.forEach(function(item) {
-    var on = item[0] === navActive || (item[0] === 'zone' && browse);
-  %>
-    <a href="<%= item[1] %>" class="<%= item[0] === 'compose' ? 'bn-compose' : 'bn-item' %><%= on ? ' on' : '' %>"<% if (on) { %> aria-current="page"<% } %>>
-      <%- icon(item[3], 21) %><span><%= item[2] %></span>
+<nav class="campus-nav student-navigation" aria-label="学生端主导航">
+  <% sections.forEach(([key, href, label, glyph, count]) => { %>
+    <a href="<%= href %>"<% if (key === navActive) { %> aria-current="page"<% } %>>
+      <%- icon(glyph, 20) %><span><%= label %></span>
+      <% if (count) { %><span class="campus-count" aria-label="<%= count %><%= key === 'letters' ? ' 条未读回信' : ' 项进行中投票' %>"><%= count > 9 ? '9+' : count %></span><% } %>
     </a>
   <% }) %>
 </nav>
+<main id="content" class="campus-content" tabindex="-1">

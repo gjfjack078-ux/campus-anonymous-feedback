@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 <%- include('partials/student-nav', { active: 'votes' }) %>
-<div class="container">
+<div class="container vote-reading">
   <div class="page-title reveal">
     <a class="back-btn" href="/student/votes" aria-label="返回投票列表"><%- icon('arrow-left', 20) %></a>
     <h1><%= vote.title %></h1>
@@ -8,9 +8,12 @@
 
   <div class="card reveal">
     <% if (vote.description) { %><p><%= vote.description %></p><% } %>
-    <p class="muted vc-time"><%- icon('clock', 15) %> <%= vote.start_time %> ~ <%= vote.end_time %></p>
+    <p class="muted vc-time">
+      <time datetime="<%= vote.start_time.replace(' ', 'T') %>"><%= vote.start_time.slice(0, 16) %> 开始</time>
+      <time datetime="<%= vote.end_time.replace(' ', 'T') %>"><%= vote.end_time.slice(0, 16) %> 截止</time>
+    </p>
     <% if (status === 'active') { %>
-      <p class="countdown"><%- icon('clock', 16) %> 距结束还有 <span class="cd" data-end="<%= vote.end_time %>">—</span></p>
+      <p class="countdown" hidden><%- icon('clock', 16) %> 距结束还有 <span class="cd" data-end="<%= vote.end_time %>">—</span></p>
     <% } %>
   </div>
 
@@ -51,25 +54,7 @@
       <p class="muted">感谢参与。投票进行中暂不显示统计结果，结束后可见。</p>
     </div>
   <% } else { %>
-    <div class="card reveal">
-      <h2>投票结果（共 <%= total %> 票）</h2>
-      <% if (total === 0) { %>
-        <p class="muted">暂无投票。</p>
-      <% } else { %>
-        <div class="vote-result">
-          <% [['支持','c-green'],['反对','c-red'],['中立','c-gray']].forEach(function(row) { var pct = Math.round(counts[row[0]] / total * 100); %>
-          <div class="vr-row <%= row[1] %>">
-            <div class="vr-head">
-              <span class="vr-label"><%- row[0] === '支持' ? icon('thumbs-up', 16) : (row[0] === '反对' ? icon('thumbs-down', 16) : icon('minus', 16)) %> <%= row[0] %></span>
-              <span class="vr-pct"><%= pct %>%</span>
-            </div>
-            <div class="vr-bar"><div class="vr-fill" data-w="<%= pct %>"></div></div>
-            <span class="vr-count"><%= counts[row[0]] %> 票</span>
-          </div>
-          <% }) %>
-        </div>
-      <% } %>
-    </div>
+    <%- include('partials/vote-results', { resultHeading: '投票结果' }) %>
   <% } %>
 </div>
 <%- include('partials/footer') %>

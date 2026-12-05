@@ -1,0 +1,44 @@
+<div class="zone-filter-bar">
+  <details class="zone-filters">
+    <summary id="zoneFilterTrigger"><%- icon('filter', 16) %> 筛选<% if (selectedFilters.length) { %> · <%= selectedFilters.length %><% } %></summary>
+    <div class="zone-filter-options">
+      <div class="filter-panel-heading">
+        <h2 id="zoneFilterHeading">筛选帖子</h2>
+        <button type="button" class="campus-icon filter-close" aria-label="关闭筛选"><%- icon('x', 20) %></button>
+      </div>
+      <form method="GET" action="<%= filterAction %>" class="campus-form exchange-filter">
+        <% Object.entries(hiddenParams).forEach(([name, value]) => { if (value) { %>
+          <input type="hidden" name="<%= name %>" value="<%= value %>">
+        <% } }); %>
+        <label for="filterTime">发布时间</label>
+        <select id="filterTime" name="time">
+          <% [['', '不限'], ['today', '今天'], ['week', '一周内']].forEach(([key, label]) => { %>
+            <option value="<%= key %>" <%= filters.time === key ? 'selected' : '' %>><%= label %></option>
+          <% }) %>
+        </select>
+        <label for="filterType">内容类型</label>
+        <select id="filterType" name="type">
+          <option value="">不限</option>
+          <% filterTypes.forEach(type => { %>
+            <option value="<%= type.value %>" <%= filters.type === type.value ? 'selected' : '' %>><%= type.label %></option>
+          <% }) %>
+        </select>
+        <% if (filterTopics) { %>
+          <label for="filterTopic">话题</label>
+          <select id="filterTopic" name="tag">
+            <option value="">不限</option>
+            <% filterTopics.forEach(topic => { %><option value="<%= topic %>" <%= filters.tag === topic ? 'selected' : '' %>><%= topic %></option><% }) %>
+          </select>
+        <% } %>
+        <label class="radio"><input type="checkbox" name="image" value="1" <%= filters.image === '1' ? 'checked' : '' %>> 仅有图</label>
+        <label class="radio<%= filterTopics ? '' : ' help-only-filter' %>">
+          <input type="checkbox" name="solved" value="1" <%= filters.solved === '1' ? 'checked' : '' %>> 仅已解决的求助
+        </label>
+        <div class="action-row">
+          <a class="btn btn-ghost" href="<%= clearFiltersHref %>">清除</a>
+          <button class="btn btn-primary" type="submit">应用筛选</button>
+        </div>
+      </form>
+    </div>
+  </details>
+</div>

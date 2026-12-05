@@ -1,0 +1,15 @@
+<div class="card">
+  <h2><%= resultHeading %>（共 <%= total %> 票）</h2>
+  <% if (!total) { %><p class="muted">暂无投票。</p><% } %>
+  <div class="vote-result">
+    <% [['支持', 'c-green', 'thumbs-up'], ['反对', 'c-red', 'thumbs-down'], ['中立', 'c-gray', 'minus']].forEach(([label, color, glyph]) => {
+      const percentage = total ? Math.round(counts[label] / total * 100) : 0;
+    %>
+      <div class="vr-row <%= color %>">
+        <div class="vr-head"><span class="vr-label"><%- icon(glyph, 16) %> <%= label %></span><span class="vr-pct"><%= percentage %>%</span></div>
+        <div class="vr-bar" aria-hidden="true"><div class="vr-fill" data-w="<%= percentage %>"></div></div>
+        <span class="vr-count"><%= counts[label] %> 票</span>
+      </div>
+    <% }) %>
+  </div>
+</div>

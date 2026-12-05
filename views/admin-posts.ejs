@@ -19,7 +19,7 @@
   </div>
 
   <!-- 小屏优先显示帖子与操作，作者和评论数仍可在详情查看。 -->
-  <div class="card admin-table-card">
+  <div class="card admin-table-card admin-records">
     <% if (posts.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('post') %>
@@ -34,21 +34,21 @@
           <tbody>
             <% posts.forEach(function(p) { %>
             <tr>
-              <td class="admin-list-extra"><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
-              <td class="admin-list-extra"><%= p.display_name %></td>
-              <td class="admin-content-cell"><div class="admin-post-mobile-meta"><span><%= p.zone === 'study' ? '学习区' : '生活区' %></span><% if (p.is_featured) { %><span>已精选</span><% } %></div><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
-              <td class="admin-list-extra"><%= p.comment_count %></td>
-              <td class="admin-list-extra"><%= p.is_featured ? '是' : '—' %></td>
-              <td>
+              <td data-label="区域" class="admin-list-extra"><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
+              <td data-label="作者" class="admin-list-extra"><%= p.display_name %></td>
+              <td data-label="帖子" class="admin-content-cell"><div class="admin-post-mobile-meta"><span><%= p.zone === 'study' ? '学习区' : '生活区' %></span><% if (p.is_featured) { %><span>已精选</span><% } %></div><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td data-label="评论" class="admin-list-extra"><%= p.comment_count %></td>
+              <td data-label="精选" class="admin-list-extra"><%= p.is_featured ? '是' : '—' %></td>
+              <td data-label="操作">
                 <div class="action-row">
                   <a href="/admin/posts/<%= p.id %><%= zoneQs %>" class="btn-sm">查看</a>
                   <% if (p.is_featured) { %>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选专区？">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选？">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm">移出精选</button>
                   </form>
                   <% } else { %>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/feature" data-confirm="确认将该帖子加入精选专区？">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/feature" data-confirm="确认将该帖子加入精选？">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">
                     <button type="submit" class="btn-sm">加入精选</button>
                   </form>

@@ -1,6 +1,6 @@
 <%- include('partials/header', { bodyClass: 'admin-scope' }) %>
 <%- include('partials/admin-nav', { active: 'votes' }) %>
-<div class="container">
+<div class="container vote-reading">
   <div class="page-title">
     <h1>投票统计</h1>
   </div>
@@ -17,26 +17,7 @@
     </p>
   </div>
 
-  <!-- 统计结果（仅汇总，来自真实投票记录） -->
-  <div class="card">
-    <h2>统计结果</h2>
-    <p class="muted">共 <%= total %> 人参与</p>
-    <div class="table-scroll">
-      <table class="table">
-        <thead><tr><th>选项</th><th>票数</th><th>占比</th></tr></thead>
-        <tbody>
-          <% ['支持','反对','中立'].forEach(function(c) { %>
-          <tr>
-            <td><%= c %></td>
-            <td><%= counts[c] %></td>
-            <td><%= total === 0 ? '—' : Math.round(counts[c] / total * 100) + '%' %></td>
-          </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-    <% if (total === 0) { %><p class="muted">暂无投票。</p><% } %>
-    <p class="muted">此处只显示汇总统计，不会显示任何学生的个人选择。</p>
-  </div>
+  <%- include('partials/vote-results', { resultHeading: '统计结果' }) %>
+  <a class="btn btn-ghost" href="/admin/votes/<%= vote.id %>/edit">修改起止时间</a>
 </div>
 <%- include('partials/footer') %>

@@ -26,12 +26,12 @@
     <% } %>
     <div class="action-row">
       <% if (isFeatured) { %>
-      <form method="POST" action="/admin/posts/<%= post.id %>/unfeature" data-confirm="确认将该帖子移出精选专区？" data-confirm-btn="移出精选">
+      <form method="POST" action="/admin/posts/<%= post.id %>/unfeature" data-confirm="确认将该帖子移出精选？" data-confirm-btn="移出精选">
         <input type="hidden" name="redirect" value="<%= detailHref %>">
         <button type="submit" class="btn-sm">移出精选</button>
       </form>
       <% } else { %>
-      <form method="POST" action="/admin/posts/<%= post.id %>/feature" data-confirm="确认将该帖子加入精选专区？" data-confirm-btn="加入精选">
+      <form method="POST" action="/admin/posts/<%= post.id %>/feature" data-confirm="确认将该帖子加入精选？" data-confirm-btn="加入精选">
         <input type="hidden" name="redirect" value="<%= detailHref %>">
         <button type="submit" class="btn-sm">加入精选</button>
       </form>

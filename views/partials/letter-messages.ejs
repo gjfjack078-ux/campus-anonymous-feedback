@@ -1,0 +1,29 @@
+<div class="card lt-body">
+  <h2>对话记录（<%= messages.length %> 条）</h2>
+  <div class="msg-scroll">
+    <div class="letter-conv" id="letterConv">
+      <% let previousSender;
+         messages.forEach(message => {
+           const ownMessage = message.sender_type === viewer;
+           const sameSender = previousSender === message.sender_type;
+           previousSender = message.sender_type;
+      %>
+        <div class="msg-row <%= ownMessage ? 'mine' : 'theirs' %><%= sameSender ? ' grp' : '' %>">
+          <% if (sameSender) { %><span class="msg-avatar-ph"></span>
+          <% } else { %><%- avatarHTML(message.display_name, 30) %><% } %>
+          <div class="msg-bubble">
+            <% if (!sameSender) { %><span class="msg-name"><%= ownMessage ? '我' : message.display_name %></span><% } %>
+            <% if (message.content) { %><p><%= message.content %></p><% } %>
+            <% if (message.images && message.images.length) { %>
+              <div class="msg-images">
+                <% message.images.forEach(image => { %><img src="<%= image %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox><% }) %>
+              </div>
+            <% } %>
+            <time datetime="<%= message.created_at.replace(' ', 'T') %>"><%= message.created_at.slice(0, 16) %></time>
+          </div>
+        </div>
+      <% }); %>
+      <% if (!messages.length) { %><p class="muted">还没有消息。</p><% } %>
+    </div>
+  </div>
+</div>

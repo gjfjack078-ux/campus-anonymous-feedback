@@ -2,7 +2,7 @@
 <%- include('partials/student-nav', { active: 'letters' }) %>
 <div class="container container-wide">
   <div class="page-title reveal">
-    <h1>私密信件</h1>
+    <h1>信件</h1>
     <a class="btn btn-primary btn-head" href="/student/letters/new"><%- icon('pencil', 16) %> 写信</a>
   </div>
 
@@ -12,8 +12,8 @@
       <% if (letters.length === 0) { %>
         <div class="empty-state">
           <%- emptyArt('mail') %>
-          <p>还没有信件，向管理员写一封吧。</p>
-          <a class="btn btn-primary" href="/student/letters/new"><%- icon('pencil', 16) %> 写私密信件</a>
+          <p>还没有信件。你可以给一位管理员写信。</p>
+          <a class="btn btn-primary" href="/student/letters/new"><%- icon('pencil', 16) %> 写信</a>
         </div>
       <% } else { %>
         <% letters.forEach(function(l) { %>
@@ -39,10 +39,10 @@
     <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
     <div class="letter-panel">
       <p class="letter-pane-status" id="letterPaneStatus" role="status"></p>
-      <section class="letter-pane" id="letterPane" aria-label="信件对话" tabindex="-1">
+      <section class="letter-pane" id="letterPane" aria-label="信件对话">
       <div class="pane-placeholder">
         <%- emptyArt('mail', true) %>
-        <p>选择左侧信件，在这里查看对话</p>
+        <p>选择一封信查看对话</p>
       </div>
       </section>
     </div>

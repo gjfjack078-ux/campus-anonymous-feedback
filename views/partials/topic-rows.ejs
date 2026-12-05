@@ -1,0 +1,11 @@
+<ul class="topic-rows">
+  <% entries.forEach(topic => { %>
+    <li>
+      <a href="/student/tag/<%= encodeURIComponent(topic.name) %>" class="topic-name-link">
+        <span>#<%= topic.name %></span>
+        <span class="topic-count"><%= topic.count %> 帖</span>
+      </a>
+      <%- include('topic-follow', { topicName: topic.name, following: followedSet.includes(topic.name), redirectTo }) %>
+    </li>
+  <% }) %>
+</ul>

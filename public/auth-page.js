@@ -21,7 +21,7 @@
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         btn.classList.toggle('is-shown', show);
-        btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        btn.setAttribute('aria-label', (show ? '隐藏' : '显示') + (btn.dataset.passwordLabel || '密码'));
       });
     });
   }
@@ -128,8 +128,8 @@
               card.classList.remove('is-sending');
               card.innerHTML = newCard.innerHTML;
               if (window.__rebindAuth) window.__rebindAuth();
-              var first = card.querySelector('input');
-              if (first) first.focus();
+              var notice = card.querySelector('[data-form-error]') || card.querySelector('input');
+              if (notice) notice.focus();
             } else {
               throw new Error('无法读取提交结果');
             }
@@ -146,9 +146,11 @@
             error = document.createElement('p');
             error.className = 'field-error';
             error.setAttribute('role', 'alert');
+            error.tabIndex = -1;
             form.insertBefore(error, btn);
           }
           error.textContent = '暂时无法确认提交结果，请稍后重试。';
+          error.focus();
         });
     }, true);
   }

@@ -1,0 +1,7 @@
+<form class="topic-follow-form" method="POST" action="/student/topics/<%= encodeURIComponent(topicName) %>/<%= following ? 'unfollow' : 'follow' %>">
+  <input type="hidden" name="redirect" value="<%= redirectTo %>">
+  <button type="submit" class="topic-follow-button<%= following ? ' is-followed' : '' %>"
+    aria-label="<%= following ? '已关注 #' + topicName + '，可取消关注' : '关注 #' + topicName %>">
+    <%= following ? '已关注' : '关注' %>
+  </button>
+</form>

@@ -125,7 +125,7 @@
 <div class="step"><div class="n">1</div><div class="c">点「管理员登录」。「管理员账号」填 <code>admin</code>，「密码」填 <code>admin123</code>，点「登录」。</div></div>
 <p class="expect">跳到「首次登录 - 修改初始密码」页面。</p>
 <div class="step"><div class="n">2</div><div class="c">「新密码（至少 6 位）」和「确认新密码」填一样的新密码，点「保存并进入平台」。</div></div>
-<p class="expect">进入「管理后台」，右上角「管理员：admin」。顶部导航：后台首页 / 帖子管理 / 评论管理 / 精选管理 / 私密信件 / 投票管理 / 学生账户管理 / 管理员账户管理 / 退出登录。</p>
+<p class="expect">进入「工作台」。桌面从侧栏进入各模块，手机使用「菜单」。账号菜单可退出登录。</p>
 <p class="small">以后都用你自己设的新密码登录。<code>admin123</code> 只在全新数据库时有效。</p>
 
 <h2 id="s6">6. 导入学生账号</h2>
@@ -139,7 +139,7 @@
 20260001,张三
 20260002,李四
 20260003,王五</code></pre>
-<div class="step"><div class="n">1</div><div class="c">顶部点「学生账户管理」。</div></div>
+<div class="step"><div class="n">1</div><div class="c">从「账号管理」进入「学生账号」。</div></div>
 <div class="step"><div class="n">2</div><div class="c">「批量导入学生」区域 → 点「选择文件」→ 选名单文件 → 点「导入」。</div></div>
 <p class="expect">「导入完成：成功 3 条，失败 0 条」。下方「学生列表（共 3 人）」，状态都是「待改密」。</p>
 <p>导入后每个学生的初始密码是 <code>123456</code>，他们第一次登录时必须改密码并起一个网名（匿名时显示的名字）。</p>
@@ -153,7 +153,7 @@
 </table>
 
 <h2 id="s7">7. 创建老师（管理员）账号</h2>
-<div class="step"><div class="n">1</div><div class="c">顶部点「管理员账户管理」。</div></div>
+<div class="step"><div class="n">1</div><div class="c">从「账号管理」进入「管理员账号」。</div></div>
 <div class="step"><div class="n">2</div><div class="c">「增加普通管理员」里填三栏：「登录账号」（字母或数字，如 <code>wanglaoshi</code>）、「显示名」（学生写信时看到的名字，如 <code>学工办·王老师</code>）、「初始密码（至少 6 位）」。</div></div>
 <div class="step"><div class="n">3</div><div class="c">点「创建管理员」。</div></div>
 <p class="expect">「管理员列表」多了一行，角色「普通管理员」，状态「启用」。老师第一次登录同样要改密码。</p>
@@ -162,9 +162,9 @@
 <h2 id="s8">8. 网站怎么用（简版）</h2>
 <table>
 <tr><th style="width:14%">角色</th><th>登录地址</th><th>能做什么</th></tr>
-<tr><td>学生</td><td><code>http://localhost:3000/login</code></td><td>首次登录改密并起网名 → 学习 / 生活交流区发帖（可勾"匿名发布"，显示网名不显示真名）→ 评论、删自己的内容 → 精选专区（老师收藏的帖子）→ 私密信件（匿名给指定老师写信，多轮往来）→ 投票（支持 / 反对 / 中立，一人一票，进行中看不到票数）</td></tr>
-<tr><td>老师（普通管理员）</td><td><code>http://localhost:3000/admin/login</code></td><td>帖子管理（以管理员身份回复、收藏、删除）→ 评论管理 → 精选管理 → 私密信件（只能看到发给自己的，回复 / 关闭）→ 投票管理（创建、看汇总统计、改起止时间）</td></tr>
-<tr><td>你（超级管理员）</td><td>同上</td><td>老师的全部功能 + 学生账户管理（导入、重置密码）+ 管理员账户管理（新建、停用）</td></tr>
+<tr><td>学生</td><td><code>http://localhost:3000/login</code></td><td>首次登录改密并起网名 → 学习 / 生活交流区发帖（可勾"匿名发布"，显示网名不显示真名）→ 评论、删自己的内容 → 精选（老师加入精选的帖子）→ 信件（给指定老师写信，可选择匿名，多轮往来）→ 投票（支持 / 反对 / 中立，一人一票，进行中看不到票数）</td></tr>
+<tr><td>老师（普通管理员）</td><td><code>http://localhost:3000/admin/login</code></td><td>帖子管理（以管理员身份回复、收藏、删除）→ 评论管理 → 精选管理 → 收到的信件（只能看到发给自己的，回复 / 关闭）→ 投票管理（创建、看汇总统计、改起止时间）</td></tr>
+<tr><td>你（超级管理员）</td><td>同上</td><td>老师的全部功能 + 学生账号（导入、重置密码）+ 管理员账号（新建、停用）</td></tr>
 </table>
 <div class="box">
 <strong>想同时登录两个身份测试？</strong>按 <code>Ctrl + Shift + N</code> 开一个无痕窗口，无痕窗口和普通窗口的登录互不影响。比如普通窗口登录老师，无痕窗口登录学生。<br>

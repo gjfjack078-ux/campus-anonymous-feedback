@@ -2,7 +2,7 @@
 <%- include('partials/admin-nav', { active: 'letters' }) %>
 <div class="container">
   <div class="page-title">
-    <h1>私密信件管理</h1>
+    <h1>收到的信件</h1>
     <span class="title-count">共 <%= letters.length %> 封</span>
   </div>
 
@@ -10,7 +10,7 @@
     <% if (letters.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('mail') %>
-        <p class="muted">暂无发给你的信件。</p>
+        <p class="muted">还没有收到信件。</p>
       </div>
     <% } else { %>
       <% letters.forEach(function(l) { %>
@@ -18,7 +18,7 @@
           <div class="post-head">
             <strong>来自：<%= l.sender_display_name %></strong>
             <span class="badge badge-zone"><%= l.category %></span>
-            <% if (l.closed) { %><span class="badge badge-featured">已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
+            <% if (l.closed) { %><span class="badge badge-featured">信件已关闭</span><% } else { %><span class="badge badge-admin">进行中</span><% } %>
             <% if (l.unread_count > 0) { %><span class="badge badge-featured"><%= l.unread_count %> 条未读</span><% } %>
             <span class="muted"><%= l.last_time || l.created_at %></span>
           </div>

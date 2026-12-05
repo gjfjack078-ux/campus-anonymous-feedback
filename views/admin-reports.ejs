@@ -2,7 +2,7 @@
 <%- include('partials/admin-nav', { active: 'reports' }) %>
 <div class="container">
   <div class="page-title">
-    <h1>举报管理</h1>
+    <h1>举报处理</h1>
     <span class="title-count">共 <%= reports.length %> 条</span>
   </div>
 
@@ -16,7 +16,7 @@
   <% } %>
 
   <% reports.forEach(function(r) { %>
-    <div class="card">
+    <article class="card report-card">
       <div class="post-head">
         <span class="badge <%= r.status === 'pending' ? 'badge-pending' : (r.status === 'handled' ? 'badge-handled' : 'badge-dismissed') %>">
           <%= r.status === 'pending' ? '待处理' : (r.status === 'handled' ? '已处理' : '已驳回') %>
@@ -24,22 +24,28 @@
         <span class="muted"><%= r.target_type === 'post' ? '帖子' : '评论' %> · <%= r.created_at %></span>
       </div>
 
-      <p class="post-content"><%= r.target_content || '（内容已被删除）' %></p>
-      <p class="muted">内容作者：<%= r.target_display_name || '未知' %></p>
-      <p><strong>举报原因：</strong><%= r.reason %></p>
-
-      <% if (r.status === 'pending') { %>
-        <div class="action-row">
-          <form method="POST" action="/admin/reports/<%= r.id %>/handle">
-            <label class="radio"><input type="checkbox" name="delete_target" value="1"> 同时删除该内容</label>
-            <button type="submit" class="btn-sm danger">标记已处理</button>
-          </form>
-          <form method="POST" action="/admin/reports/<%= r.id %>/dismiss">
-            <button type="submit" class="btn-sm">驳回（保留内容）</button>
-          </form>
-        </div>
-      <% } %>
-    </div>
+      <p class="report-reason"><strong>举报原因：</strong><%= r.reason %></p>
+      <details>
+        <summary>查看内容和处理选项</summary>
+        <p class="post-content"><%= r.target_content || '（内容已被删除）' %></p>
+        <p class="muted">内容作者：<%= r.target_display_name || '未知' %></p>
+        <% if (r.status === 'pending') { %>
+          <div class="action-row report-actions">
+            <form method="POST" action="/admin/reports/<%= r.id %>/handle"
+                  data-confirm-if="delete_target" data-confirm="确定处理这条举报并删除被举报内容？"
+                  data-confirm-btn="处理并删除内容">
+              <label class="radio"><input type="checkbox" name="delete_target" value="1"> 删除被举报内容</label>
+              <button type="submit" class="btn-sm report-handle">
+                <span class="report-keep-label">标记为已处理</span><span class="report-delete-label">处理并删除内容</span>
+              </button>
+            </form>
+            <form method="POST" action="/admin/reports/<%= r.id %>/dismiss">
+              <button type="submit" class="btn btn-ghost">驳回（保留内容）</button>
+            </form>
+          </div>
+        <% } %>
+      </details>
+    </article>
   <% }) %>
 </div>
 <%- include('partials/footer') %>

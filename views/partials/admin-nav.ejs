@@ -1,38 +1,25 @@
-<%- include('icons') %>
 <%
 var navActive = typeof active !== 'undefined' ? active : 'home';
 var groups = [
-  { name: '内容管理', links: [['posts', '帖子管理'], ['comments', '评论管理'], ['featured', '精选管理'], ['reports', '举报管理'], ['topics', '话题管理'], ['announcements', '公告管理']] },
-  { name: '沟通与反馈', links: [['letters', '私密信件'], ['votes', '投票管理']] }
+  { name: '内容治理', links: [['reports', '举报处理', 'flag'], ['posts', '帖子', 'message'], ['comments', '评论', 'message'], ['featured', '精选', 'star'], ['topics', '话题', 'hash'], ['announcements', '公告', 'bell']] },
+  { name: '沟通与反馈', links: [['letters', '收到的信件', 'envelope'], ['votes', '投票', 'vote']] }
 ];
-if (user && user.role === 'super') {
-  groups.push({ name: '账号管理', links: [['students', '学生账号'], ['admins', '管理员账号']] });
-}
+if (user && user.role === 'super') groups.push({ name: '账号管理', links: [['students', '学生账号', 'user'], ['admins', '管理员账号', 'lock']] });
 %>
-<nav class="admin-nav" aria-label="管理端主导航">
-  <div class="admin-groups">
-    <a class="ap-item<%= navActive === 'home' ? ' active' : '' %>" href="/admin"<% if (navActive === 'home') { %> aria-current="page"<% } %>>后台首页</a>
-    <% groups.forEach(function(group) {
-      var current = group.links.some(function(link) { return link[0] === navActive; });
-    %>
-      <details class="admin-nav-group">
-        <summary class="ap-item<%= current ? ' active' : '' %>"><%= group.name %><%- icon('chevron-down', 13) %></summary>
-        <ul class="admin-group-menu">
-          <% group.links.forEach(function(link) { %>
-            <li><a href="/admin/<%= link[0] %>"<% if (link[0] === navActive) { %> aria-current="page"<% } %>><%= link[1] %></a></li>
-          <% }) %>
-        </ul>
-      </details>
+<details class="campus-nav admin-navigation">
+  <summary>菜单 <%- icon('chevron-down', 16) %></summary>
+  <nav aria-label="管理端主导航">
+    <a href="/admin"<% if (navActive === 'home') { %> aria-current="page"<% } %>><%- icon('home', 19) %> 工作台</a>
+    <% groups.forEach(function(group) { %>
+      <div class="campus-nav-label"><%= group.name %></div>
+      <% group.links.forEach(([key, label, glyph]) => { %>
+        <a href="/admin/<%= key %>"<% if (key === navActive) { %> aria-current="page"<% } %>><%- icon(glyph, 19) %> <%= label %></a>
+      <% }) %>
     <% }) %>
-  </div>
-  <button type="button" class="ap-theme" id="themeToggle" aria-label="切换深色 / 浅色模式">
-    <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
-    <span class="theme-ic theme-dark"><%- icon('sun', 16) %></span>
-    <span class="theme-txt-light">深色</span>
-    <span class="theme-txt-dark">浅色</span>
-  </button>
-</nav>
+  </nav>
+</details>
+<main id="content" class="campus-content" tabindex="-1">
 <% if (typeof backHref !== 'undefined' && backHref) { %>
-<% var backPaths = { '/admin': '后台首页', '/admin/posts': '帖子列表', '/admin/letters': '信件列表', '/admin/votes': '投票列表' }; %>
-<div class="container admin-back"><a class="back-link" href="<%= backHref %>"><%- icon('arrow-left', 16) %> 返回<%= backPaths[backHref.split('?')[0]] || '上一页' %></a></div>
+  <% var backPaths = { '/admin': '工作台', '/admin/posts': '帖子列表', '/admin/letters': '信件列表', '/admin/votes': '投票列表' }; %>
+  <div class="container admin-back"><a class="back-link" href="<%= backHref %>"><%- icon('arrow-left', 16) %> 返回<%= backPaths[backHref.split('?')[0]] || '上一页' %></a></div>
 <% } %>

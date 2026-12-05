@@ -2,11 +2,11 @@
 <%- include('partials/admin-nav', { active: 'featured' }) %>
 <div class="container">
   <div class="page-title">
-    <h1>精选内容管理</h1>
+    <h1>精选管理</h1>
     <span class="title-count">共 <%= featured.length %> 篇</span>
   </div>
 
-  <div class="card admin-table-card">
+  <div class="card admin-table-card admin-records">
     <% if (featured.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('star') %>
@@ -21,13 +21,13 @@
           <tbody>
             <% featured.forEach(function(p) { %>
             <tr>
-              <td><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
-              <td><%= p.display_name %></td>
-              <td class="admin-content-cell"><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
-              <td>
+              <td data-label="区域"><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
+              <td data-label="作者"><%= p.display_name %></td>
+              <td data-label="内容" class="admin-content-cell"><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td data-label="操作">
                 <div class="action-row">
                   <a href="/admin/posts/<%= p.id %>" class="btn-sm">查看</a>
-                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选专区？">
+                  <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选？">
                     <input type="hidden" name="redirect" value="/admin/featured">
                     <button type="submit" class="btn-sm">移出精选</button>
                   </form>

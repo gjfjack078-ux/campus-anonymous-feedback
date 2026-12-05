@@ -6,7 +6,7 @@
     <span class="title-count">共 <%= comments.length %> 条</span>
   </div>
 
-  <div class="card admin-table-card">
+  <div class="card admin-table-card admin-records">
     <% if (comments.length === 0) { %>
       <div class="admin-empty">
         <%- emptyArt('chat') %>
@@ -21,14 +21,14 @@
           <tbody>
             <% comments.forEach(function(c) { %>
             <tr>
-              <td><span class="badge badge-zone"><%= c.post_zone === 'study' ? '学习' : '生活' %></span></td>
-              <td>
+              <td data-label="所在区域"><span class="badge badge-zone"><%= c.post_zone === 'study' ? '学习' : '生活' %></span></td>
+              <td data-label="评论者">
                 <%= c.display_name %>
                 <% if (c.is_admin_reply) { %> <span class="badge badge-admin">管理员</span><% } %>
               </td>
-              <td class="admin-content-cell"><%= c.content.length > 60 ? c.content.slice(0, 60) + '…' : c.content %></td>
-              <td><span class="muted"><%= c.created_at %></span></td>
-              <td>
+              <td data-label="内容" class="admin-content-cell"><%= c.content.length > 60 ? c.content.slice(0, 60) + '…' : c.content %></td>
+              <td data-label="时间"><span class="muted"><%= c.created_at %></span></td>
+              <td data-label="操作">
                 <div class="action-row">
                   <form method="POST" action="/admin/comments/<%= c.id %>/delete" onsubmit="return confirm('确认删除该评论？')">
                     <input type="hidden" name="redirect" value="/admin/comments">

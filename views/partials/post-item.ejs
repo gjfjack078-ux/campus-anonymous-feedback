@@ -20,7 +20,7 @@ var hlQ = (typeof hlQ !== 'undefined' && hlQ) ? String(hlQ) : '';
       <% if (typeof showZone !== 'undefined' && showZone) { %>
         <span class="chip chip-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
       <% } %>
-      <% if (p.post_type && p.post_type !== 'discussion') { %>
+      <% if (p.post_type) { %>
         <span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span>
         <% if (p.post_type === 'help' && p.help_status === 'solved') { %><span class="chip chip-solved"><%- icon('check', 12) %> 已解决</span><% } %>
       <% } %>

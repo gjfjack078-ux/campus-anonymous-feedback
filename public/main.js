@@ -129,7 +129,10 @@
     delete form.dataset.confirmSkip;
 
     // data-confirm：先弹站内确认框
-    if (!confirmed && form.hasAttribute('data-confirm')) {
+    var confirmField = form.getAttribute('data-confirm-if');
+    var requiresConfirmation = form.hasAttribute('data-confirm') &&
+      (!confirmField || form.elements.namedItem(confirmField).checked);
+    if (!confirmed && requiresConfirmation) {
       e.preventDefault();
       pendingForm = form;
       openModal(form.getAttribute('data-confirm'), form.getAttribute('data-confirm-btn'));
@@ -175,15 +178,6 @@
       history.back();
     });
   }
-
-  document.querySelectorAll('[data-identity-status]').forEach(function (notice) {
-    var toggle = notice.closest('.switch-row').querySelector('input[type="checkbox"]');
-    function syncIdentity() {
-      notice.textContent = toggle.checked ? '匿名：收件人看到你的网名。' : '实名：收件人看到你的真实姓名。';
-    }
-    toggle.addEventListener('change', syncIdentity);
-    syncIdentity();
-  });
 
   /* ---------- 文本域字数统计（支持动态注入内容重新初始化） ---------- */
   function bindCounter(ta) {
@@ -585,6 +579,10 @@
           scrollLetter(pane);
           var current = document.querySelector('.letter-item[aria-current]');
           if (current) current.removeAttribute('aria-current');
+          var badge = document.querySelector('.student-navigation a[href="/student/letters"] .campus-count');
+          var freshBadge = doc.querySelector('.student-navigation a[href="/student/letters"] .campus-count');
+          if (badge && freshBadge) badge.replaceWith(freshBadge);
+          else if (badge) badge.remove();
           item.setAttribute('aria-current', 'true');
           item.classList.remove('has-unread');
           var dot = item.querySelector('.unread-dot');
@@ -592,7 +590,8 @@
           history.replaceState(history.state, '', item.href);
           letterStatus.textContent = '';
           if (event.detail === 0) {
-            pane.focus({ preventScroll: true });
+            var conversationHeader = pane.querySelector('.lt-head');
+            if (conversationHeader) conversationHeader.focus();
           }
         } catch (error) {
           if (letterRequest === request) letterStatus.textContent = '暂时无法打开信件，请再点一次重试。';
@@ -614,7 +613,7 @@
     var button = form.querySelector('button[type="submit"]');
     if (button.disabled || !uploadReady(form)) return;
     var status = form.querySelector('[data-reply-status]');
-    status.textContent = '正在发送…';
+    status.textContent = '正在发送回复…';
     setSubmitting(button, true);
     try {
       var response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
@@ -623,7 +622,7 @@
         var error = new DOMParser().parseFromString(body, 'text/html').querySelector('#letterDetail .alert-error');
         status.textContent = error ? error.textContent :
           (response.headers.get('content-type')?.includes('text/plain') ? body :
-            '发送结果暂时无法确认，请先查看对话记录。');
+            '回复结果暂时无法确认，请先查看对话记录。');
         return;
       }
       if (!response.ok) throw new Error('无法确认发送结果');
@@ -637,7 +636,7 @@
       detail.querySelector('[data-reply-status]').textContent = '回复已发送。';
       detail.querySelector('textarea').focus({ preventScroll: true });
     } catch (error) {
-      status.textContent = '发送结果暂时无法确认，请先查看对话记录再重试。';
+      status.textContent = '回复结果暂时无法确认，请先查看对话记录再重试。';
     } finally {
       setSubmitting(button, false);
     }
@@ -645,19 +644,7 @@
 
   scrollLetter(document);
 
-  /* ---------- 投票：选项卡片选中态 + 结果进度条 600ms 动画 ---------- */
-  document.addEventListener('change', function (e) {
-    if (e.target.type === 'radio' && e.target.closest('.choice-card')) {
-      var card = e.target.closest('.choice-card');
-      card.closest('.choice-grid').querySelectorAll('.choice-card').forEach(function (c) {
-        c.classList.toggle('on', c.contains(e.target));
-      });
-    }
-  });
-  // 初始选中态（服务端重渲染时）
-  document.querySelectorAll('.choice-card input:checked').forEach(function (r) {
-    r.closest('.choice-card').classList.add('on');
-  });
+  /* ---------- 投票结果进度条 ---------- */
   // 结果条从 0 动画到目标宽度（600ms，reduced 下直接到位）
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
@@ -682,6 +669,7 @@
   }
   document.querySelectorAll('.cd[data-end]').forEach(function (el) {
     tickCountdown(el);
+    el.closest('.countdown').hidden = false;
     setInterval(function () { tickCountdown(el); }, 1000);
   });
 
@@ -1009,7 +997,7 @@
     try { localStorage.setItem('theme', next); } catch (err) {}
   });
 
-  var adminGroups = document.querySelectorAll('.admin-nav-group');
+  var adminGroups = document.querySelectorAll('.admin-navigation');
   document.addEventListener('click', function (event) {
     adminGroups.forEach(function (group) {
       if (!group.contains(event.target)) group.open = false;
@@ -1017,12 +1005,109 @@
   });
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
-    var group = event.target.closest('.admin-nav-group[open]');
+    var group = event.target.closest('.admin-navigation[open]');
     if (group) {
       group.open = false;
       group.querySelector('summary').focus();
     }
   });
+
+  /* ---------- 交流筛选：桌面展开面板，手机使用模态对话框 ---------- */
+  (function () {
+    var disclosure = document.querySelector('.zone-filters');
+    if (!disclosure) return;
+
+    var trigger = disclosure.querySelector('summary');
+    var panel = disclosure.querySelector('.zone-filter-options');
+    var helpOnly = panel.querySelector('.help-only-filter input');
+    if (helpOnly) {
+      panel.querySelector('select[name="type"]').addEventListener('change', function (event) {
+        if (event.target.value !== 'help') helpOnly.checked = false;
+      });
+    }
+    var closeButton = panel.querySelector('.filter-close');
+    var mobile = window.matchMedia('(max-width: 639px)');
+    var dialog = document.createElement('dialog');
+    if (typeof dialog.showModal !== 'function') return;
+
+    disclosure.classList.add('zone-filters-enhanced');
+    dialog.className = 'filter-dialog';
+    dialog.setAttribute('aria-labelledby', 'zoneFilterHeading');
+    document.body.appendChild(dialog);
+
+    function syncViewport() {
+      if (dialog.open) dialog.close();
+      if (mobile.matches) {
+        disclosure.open = false;
+        trigger.setAttribute('aria-haspopup', 'dialog');
+      } else {
+        trigger.removeAttribute('aria-haspopup');
+      }
+    }
+
+    function closeAndRestoreFocus() {
+      if (dialog.open) {
+        dialog.close();
+      } else {
+        disclosure.open = false;
+        trigger.focus();
+      }
+    }
+
+    trigger.addEventListener('click', function (event) {
+      if (!mobile.matches) return;
+      event.preventDefault();
+      dialog.appendChild(panel);
+      dialog.showModal();
+      document.body.classList.add('modal-lock');
+      closeButton.focus();
+    });
+
+    closeButton.addEventListener('click', closeAndRestoreFocus);
+    dialog.addEventListener('close', function () {
+      disclosure.appendChild(panel);
+      document.body.classList.remove('modal-lock');
+      trigger.focus();
+    });
+
+    var pointerOnBackdrop = false;
+    dialog.addEventListener('pointerdown', function (event) {
+      pointerOnBackdrop = event.target === dialog;
+    });
+    dialog.addEventListener('click', function (event) {
+      if (pointerOnBackdrop && event.target === dialog) dialog.close();
+      pointerOnBackdrop = false;
+    });
+
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab') return;
+      var controls = dialog.querySelectorAll('button, select, input[type="checkbox"], a[href]');
+      var first = controls[0];
+      var last = controls[controls.length - 1];
+      if (document.activeElement !== (event.shiftKey ? first : last)) return;
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    });
+
+    disclosure.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !disclosure.open) return;
+      event.preventDefault();
+      closeAndRestoreFocus();
+    });
+
+    function closeDisclosureOutside(event) {
+      if (disclosure.open && !disclosure.contains(event.target)) {
+        disclosure.open = false;
+      }
+    }
+    document.addEventListener('click', closeDisclosureOutside);
+    document.addEventListener('focusin', function (event) {
+      // Clicking a label can briefly focus its ancestor before activating its control.
+      if (!event.target.contains(disclosure)) closeDisclosureOutside(event);
+    });
+    mobile.addEventListener('change', syncViewport);
+    syncViewport();
+  })();
 
   /* ---------- 34. 发帖页：预设话题点选（写入/移出输入框，跟随分区切换，最多 5 个） ---------- */
   (function () {

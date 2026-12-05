@@ -14,6 +14,7 @@
         <div class="me-sub"><%= user.realName %> · 学号 <%= user.studentNo || '' %></div>
       </div>
       <div class="me-actions">
+        <button class="btn btn-ghost" type="button" data-theme-toggle><%- icon('moon', 16) %> 切换主题</button>
         <a class="btn btn-ghost" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
         <a class="btn btn-ghost me-logout" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
       </div>
@@ -21,8 +22,8 @@
     <div class="me-stats">
       <a class="ms-item" href="#my-posts"><span class="ms-num"><%= counts.posts %></span><span class="ms-label">我的帖子</span></a>
       <a class="ms-item" href="#my-comments"><span class="ms-num"><%= counts.comments %></span><span class="ms-label">我的评论</span></a>
-      <a class="ms-item" href="/student/favorites"><span class="ms-num"><%= counts.favorites %></span><span class="ms-label">我的收藏</span></a>
-      <a class="ms-item" href="/student/letters"><span class="ms-num"><%= counts.letters %></span><span class="ms-label">私密信件<%= counts.unreadLetters > 0 ? ' · ' + counts.unreadLetters + ' 未读' : '' %></span></a>
+      <a class="ms-item" href="/student/favorites"><span class="ms-num"><%= counts.favorites %></span><span class="ms-label">收藏</span></a>
+      <a class="ms-item" href="/student/letters"><span class="ms-num"><%= counts.letters %></span><span class="ms-label">信件<%= counts.unreadLetters > 0 ? ' · ' + counts.unreadLetters + ' 未读' : '' %></span></a>
     </div>
   </section>
 
@@ -59,7 +60,7 @@
     <% } else { %>
       <div class="me-comments">
         <% myComments.forEach(function(c) { %>
-          <a class="mc-item" href="/student/posts/<%= c.post_id %>">
+          <a class="mc-item" href="<%= postDetailHref(c.post_id, postSource) %>">
             <span class="chip chip-zone"><%= c.zone === 'study' ? '学习' : '生活' %></span>
             <span class="mc-content"><%= c.content %></span>
             <% if (c.is_accepted) { %><span class="best-badge best-badge-sm"><%- icon('check', 12) %> 已被采纳</span><% } %>
@@ -83,7 +84,7 @@
     <% } else { %>
       <div class="me-comments">
         <% myLiked.forEach(function(p) { %>
-          <a class="mc-item" href="/student/posts/<%= p.id %>">
+          <a class="mc-item" href="<%= postDetailHref(p.id, postSource) %>">
             <span class="chip chip-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span>
             <span class="mc-content"><%= String(p.title || '').trim() || String(p.content || '').split('\n')[0].slice(0, 20) || '无标题' %></span>
           </a>
@@ -101,7 +102,7 @@
     </button>
     <div class="me-sec-body" id="my-follows-body">
     <% if (followedTopics.length === 0) { %>
-      <p class="muted">还没有关注话题，去 <a href="/student/topics">话题广场</a> 看看。</p>
+      <p class="muted">还没有关注话题。<a href="/student/topics">浏览话题</a></p>
     <% } else { %>
       <div class="me-comments">
         <% followedTopics.forEach(function(t) { %>

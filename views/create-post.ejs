@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 <%- include('partials/student-nav', { active: 'compose' }) %>
-<div class="container narrow">
+<div class="container narrow compose-page">
   <div class="page-title reveal">
     <a class="back-btn" href="/student/zone/<%= zone %>" aria-label="返回交流区"><%- icon('arrow-left', 20) %></a>
     <h1>发布帖子</h1>
@@ -49,10 +49,13 @@
       <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <div class="switch-row">
         <label class="switch">
-          <input type="checkbox" name="is_anonymous" value="1" <%= values.is_anonymous ? 'checked' : '' %> aria-label="匿名发布">
+          <input type="checkbox" name="is_anonymous" value="1" <%= values.is_anonymous ? 'checked' : '' %> aria-label="匿名发布" aria-describedby="postIdentity">
           <span class="track"></span>
         </label>
-        <span class="switch-note">匿名发布（显示网名，不显示真实姓名）</span>
+        <span class="switch-note" id="postIdentity">
+          <span class="identity-anonymous">匿名发布。其他人看到「<%= user.nickname || '匿名' %>」。</span>
+          <span class="identity-named">实名发布。其他人看到「<%= user.realName %>」。</span>
+        </span>
       </div>
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发布</button>
     </form>
