@@ -13,6 +13,7 @@
   var canvas = document.getElementById('authParticles');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
   var reduced = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,6 +28,27 @@
 
   var GREEN = '160, 190, 172';                    // 淡绿
   var WHITE = '255, 255, 255';                     // 白
+  var glowCache = Object.create(null);
+  var BASE_FRAME = 1000 / 60;
+
+  // 只在离屏小画布上计算发光，主画布每帧复用位图。
+  function particleGlow(hue, radius) {
+    var r = Math.round(radius * 2) / 2;
+    var key = hue + ':' + r + ':' + DPR;
+    if (glowCache[key]) return glowCache[key];
+    var sprite = document.createElement('canvas');
+    sprite.width = sprite.height = Math.round(40 * DPR);
+    var paint = sprite.getContext('2d');
+    paint.setTransform(DPR, 0, 0, DPR, 0, 0);
+    paint.fillStyle = 'rgb(' + hue + ')';
+    paint.shadowColor = 'rgba(' + GREEN + ',0.85)';
+    paint.shadowBlur = 8;
+    paint.beginPath();
+    paint.arc(20, 20, r, 0, Math.PI * 2);
+    paint.fill();
+    glowCache[key] = sprite;
+    return sprite;
+  }
 
   /* ---------- 通用工具 ---------- */
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -55,6 +77,7 @@
   }
 
   function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
@@ -72,22 +95,18 @@
     var x = dot.bx + Math.sin(t * dot.swayFreq + dot.phase) * dot.swayAmp + dot.ox;
     var y = dot.by + dot.oy;
     if (y < -20 || y > H + 20) return;
-    ctx.beginPath();
-    ctx.fillStyle = 'rgba(' + dot.hue + ',' + alpha.toFixed(3) + ')';
-    ctx.shadowColor = 'rgba(' + GREEN + ',' + (alpha * 0.85).toFixed(3) + ')';
-    ctx.shadowBlur = 8;
-    ctx.arc(x, y, dot.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(particleGlow(dot.hue, dot.r), x - 20, y - 20, 40, 40);
+    ctx.globalAlpha = 1;
   }
 
-  function pushAway(dot) {
+  function pushAway(dot, step) {
     var dx = (dot.bx + dot.ox) - pointer.x;
     var dy = (dot.by + dot.oy) - pointer.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
     var R = 110;
     if (dist < R && dist > 0.001) {
-      var f = (1 - dist / R) * 1.6;
+      var f = (1 - dist / R) * 1.6 * step;
       dot.ox += (dx / dist) * f;
       dot.oy += (dy / dist) * f;
     }
@@ -95,9 +114,10 @@
     if (m > 42) { dot.ox = dot.ox / m * 42; dot.oy = dot.oy / m * 42; }
   }
 
-  function springBack(dot) {
-    dot.ox *= 0.965;
-    dot.oy *= 0.965;
+  function springBack(dot, step) {
+    var decay = Math.pow(0.965, step);
+    dot.ox *= decay;
+    dot.oy *= decay;
   }
 
   /* ---------- 纸飞机巡航 ---------- */
@@ -159,7 +179,7 @@
     // 拖尾点
     trail.push({ x: p.x, y: p.y, alpha: 1 });
     for (var i = trail.length - 1; i >= 0; i--) {
-      trail[i].alpha -= 0.035;
+      trail[i].alpha -= 0.035 * dt / BASE_FRAME;
       if (trail[i].alpha <= 0) trail.splice(i, 1);
     }
     // 拖尾（从旧到新，渐隐）
@@ -183,6 +203,7 @@
   var parX = 0, parY = 0, tiltX = 0, tiltY = 0, hx = 50, hy = 50;
   // 目标值
   var tparX = 0, tparY = 0, ttiltX = 0, ttiltY = 0, thx = 50, thy = 50;
+  var lastAurora, lastCard, lastHx, lastHy, lastGlow;
 
   function updateTargets() {
     if (!finePointer || pointer.x < -9999) {
@@ -207,12 +228,15 @@
   }
   function applyTransforms() {
     if (auroraEl && finePointer) {
-      auroraEl.style.transform = 'translate3d(' + parX.toFixed(2) + 'px,' + parY.toFixed(2) + 'px,0)';
+      var auroraTransform = 'translate3d(' + parX.toFixed(2) + 'px,' + parY.toFixed(2) + 'px,0)';
+      if (auroraTransform !== lastAurora) auroraEl.style.transform = lastAurora = auroraTransform;
     }
     if (cardEl && finePointer) {
-      cardEl.style.transform = 'perspective(900px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
-      cardEl.style.setProperty('--hx', hx.toFixed(1) + '%');
-      cardEl.style.setProperty('--hy', hy.toFixed(1) + '%');
+      var cardTransform = 'perspective(900px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
+      if (cardTransform !== lastCard) cardEl.style.transform = lastCard = cardTransform;
+      var highlightX = hx.toFixed(1) + '%', highlightY = hy.toFixed(1) + '%';
+      if (highlightX !== lastHx) cardEl.style.setProperty('--hx', lastHx = highlightX);
+      if (highlightY !== lastHy) cardEl.style.setProperty('--hy', lastHy = highlightY);
     }
   }
 
@@ -286,10 +310,13 @@
   var running = false;
   var lastNow = 0;
   var elapsed = 0;
+  var frameId = null;
 
   function frame(now) {
+    frameId = null;
     if (!running) return;
     var dt = Math.min(now - lastNow, 100);
+    var step = dt / BASE_FRAME;
     lastNow = now;
     elapsed += dt;
     ctx.clearRect(0, 0, W, H);
@@ -298,16 +325,16 @@
     updateMeteors(dt);
 
     // 微粒加速：boost 缓慢衰减，上浮速度最多 ×4
-    boost *= 0.96;
+    boost *= Math.pow(0.96, step);
     var speedMul = 1 + boost * 3;
     for (var i = 0; i < dots.length; i++) {
       var dot = dots[i];
       dot.age += dt;
-      if (dot.age > dot.life) dots[i] = makeDot(true);
+      if (dot.age > dot.life) dot = dots[i] = makeDot(true);
       dot.by -= dot.vy * dt * speedMul;
       if (dot.by < -20) { dot.by = H + 20; dot.bx = rnd(0, W); }
-      pushAway(dot);
-      springBack(dot);
+      pushAway(dot, step);
+      springBack(dot, step);
       drawDot(dot, elapsed);
     }
 
@@ -316,23 +343,27 @@
 
     // 视差 + 卡片倾斜 lerp + 鼠标柔光
     if (finePointer) {
-      parX += (tparX - parX) * 0.06;
-      parY += (tparY - parY) * 0.06;
-      tiltX += (ttiltX - tiltX) * 0.08;
-      tiltY += (ttiltY - tiltY) * 0.08;
-      hx += (thx - hx) * 0.08;
-      hy += (thy - hy) * 0.08;
+      var parBlend = 1 - Math.pow(0.94, step);
+      var tiltBlend = 1 - Math.pow(0.92, step);
+      parX += (tparX - parX) * parBlend;
+      parY += (tparY - parY) * parBlend;
+      tiltX += (ttiltX - tiltX) * tiltBlend;
+      tiltY += (ttiltY - tiltY) * tiltBlend;
+      hx += (thx - hx) * tiltBlend;
+      hy += (thy - hy) * tiltBlend;
       applyTransforms();
 
       if (glowEl) {
-        gx += (pointer.x - gx) * 0.07;
-        gy += (pointer.y - gy) * 0.07;
-        glowEl.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+        var glowBlend = 1 - Math.pow(0.93, step);
+        gx += (pointer.x - gx) * glowBlend;
+        gy += (pointer.y - gy) * glowBlend;
+        var glowTransform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+        if (glowTransform !== lastGlow) glowEl.style.transform = lastGlow = glowTransform;
         if (pointer.x > -999 && !glowEl.classList.contains('is-on')) glowEl.classList.add('is-on');
       }
     }
 
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   }
 
   /* ---------- 指针事件 ---------- */
@@ -405,14 +436,16 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       running = false;
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
     } else if (!running) {
       running = true;
       lastNow = performance.now();
-      requestAnimationFrame(frame);
+      frameId = requestAnimationFrame(frame);
     }
   });
 
-  running = true;
+  running = !document.hidden;
   lastNow = performance.now();
-  requestAnimationFrame(frame);
+  if (running) frameId = requestAnimationFrame(frame);
 })();

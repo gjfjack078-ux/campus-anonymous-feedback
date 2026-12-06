@@ -44,13 +44,13 @@ if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '�
 
   <div class="ig-actions">
     <button type="button" class="ig-act<%= p.liked_by_me ? ' active' : '' %>" data-like="<%= p.id %>" aria-pressed="<%= p.liked_by_me ? 'true' : 'false' %>" aria-label="点赞">
-      <span class="act-ic"><%- icon('heart', 19) %></span><i class="num"><%= p.like_count %></i>
+      <span class="act-ic"><%- icon('heart', 19, p.liked_by_me ? 'is-fill' : '') %></span><i class="num"><%= p.like_count %></i>
     </button>
     <a class="ig-act" href="<%= postDetailHref(p.id, postSource, '#comments') %>" aria-label="评论">
       <span class="act-ic"><%- icon('message', 19) %></span><i class="num"><%= p.comment_count %></i>
     </a>
     <button type="button" class="ig-act<%= p.favorited_by_me ? ' active' : '' %>" data-favorite="<%= p.id %>" aria-pressed="<%= p.favorited_by_me ? 'true' : 'false' %>" aria-label="收藏">
-      <span class="act-ic"><%- icon('bookmark', 19) %></span><i class="num"><%= p.favorite_count %></i>
+      <span class="act-ic"><%- icon('bookmark', 19, p.favorited_by_me ? 'is-fill' : '') %></span><i class="num"><%= p.favorite_count %></i>
     </button>
     <button type="button" class="ig-act ig-act-report" data-report="/student/posts/<%= p.id %>/report" aria-label="举报">
       <span class="act-ic"><%- icon('flag', 18) %></span><i class="num">举报</i>
