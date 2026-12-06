@@ -274,6 +274,13 @@ CREATE TABLE IF NOT EXISTS post_drafts (
 CREATE INDEX IF NOT EXISTS idx_drafts_owner ON post_drafts(user_id, published_post_id, updated_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_drafts_client ON post_drafts(user_id, client_key) WHERE client_key != '';
 
+CREATE TABLE IF NOT EXISTS student_notification_reads (
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('like', 'reply', 'letter')),
+  event_id INTEGER NOT NULL,
+  PRIMARY KEY (student_id, kind, event_id)
+);
+
 CREATE TABLE IF NOT EXISTS post_reactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL,
@@ -283,4 +290,23 @@ CREATE TABLE IF NOT EXISTS post_reactions (
   UNIQUE(post_id, student_id, emoji),
   FOREIGN KEY (post_id) REFERENCES posts(id),
   FOREIGN KEY (student_id) REFERENCES students(id)
+);
+CREATE TABLE IF NOT EXISTS student_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES students(id),
+  title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT '',
+  images TEXT NOT NULL DEFAULT '[]',
+  version INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_student_notes_owner ON student_notes(user_id, updated_at);
+
+-- 本地展示数据的内部索引，不在页面显示；用于幂等生成和清理演示场景。
+CREATE TABLE IF NOT EXISTS demo_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_type TEXT NOT NULL,
+  entity_id INTEGER NOT NULL,
+  UNIQUE(entity_type, entity_id)
 );

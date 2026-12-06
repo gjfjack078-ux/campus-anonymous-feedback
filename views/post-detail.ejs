@@ -2,8 +2,8 @@
 <%- include('partials/student-nav', { active: post.zone }) %>
 <%- include('partials/student-shell-start', { active: 'zone', zone: post.zone }) %>
 <div class="container">
+  <%- include('partials/student-back', { href: backHref, label: '返回上一级', source: source }) %>
   <div class="page-title reveal">
-    <%- include('partials/student-back', { href: backHref, label: backLabel, source: source }) %>
     <h1 class="pd-title"><%= String(post.title || '').trim() || '无标题' %></h1>
   </div>
 
@@ -17,15 +17,17 @@
       <span class="chip chip-zone"><%= post.zone === 'study' ? '学习交流区' : '生活交流区' %></span>
       <% if (post.post_type && post.post_type !== 'discussion') { %><span class="chip chip-type type-<%= post.post_type %>"><%= postTypeLabel(post.post_type) %></span><% } %>
       <% if (post.post_type === 'help') { %>
+        <div id="helpState">
         <% if (post.help_status === 'solved') { %>
           <span class="chip chip-solved"><%- icon('check', 12) %> 已解决</span>
         <% } else if (isOwner) { %>
-          <form method="POST" action="/student/posts/<%= post.id %>/solve<%= postQuery %>" data-confirm="确认把该求助标记为已解决？" data-confirm-btn="标记" class="inline-form">
+          <form method="POST" action="/student/posts/<%= post.id %>/solve<%= postQuery %>" data-inline-action="solve" data-confirm="确认把该求助标记为已解决？" data-confirm-btn="标记" class="inline-form">
             <button type="submit" class="chip chip-solve-btn">标记为已解决</button>
           </form>
         <% } else { %>
           <span class="chip chip-open">待解决</span>
         <% } %>
+        </div>
       <% } %>
       <details class="menu-pop post-menu">
         <summary class="menu-btn" aria-label="更多操作"><%- icon('more', 20) %></summary>
@@ -92,7 +94,7 @@
           <div class="menu-list">
             <button type="button" class="menu-item" data-report="/student/comments/<%= best.id %>/report<%= postQuery %>"><%- icon('flag', 16) %> 举报</button>
             <% if (best.canDelete) { %>
-            <form method="POST" action="/student/comments/<%= best.id %>/delete<%= postQuery %>" data-confirm="确认删除该评论？" data-confirm-btn="删除">
+            <form method="POST" action="/student/comments/<%= best.id %>/delete<%= postQuery %>" data-inline-action="comments" data-confirm="确认删除该评论？" data-confirm-btn="删除">
               <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除评论</button>
             </form>
             <% } %>
@@ -111,7 +113,7 @@
       </div>
       <% if (isOwner && post.post_type === 'help') { %>
       <div class="accept-row">
-        <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>">
+        <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>" data-inline-action="comments">
           <input type="hidden" name="comment_id" value="<%= best.id %>">
           <button type="submit" class="btn btn-ghost btn-sm accept-btn"><%- icon('x', 14) %> 取消采纳</button>
         </form>
@@ -134,7 +136,7 @@
             <div class="menu-list">
               <button type="button" class="menu-item" data-report="/student/comments/<%= c.id %>/report<%= postQuery %>"><%- icon('flag', 16) %> 举报</button>
               <% if (c.canDelete) { %>
-              <form method="POST" action="/student/comments/<%= c.id %>/delete<%= postQuery %>" data-confirm="确认删除该评论？" data-confirm-btn="删除">
+              <form method="POST" action="/student/comments/<%= c.id %>/delete<%= postQuery %>" data-inline-action="comments" data-confirm="确认删除该评论？" data-confirm-btn="删除">
                 <button type="submit" class="menu-item menu-danger"><%- icon('trash', 16) %> 删除评论</button>
               </form>
               <% } %>
@@ -153,7 +155,7 @@
         </div>
         <% if (isOwner && post.post_type === 'help') { %>
         <div class="accept-row">
-          <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>">
+          <form method="POST" action="/student/posts/<%= post.id %>/accept<%= postQuery %>" data-inline-action="comments">
             <input type="hidden" name="comment_id" value="<%= c.id %>">
             <button type="submit" class="btn btn-ghost btn-sm accept-btn"><%- icon('check', 14) %> 采纳为最佳回答</button>
           </form>
@@ -166,7 +168,7 @@
   <section class="card reveal">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-    <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-new-comment>
+    <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-inline-action="comment">
       <%- include('partials/publish-identity') %>
       <label for="commentContent">内容（不超过 300 字）</label>
       <textarea id="commentContent" name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"><%= commentValues.content %></textarea>
@@ -194,27 +196,6 @@
     </div>
   </section>
   <% } %>
-</div>
-
-<!-- 举报原因选择模态框 -->
-<div class="modal-backdrop" id="reportModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
-    <h3 id="reportTitle"><%- icon('flag', 18) %> 举报</h3>
-    <form method="POST" id="reportForm">
-      <p class="muted">请选择举报原因</p>
-      <div class="reason-list">
-        <label class="reason-item"><input type="radio" name="reason" value="垃圾广告" required><span>垃圾广告</span></label>
-        <label class="reason-item"><input type="radio" name="reason" value="人身攻击"><span>人身攻击</span></label>
-        <label class="reason-item"><input type="radio" name="reason" value="色情低俗"><span>色情低俗</span></label>
-        <label class="reason-item"><input type="radio" name="reason" value="违法违规"><span>违法违规</span></label>
-        <label class="reason-item"><input type="radio" name="reason" value="其他"><span>其他</span></label>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" data-close-modal>取消</button>
-        <button type="submit" class="btn-danger"><%- icon('flag', 15) %> 提交举报</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <script src="/lightbox.js?v=7" defer></script>

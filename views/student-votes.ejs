@@ -2,10 +2,7 @@
 <%- include('partials/student-nav', { active: 'votes' }) %>
 <%- include('partials/student-shell-start', { active: 'votes' }) %>
 <div class="container">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>投票</h1>
-  </div>
+  <%- include('partials/page-hero', { title: '投票', note: '参与校园话题投票，看看大家的想法。', heroIcon: 'vote' }) %>
 
   <% if (votes.length === 0) { %>
     <div class="empty-state reveal">

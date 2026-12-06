@@ -1,0 +1,28 @@
+<%
+// 学生端统一右侧栏（与首页右栏完全同款，随页面固定不变）：
+// 1. 我关注的话题（followed-topics，数据来自全局中间件 sidebarTopics）
+// 2. 校园公告（railAnnouncements，有公告时显示）
+// 3. 热门话题 / 浏览话题（railTopics，无热门时展示预设 starterTopics）
+// （随手记与草稿箱由 student-workspace.js 动态插到「我关注的话题」之后）
+%>
+<aside class="ig-right" aria-label="话题与公告">
+  <%- include('followed-topics') %>
+  <% if ((typeof railAnnouncements !== 'undefined') && railAnnouncements.length) { %>
+    <div class="home-desktop-ann">
+      <%- include('home-announcements', { announcements: railAnnouncements }) %>
+    </div>
+  <% } %>
+  <section class="echo-topics" data-widget="topics" aria-labelledby="rail-topics-title">
+    <div class="echo-section-head">
+      <h2 id="rail-topics-title"><%= railTopics.length ? '热门话题' : '浏览话题' %></h2>
+      <a href="/student/topics">全部话题 <%- icon('chevron-down', 14) %></a>
+    </div>
+    <div class="echo-topic-list">
+      <% (railTopics.length ? railTopics : railStarterTopics).forEach(function(t) { %>
+        <a class="echo-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
+          <span>#<%= t.name %></span><% if (t.count) { %><small><%= t.count %> 帖</small><% } %>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+</aside>

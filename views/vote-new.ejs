@@ -1,7 +1,7 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', {active:'votes'}) %>
 <div class="container">
-  <div class="page-title"><h1>创建投票</h1></div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1>创建投票</h1><p>写下议题，设置时间，邀请同学参与。</p><div class="admin-hero-meta"></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('vote', 76) %></div></section>
 
   <div class="card">
     <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>

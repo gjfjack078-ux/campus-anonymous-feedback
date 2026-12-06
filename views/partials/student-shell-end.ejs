@@ -1,18 +1,3 @@
-    <aside class="ig-right" aria-label="相关入口与提示">
-      <%- include('followed-topics') %>
-      <section class="ig-side-card zone-guide">
-        <h2><%- icon(section === 'letters' ? 'envelope' : section === 'votes' ? 'vote' : 'star', 18) %> <%= guideTitle %></h2>
-        <p><%= guideText %></p>
-        <a class="zone-guide-link" href="<%= guideHref %>"><%- icon('chevron-right', 16) %> <%= guideLink %></a>
-      </section>
-      <section class="echo-topics student-related">
-        <div class="echo-section-head"><h2>校园入口</h2></div>
-        <div class="echo-topic-list">
-          <% var related = section === 'letters' ? [['/student/me','user','我的'],['/student','home','返回首页']] : section === 'votes' ? [['/student/topics','hash','话题广场'],['/student/zone/life','leaf','生活交流区']] : [['/student/zone/study','book','学习交流区'],['/student/zone/life','leaf','生活交流区'],['/student/featured','star','精选专区']]; related.forEach(function(item) { %>
-            <a class="echo-topic" href="<%= item[0] %>"><span><%- icon(item[1], 16) %> <%= item[2] %></span><%- icon('chevron-right', 14) %></a>
-          <% }) %>
-        </div>
-      </section>
-    </aside>
+    <%- include('student-right-rail') %>
   </main>
 </div>

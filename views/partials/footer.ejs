@@ -1,4 +1,4 @@
-<% if (typeof user !== 'undefined' && user && user.type === 'student') { %><script src="/followed-topics.js?v=1" defer></script><script src="/student-workspace.js?v=1" defer></script><% } %>
+<% if (typeof user !== 'undefined' && user && user.type === 'student') { %><%- include('report-modal') %><p class="sr-only" role="status" id="topicFollowStatus"></p><script src="/topics-follow.js?v=2" defer></script><script src="/followed-topics.js?v=2" defer></script><%- include('notes') %><script src="/student-notes.js?v=1" defer></script><script src="/student-workspace.js?v=3" defer></script><% } %>
 <% if (typeof user !== 'undefined' && user && user.type === 'student') { %><script src="/avatar-settings.js?v=2" defer></script><% } %>
 <% if(typeof user !== 'undefined' && user && user.type === 'admin') { %><script src="/admin-workspace.js?v=1" defer></script><% } %>
 </body>

@@ -1,10 +1,7 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'students' }) %>
 <div class="container">
-  <div class="page-title">
-    <h1>学生账号</h1>
-    <span class="title-count">共 <%= students.length %> 人</span>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1>学生账号</h1><p>维护学生账号，管理导入与密码重置。</p><div class="admin-hero-meta"><span class="title-count">共 <%= students.length %> 人</span></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('user', 76) %></div></section>
 
   <% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
   <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
@@ -41,11 +38,9 @@
                   <form method="POST" action="/admin/students/<%= s.id %>/reset-password" onsubmit="return confirm('确认将该学生的密码重置为初始密码？')">
                     <button type="submit" class="btn-sm">重置密码</button>
                   </form>
-                  <details class="account-options"><summary class="btn-sm">更多操作</summary>
                   <form method="POST" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm(<%= JSON.stringify('确认删除学生 ' + s.student_no + '（' + s.real_name + '）？删除后不可恢复。') %>)">
                     <button type="submit" class="btn-sm danger">删除</button>
                   </form>
-                  </details>
                 </div>
               </td>
             </tr>

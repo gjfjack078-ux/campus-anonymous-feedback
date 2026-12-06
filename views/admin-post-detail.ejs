@@ -1,10 +1,7 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'posts' }) %>
 <div class="container">
-  <div class="page-title">
-    <h1>帖子详情</h1>
-    <span class="title-count">#<%= post.id %></span>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1><%= post.title || '无标题帖子' %></h1><p>结合帖子上下文，回复同学并处理评论。</p><div class="admin-hero-meta"><span class="title-count">#<%= post.id %></span></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('book', 76) %></div></section>
 
   <!-- 帖子正文与元信息 -->
   <div class="card">
@@ -44,21 +41,46 @@
   </div>
 
   <!-- 评论与管理员回复 -->
-  <div class="card">
+  <div class="card" id="comments">
     <h2>评论（<%= comments.length %>）</h2>
+    <nav class="chip-row" aria-label="评论筛选">
+      <a class="btn btn-ghost" href="<%= detailHref %>#comments"<% if(commentFilter === 'all') { %> aria-current="page"<% } %>>全部评论</a>
+      <a class="btn btn-ghost" href="<%= detailHref %><%= zoneQuery ? '&' : '?' %>comments=reported#comments"<% if(commentFilter === 'reported') { %> aria-current="page"<% } %>>被举报评论（<%= commentReports.length %> 条待处理举报）</a>
+    </nav>
+    <% if (commentFilter === 'reported' && !commentReports.length) { %><p class="muted">暂无待处理的评论举报。</p><% } %>
     <% if (comments.length === 0) { %><p class="muted">暂无评论。</p><% } %>
-    <% comments.forEach(function(c) { %>
-      <div class="comment">
+    <% comments.forEach(function(c) {
+      var pending = commentReports.filter(function(r) { return r.target_id === c.id; });
+      if (commentFilter === 'reported' && !pending.length) return;
+    %>
+      <div class="comment admin-managed-comment" id="comment-<%= c.id %>" tabindex="-1">
         <div class="post-head">
           <span class="post-author"><%= c.display_name %></span>
           <% if (c.is_admin_reply) { %><span class="badge badge-admin">管理员</span><% } %>
           <span class="muted"><%= c.created_at %></span>
           <form method="POST" action="/admin/comments/<%= c.id %>/delete" data-confirm="确认删除该评论？" data-confirm-btn="删除" style="display:inline;">
-            <input type="hidden" name="redirect" value="<%= detailHref %>">
+            <input type="hidden" name="redirect" value="<%= detailHref %><%= commentFilter === 'reported' ? (zoneQuery ? '&' : '?') + 'comments=reported' : '' %>#comments">
             <button type="submit" class="btn-sm danger">删除</button>
           </form>
         </div>
         <p><%= c.content %></p>
+        <% pending.forEach(function(r) { %>
+          <div class="admin-comment-report">
+            <p><span class="badge badge-pending">待处理举报</span> <%= r.reason %></p>
+            <div class="action-row">
+              <form method="POST" action="/admin/reports/<%= r.id %>/handle" data-confirm-if="delete_target" data-confirm="处理举报并删除这条评论？" data-confirm-btn="处理并删除">
+                <input type="hidden" name="redirect" value="<%= detailHref %>#comments">
+                <label><input type="checkbox" name="delete_target" value="1"> 删除评论</label>
+                <button type="submit" class="btn-sm">处理举报</button>
+              </form>
+              <form method="POST" action="/admin/reports/<%= r.id %>/dismiss">
+                <input type="hidden" name="redirect" value="<%= detailHref %>#comment-<%= c.id %>">
+                <button type="submit" class="btn-sm">驳回举报</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+
         <% if (c.images && c.images.length) { %>
           <div class="image-grid">
             <% c.images.forEach(function(img) { %>

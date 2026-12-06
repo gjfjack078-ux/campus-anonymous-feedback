@@ -2,17 +2,7 @@
 <%- include('partials/student-nav', { active: 'topics' }) %>
 <%- include('partials/student-shell-start', { active: 'topics' }) %>
 <div class="container">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>#<%= tagName %><span class="title-count"><%= total %> 篇</span></h1>
-    <!-- 关注 / 取消关注该话题：POST 后带 redirect 安全回跳本页（保留当前筛选与页码） -->
-    <form method="POST" action="/student/topics/<%= encodeURIComponent(tagName) %>/<%= isFollowing ? 'unfollow' : 'follow' %>" class="follow-inline-form">
-      <input type="hidden" name="redirect" value="<%= currentUrl %>">
-      <button type="submit" class="btn btn-ghost btn-sm follow-btn<%= isFollowing ? ' on' : '' %>">
-        <%- icon(isFollowing ? 'check' : 'star', 14) %> <%= isFollowing ? '已关注' : '关注话题' %>
-      </button>
-    </form>
-  </div>
+  <%- include('partials/page-hero', { title: '#' + tagName, note: '围绕 #' + tagName + ' 的全部讨论，共 ' + total + ' 篇。', heroIcon: 'hash', followName: tagName, following: isFollowing, followRedirect: currentUrl }) %>
 
 <%
 // 所有组合筛选始终限定当前话题。

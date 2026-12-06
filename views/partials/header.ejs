@@ -16,42 +16,10 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=58">
-  <% if(typeof bodyClass !== 'undefined' && bodyClass.indexOf('admin-workspace') !== -1) { %><link rel="stylesheet" href="/admin-workspace.css?v=1"><% } %>
-  <script src="/main.js?v=23" defer></script>
-  <script>
-  // 霞鹜文楷：从 CDN 拉取样式并注入 font-display:swap；
-  // 把样式里的相对路径重写成 CDN 绝对地址，避免被解析成本地 404；
-  // 若 1.5 秒内字体仍未就绪（如校园网断网），移除样式并回退系统字体。
-  (function () {
-    var baseUrl = 'https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/';
-    var url = baseUrl + 'style.css';
-    var styleEl = null;
-    fetch(url, { mode: 'cors' })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
-      .then(function (text) {
-        text = text.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;');
-        text = text.replace(/url\(\s*(['"]?)(?!https?:|\/\/|data:|#)([^'")]+)\1\s*\)/g, function (m, q, p) {
-          return 'url("' + baseUrl + p.replace(/^\.\//, '') + '")';
-        });
-        text = text.replace(/@import\s+(['"])(?!https?:|\/\/)([^'"]+)\1/g, function (m, q, p) {
-          return '@import "' + baseUrl + p.replace(/^\.\//, '') + '"';
-        });
-        styleEl = document.createElement('style');
-        styleEl.textContent = text;
-        document.head.appendChild(styleEl);
-      })
-      .catch(function () { /* 样式取不到：交给超时降级 */ });
-    setTimeout(function () {
-      var ok = false;
-      try { ok = document.fonts && document.fonts.check('16px "LXGW WenKai"'); } catch (e) { ok = false; }
-      if (!ok) {
-        if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
-        document.documentElement.classList.add('font-fallback');
-      }
-    }, 1500);
-  })();
-  </script>
+  <link rel="stylesheet" href="/style.css?v=76">
+  <% if(typeof bodyClass !== 'undefined' && bodyClass.indexOf('admin-workspace') !== -1) { %><link rel="stylesheet" href="/admin-workspace.css?v=7"><% } %>
+  <script src="/main.js?v=32" defer></script>
+  <link rel="stylesheet" href="/fonts/lxgw-wenkai/style.css">
 </head>
 <body class="<%= (typeof bodyClass !== 'undefined' ? bodyClass : '') %> <%= (user && user.type === 'student') ? 'student-scope' : '' %>">
   <% if (typeof hideNav === 'undefined' || !hideNav) { %>
@@ -68,6 +36,7 @@
       <div class="user-dropdown">
         <a class="ud-item" href="/student/me"><%- icon('user', 16) %> 我的</a>
         <a class="ud-item" href="/student/favorites"><%- icon('bookmark', 16) %> 我的收藏</a>
+        <% if (user.type === 'student') { %><a class="ud-item" href="/change-nickname"><%- icon('user', 16) %> 修改网名</a><% } %>
         <a class="ud-item" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
         <button type="button" class="ud-item" id="themeToggle" data-theme-toggle aria-label="切换深色 / 浅色模式">
           <span class="theme-ic theme-light"><%- icon('moon', 16) %></span>
@@ -81,3 +50,6 @@
   </header>
   <% } %>
   <% } %>
+
+
+

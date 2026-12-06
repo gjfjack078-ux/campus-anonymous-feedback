@@ -1,11 +1,8 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'votes' }) %>
 <div class="container">
-  <div class="page-title">
-    <h1>投票管理</h1>
-    <span class="title-count">共 <%= votes.length %> 个</span>
-    <a href="/admin/votes/new" class="btn btn-primary btn-head">创建投票</a>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1>投票管理</h1><p>发起校园议题，听见同学们的选择。</p><div class="admin-hero-meta"><span class="title-count">共 <%= votes.length %> 个</span>
+    <a href="/admin/votes/new" class="btn btn-primary btn-head">创建投票</a></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('vote', 76) %></div></section>
 
   <div class="card admin-table-card admin-records">
     <% if (votes.length === 0) { %>

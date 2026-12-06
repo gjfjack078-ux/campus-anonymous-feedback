@@ -2,10 +2,7 @@
 <%- include('partials/student-nav', { active: 'search' }) %>
 <%- include('partials/student-shell-start', { active: 'search' }) %>
 <div class="container">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>搜索帖子</h1>
-  </div>
+  <%- include('partials/page-hero', { title: '搜索帖子', note: '输入关键词，配合下方筛选，快速找到想看的帖子。', heroIcon: 'search' }) %>
 
   <form class="search-inline reveal" method="GET" action="/student/search">
     <span class="si-icon"><%- icon('search', 17) %></span>
@@ -54,25 +51,66 @@ function fq(over) {
 %>
   <p class="muted result-count reveal"><%= (zone ? (zone === 'study' ? '学习交流区' : '生活交流区') : '全站') + ' · ' + (q ? '共 ' + total + ' 条与「' + q + '」相关的结果' : '共 ' + total + ' 条帖子') %></p>
 
-  <%- include('partials/list-filters', { filters: filters, fq: fq }) %>
-  <div class="chip-row reveal">
-    <span class="rs-label">类型</span>
-    <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
-    <% POST_TYPES.filter(function(t) { return !zone || t.zones.indexOf(zone) > -1; }).forEach(function(t) { %>
-      <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value, solved: t.value === 'help' ? filters.solved : '' }) %>"><%= t.label %></a>
-    <% }) %>
-    <% if (filters.type === 'help') { %>
-      <a class="chip<%= filters.solved === '1' ? ' chip-on' : '' %>" href="<%= fq({ solved: filters.solved === '1' ? '' : '1' }) %>">只看已解决</a>
+<%
+// 顶部只保留：最新 / 热门 / 筛选（折叠）。
+// 面板内为「本地选择」：点击选项只切换选中态，点「确认」才拼接参数跳转刷新。
+var activeExtra = [filters.time, filters.image, filters.identity, filters.type, filters.solved].filter(Boolean).length;
+var selectedSearchFilters = [
+  filters.time ? ({ today: '今天', yesterday: '昨天', week: '一周内' })[filters.time] : '',
+  filters.type ? ((POST_TYPES.find(function(t) { return t.value === filters.type; }) || {}).label || '') : '',
+  filters.image === '1' ? '有图' : '',
+  filters.identity === 'real' ? '实名' : filters.identity === 'anonymous' ? '匿名' : '',
+  filters.solved === '1' ? '只看已解决' : ''
+].filter(Boolean);
+%>
+  <div class="zone-filter-bar reveal">
+    <nav class="chip-row" aria-label="排序方式">
+      <a class="chip<%= sort !== 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'new' }) %>">最新</a>
+      <a class="chip<%= sort === 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'hot' }) %>">热门</a>
+    </nav>
+    <details class="zone-filters">
+      <summary><%- icon('filter', 16) %> 筛选<% if (activeExtra) { %> · 已选 <%= activeExtra %> 项<% } %></summary>
+      <div class="zone-filter-options search-filter-panel" data-q="<%= q %>" data-zone="<%= zone %>" data-sort="<%= sort %>">
+        <div class="chip-row" data-key="time" aria-label="时间筛选">
+          <span class="rs-label">时间</span>
+          <% [['','全部'],['today','今天'],['yesterday','昨天'],['week','一周内']].forEach(function(item) { var on = (filters.time || '') === item[0]; %>
+            <button type="button" class="chip<%= on ? ' chip-on' : '' %>" data-value="<%= item[0] %>" aria-pressed="<%= on ? 'true' : 'false' %>"><%= item[1] %></button>
+          <% }) %>
+        </div>
+        <div class="chip-row" data-key="type" aria-label="类型筛选">
+          <span class="rs-label">类型</span>
+          <button type="button" class="chip<%= !filters.type ? ' chip-on' : '' %>" data-value="" aria-pressed="<%= !filters.type ? 'true' : 'false' %>">全部</button>
+          <% POST_TYPES.filter(function(t) { return !zone || t.zones.indexOf(zone) > -1; }).forEach(function(t) { var on = filters.type === t.value; %>
+            <button type="button" class="chip<%= on ? ' chip-on' : '' %>" data-value="<%= t.value %>" aria-pressed="<%= on ? 'true' : 'false' %>"><%= t.label %></button>
+          <% }) %>
+        </div>
+        <div class="chip-row help-only-row" data-key="solved" data-toggle="1"<%= filters.type === 'help' ? '' : ' hidden' %>>
+          <span class="rs-label">状态</span>
+          <button type="button" class="chip<%= filters.solved === '1' ? ' chip-on' : '' %>" data-value="1" aria-pressed="<%= filters.solved === '1' ? 'true' : 'false' %>">只看已解决</button>
+        </div>
+        <div class="chip-row" data-key="image" aria-label="图片筛选">
+          <span class="rs-label">图片</span>
+          <% [['','不限'],['1','有图']].forEach(function(item) { var on = (filters.image || '') === item[0]; %>
+            <button type="button" class="chip<%= on ? ' chip-on' : '' %>" data-value="<%= item[0] %>" aria-pressed="<%= on ? 'true' : 'false' %>"><%= item[1] %></button>
+          <% }) %>
+        </div>
+        <div class="chip-row" data-key="identity" aria-label="发布身份筛选">
+          <span class="rs-label">发布身份</span>
+          <% [['','不限'],['anonymous','匿名'],['real','实名']].forEach(function(item) { var on = (filters.identity || '') === item[0]; %>
+            <button type="button" class="chip<%= on ? ' chip-on' : '' %>" data-value="<%= item[0] %>" aria-pressed="<%= on ? 'true' : 'false' %>"><%= item[1] %></button>
+          <% }) %>
+        </div>
+        <div class="search-filter-actions">
+          <button type="button" class="btn btn-ghost btn-sm filter-reset">清除</button>
+          <button type="button" class="btn btn-primary btn-sm filter-apply"><%- icon('check', 15) %> 确认</button>
+        </div>
+      </div>
+    </details>
+    <% if (selectedSearchFilters.length) { %>
+      <span class="zone-filter-selection"><%= selectedSearchFilters.join(' · ') %></span>
+      <a class="filter-clear" href="<%= fq({ time: '', image: '', identity: '', type: '', solved: '' }) %>">清除筛选</a>
     <% } %>
   </div>
-
-  <% if (q && posts.length > 0) { %>
-  <!-- 排序切换：最新 / 最热（保留当前关键词、分区与筛选） -->
-  <div class="chip-row reveal">
-    <a class="chip<%= sort !== 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'new' }) %>">最新</a>
-    <a class="chip<%= sort === 'hot' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'hot' }) %>">最热</a>
-  </div>
-  <% } %>
 
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">

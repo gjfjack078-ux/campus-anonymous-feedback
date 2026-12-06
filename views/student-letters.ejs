@@ -2,12 +2,7 @@
 <%- include('partials/student-nav', { active: 'letters' }) %>
 <%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container container-wide">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>私密信件</h1>
-    <p class="mailbox-subtitle">在这里查看信件、跟进回复，与管理员继续沟通。</p>
-    <a class="btn btn-primary btn-head" href="/student/letters/new"><%- icon('pencil', 16) %> 写信</a>
-  </div>
+  <%- include('partials/page-hero', { title: '私密信件', note: '在这里查看信件、跟进回复，与管理员继续沟通。', heroIcon: 'envelope', actionHref: '/student/letters/new', actionLabel: '写信', actionIcon: 'pencil' }) %>
 
   <div class="letters-layout">
     <!-- 左栏：信件列表 -->
@@ -46,7 +41,7 @@
     <div class="letter-panel">
       <div class="mailbox-panel-head"><h2><%- icon('envelope', 18) %> 信件对话</h2><span>选择信件后查看详情与回复</span></div>
       <p class="letter-pane-status" id="letterPaneStatus" role="status"></p>
-      <section class="letter-pane" id="letterPane" aria-label="信件对话">
+      <section class="letter-pane" id="letterPane" aria-label="信件对话" tabindex="0">
       <div class="pane-placeholder">
         <%- emptyArt('mail', true) %>
         <h3><%= letters.length ? '选择一封信件' : '从一封信开始沟通' %></h3>
@@ -56,7 +51,7 @@
     </div>
   </div>
 </div>
-  <aside class="ig-right" aria-label="关注话题"><%- include('partials/followed-topics') %></aside>
+  <%- include('partials/student-right-rail') %>
   </main>
 </div>
 <%- include('partials/footer') %>

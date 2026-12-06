@@ -5,10 +5,7 @@
   <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
 
   <!-- 页面标题区（返回入口由导航公共区提供，位于上方） -->
-  <div class="page-title">
-    <h1>帖子管理</h1>
-    <span class="title-count">共 <%= posts.length %> 篇</span>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1>帖子管理</h1><p>查看校园交流，集中管理评论与精选。</p><div class="admin-hero-meta"><span class="title-count">共 <%= posts.length %> 篇</span></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('book', 76) %></div></section>
 
   <!-- 分区筛选：学习 / 生活（与交流区一致），仅切换列表数据 -->
   <% var zoneQs = zone ? '?zone=' + zone : ''; %>
@@ -36,12 +33,12 @@
             <tr>
               <td data-label="区域" class="admin-list-extra"><span class="badge badge-zone"><%= p.zone === 'study' ? '学习' : '生活' %></span></td>
               <td data-label="作者" class="admin-list-extra"><%= p.display_name %></td>
-              <td data-label="帖子" class="admin-content-cell"><div class="admin-post-mobile-meta"><span><%= p.zone === 'study' ? '学习区' : '生活区' %></span><% if (p.is_featured) { %><span>已精选</span><% } %></div><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
-              <td data-label="评论" class="admin-list-extra"><%= p.comment_count %></td>
+              <td data-label="帖子" class="admin-content-cell"><div class="admin-post-mobile-meta"><a href="/admin/posts/<%= p.id %><%= zoneQs %>#comments" aria-label="查看 <%= p.comment_count %> 条评论"><%= p.comment_count %> 条评论</a><% if (p.pending_comment_reports) { %> <a class="badge badge-pending" href="/admin/posts/<%= p.id %><%= zoneQs ? zoneQs + '&' : '?' %>comments=reported#comments"><%= p.pending_comment_reports %> 条待处理举报</a><% } %><span><%= p.zone === 'study' ? '学习区' : '生活区' %></span><% if (p.is_featured) { %><span>已精选</span><% } %></div><% if (p.post_type && p.post_type !== 'discussion') { %><span class="chip chip-type type-<%= p.post_type %>"><%= postTypeLabel(p.post_type) %></span> <% } %><% if (p.title) { %><strong class="admin-post-title"><%= p.title %></strong><br><% } %><%= p.content.length > 60 ? p.content.slice(0, 60) + '…' : p.content %></td>
+              <td data-label="评论" class="admin-list-extra"><a href="/admin/posts/<%= p.id %><%= zoneQs %>#comments" aria-label="查看 <%= p.comment_count %> 条评论"><%= p.comment_count %> 条评论</a><% if (p.pending_comment_reports) { %> <a class="badge badge-pending" href="/admin/posts/<%= p.id %><%= zoneQs ? zoneQs + '&' : '?' %>comments=reported#comments"><%= p.pending_comment_reports %> 条待处理举报</a><% } %></td>
               <td data-label="精选" class="admin-list-extra"><%= p.is_featured ? '是' : '—' %></td>
               <td data-label="操作">
                 <div class="action-row">
-                  <a href="/admin/posts/<%= p.id %><%= zoneQs %>" class="btn-sm">查看</a>
+                  <a href="/admin/posts/<%= p.id %><%= zoneQs %>" class="btn-sm">查看与管理</a>
                   <% if (p.is_featured) { %>
                   <form method="POST" action="/admin/posts/<%= p.id %>/unfeature" data-confirm="确认将该帖子移出精选？">
                     <input type="hidden" name="redirect" value="/admin/posts<%= zoneQs %>">

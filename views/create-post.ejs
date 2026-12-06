@@ -2,8 +2,8 @@
 <%- include('partials/student-nav', { active: 'zone' }) %>
 <%- include('partials/student-shell-start', { active: 'zone', zone: zone }) %>
 <div class="container narrow">
+  <%- include('partials/student-back', { href: '/student/zone/' + zone, label: '返回上一级' }) %>
   <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student/zone/' + zone, label: '返回交流区' }) %>
     <h1>发布帖子</h1>
     <span class="compose-mascot" aria-hidden="true"><%- icon('send', 32) %></span>
     <p class="compose-welcome">今天，有什么想和校园分享？<br><span>一个疑问、一段经验、一件小事，都值得被听见。</span></p>

@@ -1,0 +1,4 @@
+/* 霞鹜文楷本地自托管入口：仅引入 Light / Medium / Regular 三个字重（等宽变体未包含） */
+@import url('./lxgwwenkai-light/result.css');
+@import url('./lxgwwenkai-medium/result.css');
+@import url('./lxgwwenkai-regular/result.css');

@@ -1,16 +1,25 @@
 <aside class="admin-rail" aria-label="管理端主导航">
   <a class="admin-brand" href="/admin"><%- icon('send',24) %><span>校园回响<small>管理工作台</small></span></a>
-  <div class="ig-user-card admin-user-card"><%- avatarHTML(user.username || '管',38) %><span class="ig-user-meta"><b class="ig-user-name"><%= user.username %></b><small class="ig-user-sub"><%= user.role === 'super' ? '顶级管理员' : '普通管理员' %></small></span></div>
+  <div class="ig-user-card admin-user-card">
+    <details class="ig-user-pop">
+      <summary class="ig-user-id" title="打开管理员菜单">
+        <span class="ig-user-avwrap"><%- avatarHTML(user.username || '管',38) %><i class="ig-user-dot" aria-hidden="true"></i></span>
+        <span class="ig-user-meta"><b class="ig-user-name"><%= user.username %></b><small class="ig-user-sub"><%= user.role === 'super' ? '顶级管理员' : '普通管理员' %></small></span>
+        <span class="ig-user-caret"><%- icon('chevron-down',14) %></span>
+      </summary>
+      <div class="ig-pop-menu" aria-label="管理员账号操作">
+        <a class="igpm-item" href="/change-password"><%- icon('lock',16) %> 修改密码</a>
+        <button type="button" class="igpm-item" data-theme-toggle><%- icon('moon',16) %><span data-theme-label>深色星空</span></button>
+        <a class="igpm-item igpm-out" href="/logout"><%- icon('logout',16) %> 退出登录</a>
+      </div>
+    </details>
+  </div>
   <details class="admin-mobile-navigation" open>
     <summary>管理导航 <%- icon('chevron-down',16) %></summary>
     <nav class="admin-side-nav" aria-label="管理模块">
       <a class="admin-side-link<%= active==='home'?' active':'' %>" href="/admin"<% if(active==='home') { %> aria-current="page"<% } %>><%- icon('home',19) %> 工作台首页</a>
-      <% var groups=[['内容管理',[['posts','book','帖子管理'],['comments','message','评论管理'],['featured','star','精选管理'],['reports','flag','举报管理'],['topics','hash','话题管理'],['announcements','message','公告管理']]],['沟通与反馈',[['letters','envelope','私密信件'],['votes','vote','投票管理']]]]; if(user.role==='super')groups.push(['账号管理',[['students','user','学生账号'],['admins','lock','管理员账号']]]); %>
+      <% var groups=[['内容管理',[['posts','book','帖子管理'],['featured','star','精选管理'],['reports','flag','举报管理'],['topics','hash','话题管理'],['announcements','message','公告管理']]],['沟通与反馈',[['letters','envelope','私密信件'],['votes','vote','投票管理']]]]; if(user.role==='super')groups.push(['账号管理',[['students','user','学生账号'],['admins','lock','管理员账号']]]); %>
       <% groups.forEach(function(group) { %><section class="admin-nav-section"><h2><%= group[0] %></h2><% group[1].forEach(function(item) { %><a class="admin-side-link<%= active===item[0]?' active':'' %>" href="/admin/<%= item[0] %>"<% if(active===item[0]) { %> aria-current="page"<% } %>><%- icon(item[1],19) %><span><%= item[2] %></span></a><% }) %></section><% }) %>
     </nav>
   </details>
-  <div class="admin-account-actions">
-    <button type="button" data-theme-toggle><%- icon('moon',16) %><span data-theme-label>深色星空</span></button>
-    <a href="/change-password"><%- icon('lock',16) %> 修改密码</a><a href="/logout"><%- icon('logout',16) %> 退出登录</a>
-  </div>
 </aside>

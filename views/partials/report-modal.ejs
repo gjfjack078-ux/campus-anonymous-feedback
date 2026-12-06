@@ -1,0 +1,20 @@
+<!-- 举报原因选择模态框 -->
+<div class="modal-backdrop" id="reportModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <h3 id="reportTitle"><%- icon('flag', 18) %> 举报</h3>
+    <form method="POST" id="reportForm" data-inline-action="report">
+      <p class="muted">请选择举报原因</p>
+      <div class="reason-list">
+        <label class="reason-item"><input type="radio" name="reason" value="垃圾广告" required><span>垃圾广告</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="人身攻击"><span>人身攻击</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="色情低俗"><span>色情低俗</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="违法违规"><span>违法违规</span></label>
+        <label class="reason-item"><input type="radio" name="reason" value="其他"><span>其他</span></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close-modal>取消</button>
+        <button type="submit" class="btn-danger"><%- icon('flag', 15) %> 提交举报</button>
+      </div>
+    </form>
+  </div>
+</div>

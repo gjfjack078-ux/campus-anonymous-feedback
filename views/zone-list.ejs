@@ -4,7 +4,6 @@
   <%- include('partials/student-sidebar', { active: 'zone', zone: zone }) %>
   <main class="ig-main">
   <div class="echo-home-intro">
-  <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
   <nav class="zone-switch reveal" aria-label="交流区频道">
     <a class="zs-item<%= zone === 'study' ? ' on' : '' %>" href="/student/zone/study"<% if (zone === 'study') { %> aria-current="page"<% } %>><%- icon('book', 16) %> 学习交流区</a>
     <a class="zs-item<%= zone === 'life' ? ' on' : '' %>" href="/student/zone/life"<% if (zone === 'life') { %> aria-current="page"<% } %>><%- icon('leaf', 16) %> 生活交流区</a>
@@ -18,78 +17,21 @@
     <div class="echo-hero-art" aria-hidden="true"><span class="echo-hero-plane"><%- icon(zone === 'study' ? 'book' : 'leaf', 70) %></span></div>
   </section>
 
-<%
-// 生成保留全部筛选参数的链接（只覆盖传入项）；sort=new 时不带 sort 参数
-function fq(over) {
-  var p = { time: filters.time, image: filters.image, identity: filters.identity || '', type: filters.type, tag: filters.tag, solved: filters.solved, sort: (sort && sort !== 'new') ? sort : '' };
-  var k;
-  for (k in over) p[k] = over[k];
-  var s = Object.keys(p).filter(function (x) { return p[x]; }).map(function (x) { return x + '=' + encodeURIComponent(p[x]); }).join('&');
-  return '/student/zone/' + zone + (s ? '?' + s : '');
-}
-%>
+  <!-- 与首页一致：只提交关键词；聚焦输入框即跳转搜索页（见 main.js）；筛选统一收进搜索页 -->
   <form class="search-inline reveal" method="GET" action="/student/search">
     <span class="si-icon"><%- icon('search', 17) %></span>
-    <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="在当前交流区搜索">
-    <input type="hidden" name="zone" value="<%= zone %>">
-    <% ['time','image','identity','type','solved'].forEach(function(key) { %><input type="hidden" name="<%= key %>" value="<%= filters[key] || '' %>"><% }) %>
+    <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词" autocomplete="off">
     <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>
-
-  <div class="exchange-tools">
-  <div class="chip-row reveal">
-    <a class="chip<%= sort !== 'comments' && sort !== 'likes' ? ' chip-on' : '' %>" href="<%= fq({ sort: '' }) %>">最新</a>
-    <a class="chip<%= sort === 'comments' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'comments' }) %>">最多评论</a>
-    <a class="chip<%= sort === 'likes' ? ' chip-on' : '' %>" href="<%= fq({ sort: 'likes' }) %>">最多点赞</a>
-  </div>
-  <% var selectedType = POST_TYPES.find(function(t) { return t.value === filters.type; }); %>
-  <% var selectedFilters = [({today:'今天',yesterday:'昨天',week:'一周内'})[filters.time] || '', filters.image === '1' ? '有图' : '', filters.identity === 'real' ? '实名' : filters.identity === 'anonymous' ? '匿名' : '', selectedType ? selectedType.label : '', filters.solved === '1' ? '已解决' : '', filters.tag ? '#' + filters.tag : ''].filter(Boolean); %>
-  <%- include('partials/list-filters', { filters: filters, fq: fq }) %>
-  <div class="zone-filter-bar">
-    <details class="zone-filters">
-      <summary><%- icon('filter', 16) %> 类型与话题</summary>
-      <div class="zone-filter-options">
-  <div class="chip-row reveal">
-    <span class="rs-label">类型</span>
-    <a class="chip<%= !filters.type ? ' chip-on' : '' %>" href="<%= fq({ type: '' }) %>">全部</a>
-    <% POST_TYPES.filter(function(t) { return t.zones.indexOf(zone) > -1; }).forEach(function(t) { %>
-      <a class="chip<%= filters.type === t.value ? ' chip-on' : '' %>" href="<%= fq({ type: t.value, solved: t.value === 'help' ? filters.solved : '' }) %>"><%= t.label %></a>
-    <% }) %>
-    <% if (filters.type === 'help') { %>
-      <a class="chip<%= filters.solved === '1' ? ' chip-on' : '' %>" href="<%= fq({ solved: filters.solved === '1' ? '' : '1' }) %>">只看已解决</a>
-    <% } %>
-  </div>
-  <div class="chip-row reveal">
-    <span class="rs-label">话题</span>
-    <a class="chip<%= !filters.tag ? ' chip-on' : '' %>" href="<%= fq({ tag: '' }) %>">全部</a>
-    <% presetTopics.forEach(function(t) { %>
-      <a class="chip<%= filters.tag === t ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t ? '' : t }) %>"<%= filters.tag === t ? ' aria-current="true"' : '' %>>#<%= t %></a>
-    <% }) %>
-    <% extraTopics.forEach(function(t) { %>
-      <a class="chip chip-topic-hot<%= filters.tag === t.name ? ' chip-on' : '' %>" href="<%= fq({ tag: filters.tag === t.name ? '' : t.name }) %>"<%= filters.tag === t.name ? ' aria-current="true"' : '' %>>#<%= t.name %><span class="chip-cnt"><%= t.count %>帖</span></a>
-    <% }) %>
-  </div>
-      </div>
-    </details>
-    <% if (selectedFilters.length) { %>
-      <span class="zone-filter-selection"><%= selectedFilters.join(' · ') %></span>
-      <a class="filter-clear" href="<%= fq({ time: '', image: '', identity: '', type: '', tag: '', solved: '' }) %>">清除筛选</a>
-    <% } %>
   </div>
 
-  </div>
-  </div>
   <section class="zone-feed" aria-labelledby="zone-feed-title">
-    <div class="zone-feed-heading"><h2 id="zone-feed-title" class="echo-feed-title">区域动态</h2><span><%= total %> 篇<%= selectedFilters.length ? '符合筛选' : '帖子' %></span></div>
+    <div class="zone-feed-heading"><h2 id="zone-feed-title" class="echo-feed-title">区域动态</h2><span><%= total %> 篇帖子</span></div>
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">
       <%- emptyArt('post') %>
-      <p><%= selectedFilters.length ? '当前筛选下没有帖子。' : '暂无帖子，来发第一帖吧。' %></p>
-      <% if (selectedFilters.length) { %>
-        <a class="btn btn-ghost" href="<%= fq({ time: '', image: '', identity: '', type: '', tag: '', solved: '' }) %>">清除筛选</a>
-      <% } else { %>
-        <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
-      <% } %>
+      <p>暂无帖子，来发第一帖吧。</p>
+      <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
     </div>
   <% } else { %>
     <div class="ig-feed zone-posts">
@@ -105,23 +47,7 @@ function fq(over) {
     <% } %>
   <% } %>
   </section>
-  <aside class="ig-right" aria-label="区域话题与发帖提示">
-    <%- include('partials/followed-topics') %>
-    <section class="echo-topics">
-      <div class="echo-section-head"><h2>区域话题</h2><a href="/student/topics">话题广场</a></div>
-      <div class="echo-topic-list">
-        <% presetTopics.forEach(function(t) { %><a class="echo-topic" href="<%= fq({ tag: t }) %>"><span>#<%= t %></span></a><% }) %>
-        <% extraTopics.forEach(function(t) { %><a class="echo-topic" href="<%= fq({ tag: t.name }) %>"><span>#<%= t.name %></span><small><%= t.count %> 帖</small></a><% }) %>
-        <% if (!presetTopics.length && !extraTopics.length) { %><p class="zone-side-copy">还没有话题，发帖时添加 #话题，开启新的交流。</p><% } %>
-      </div>
-    </section>
-    <section class="ig-side-card zone-guide">
-      <h2><%- icon(zone === 'study' ? 'book' : 'leaf', 18) %> <%= zone === 'study' ? '让讨论更有收获' : '分享身边的小事' %></h2>
-      <p><%= zone === 'study' ? '提问时写清问题、尝试过的方法和卡住的地方，方便同学一起解答。' : '校园见闻、生活经验和有趣瞬间，都可以在这里分享。' %></p>
-      <p>友善交流，发布前留意照片和文字中的个人信息。</p>
-      <a class="zone-guide-link" href="/student/featured"><%- icon('star', 16) %> 看看精选内容</a>
-    </section>
-  </aside>
+  <%- include('partials/student-right-rail') %>
   </main>
 </div>
 <script src="/lightbox.js?v=7" defer></script>

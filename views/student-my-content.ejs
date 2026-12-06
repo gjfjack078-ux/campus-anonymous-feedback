@@ -1,0 +1,46 @@
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/student-nav', { active: 'me' }) %>
+<%- include('partials/student-shell-start', { active: 'me' }) %>
+<% const listHref = isPosts ? '/student/me/posts' : '/student/me/comments'; %>
+<div class="container">
+  <%- include('partials/student-back', { href: '/student/me', label: '返回上一级' }) %>
+  <header class="page-title">
+    <h1><%- icon('message', 22) %> <%= title %></h1>
+  </header>
+
+  <% if (items.length === 0) { %>
+    <div class="empty-state">
+      <%- emptyArt('post') %>
+      <p><%= page > 1 ? '这一页没有内容。' : isPosts ? '还没有发过帖子。' : '还没有评论过帖子。' %></p>
+      <% if (page === 1 && isPosts) { %>
+        <a class="btn btn-primary" href="/student/posts/new"><%- icon('pencil', 16) %> 发帖</a>
+      <% } %>
+    </div>
+  <% } else if (isPosts) { %>
+    <div class="post-list">
+      <% items.forEach(function (p) { %>
+        <%- include('partials/post-item', { p, showZone: true }) %>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="me-comments">
+      <% items.forEach(function (c) { %>
+        <a class="mc-item" href="<%= postDetailHref(c.post_id, postSource, '#comments') %>">
+          <span class="chip chip-zone"><%= c.zone === 'study' ? '学习' : '生活' %></span>
+          <span class="mc-content"><%= c.content %></span>
+          <% if (c.is_accepted) { %><span class="best-badge best-badge-sm"><%- icon('check', 12) %> 已被采纳</span><% } %>
+          <time class="pi-time" data-time="<%= c.created_at %>"><%= c.created_at %></time>
+        </a>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (page > 1 || hasMore) { %>
+    <nav class="chip-row" aria-label="<%= title %>分页">
+      <% if (page > 1) { %><a class="btn btn-ghost" href="<%= listHref %>?page=<%= page - 1 %>">上一页</a><% } %>
+      <% if (hasMore) { %><a class="btn btn-ghost" href="<%= listHref %>?page=<%= page + 1 %>">下一页</a><% } %>
+    </nav>
+  <% } %>
+</div>
+<%- include('partials/student-shell-end', { section: 'me' }) %>
+<%- include('partials/footer') %>

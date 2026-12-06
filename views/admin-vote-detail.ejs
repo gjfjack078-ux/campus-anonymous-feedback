@@ -1,9 +1,7 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'votes' }) %>
 <div class="container vote-reading">
-  <div class="page-title">
-    <h1>投票统计</h1>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1><%= vote.title %></h1><p>查看议题进展与投票统计。</p><div class="admin-hero-meta"></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('vote', 76) %></div></section>
 
   <!-- 投票信息 -->
   <div class="card">

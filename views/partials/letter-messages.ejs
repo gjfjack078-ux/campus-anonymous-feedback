@@ -1,6 +1,6 @@
 <div class="card lt-body">
-  <h2>对话记录（<%= messages.length %> 条）</h2>
-  <div class="msg-scroll">
+  <h2 id="letterHistoryTitle">对话记录（<%= messages.length %> 条）</h2>
+  <div class="msg-scroll" role="region" aria-labelledby="letterHistoryTitle" tabindex="0">
     <div class="letter-conv" id="letterConv">
       <% let previousSender;
          messages.forEach(message => {

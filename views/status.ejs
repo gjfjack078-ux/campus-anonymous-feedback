@@ -1,10 +1,10 @@
 <%- include('partials/header', { hideNav: true }) %>
 <main class="status-page">
   <div class="card">
-    <a class="status-brand" href="<%= returnHref %>"><span><%- icon('send', 20) %></span>校园回响</a>
+    <div class="status-brand"><span><%- icon('send', 20) %></span>校园回响</div>
     <h1><%= title %></h1>
     <p><%= explanation %></p>
-    <a class="btn btn-primary" href="<%= returnHref %>"><%= returnLabel %></a>
+    <%- include('partials/student-back', { href: returnHref, label: returnLabel }) %>
   </div>
 </main>
 <%- include('partials/footer', { hideNav: true }) %>

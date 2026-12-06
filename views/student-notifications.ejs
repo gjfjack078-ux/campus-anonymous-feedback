@@ -1,0 +1,53 @@
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/student-nav', { active: 'me' }) %>
+<%- include('partials/student-shell-start', { active: 'me' }) %>
+<div class="container">
+  <%- include('partials/student-back', { href: '/student/me', label: '返回上一级' }) %>
+  <header class="page-title">
+    <h1><%- icon('bell', 22) %> 消息通知</h1>
+    <% if (unread) { %>
+      <form data-inline-action="read" class="btn-head" method="POST" action="/student/notifications/read">
+        <button class="btn btn-ghost" type="submit">全部标为已读</button>
+      </form>
+      <p class="muted"><%= unread %> 条未读</p>
+    <% } %>
+  </header>
+  <% if (!notifications.length) { %>
+    <div class="empty-state">
+      <%- emptyArt('mail') %>
+      <p><%= page > 1 ? '这一页没有消息。' : '暂时没有消息通知。' %></p>
+    </div>
+  <% } else { %>
+    <ul class="notification-list">
+      <% const labels = { like: ['heart', '有人点赞了你的帖子'], reply: ['message', '有人回复了你的帖子'], letter: ['envelope', '老师回复了你的私密信件'] }; %>
+      <% notifications.forEach(function (item) {
+        const label = labels[item.kind];
+        const href = item.kind === 'letter'
+          ? '/student/letters/' + item.target_id
+          : '/student/posts/' + item.target_id + (item.kind === 'reply' ? '#comments' : '');
+      %>
+        <li>
+          <a class="mc-item notification-item" href="<%= href %>">
+            <%- icon(label[0], 18) %>
+            <span class="notification-copy">
+              <strong><%= label[1] %></strong>
+              <span class="muted"><%= item.preview %></span>
+            </span>
+            <span class="notification-meta">
+              <% if (item.unread) { %><span class="chip chip-on">未读</span><% } %>
+              <time class="pi-time" data-time="<%= item.created_at %>"><%= item.created_at %></time>
+            </span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  <% } %>
+  <% if (page > 1 || hasMore) { %>
+    <nav class="chip-row" aria-label="通知分页">
+      <% if (page > 1) { %><a class="btn btn-ghost" href="/student/notifications?page=<%= page - 1 %>">上一页</a><% } %>
+      <% if (hasMore) { %><a class="btn btn-ghost" href="/student/notifications?page=<%= page + 1 %>">下一页</a><% } %>
+    </nav>
+  <% } %>
+</div>
+<%- include('partials/student-shell-end', { section: 'me' }) %>
+<%- include('partials/footer') %>

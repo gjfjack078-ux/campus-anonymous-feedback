@@ -1,10 +1,7 @@
 <%- include('partials/header', {bodyClass:'admin-scope student-scope admin-workspace', hideNav:true}) %>
 <%- include('partials/admin-nav', { active: 'reports' }) %>
 <div class="container">
-  <div class="page-title">
-    <h1>举报处理</h1>
-    <span class="title-count">共 <%= reports.length %> 条</span>
-  </div>
+  <section class="echo-hero admin-section-hero"><div class="admin-section-copy"><h1>举报处理</h1><p>查看举报与内容上下文，及时处理校园反馈。</p><div class="admin-hero-meta"><span class="title-count">共 <%= reports.length %> 条</span></div></div><div class="admin-section-art" aria-hidden="true"><%- icon('flag', 76) %></div></section>
 
   <% if (reports.length === 0) { %>
     <div class="card">
@@ -24,6 +21,7 @@
         <span class="muted"><%= r.target_type === 'post' ? '帖子' : '评论' %> · <%= r.created_at %></span>
       </div>
 
+      <% if (r.post_id) { %><a class="btn btn-ghost btn-sm" href="/admin/posts/<%= r.post_id %><%= r.target_type === 'comment' ? '#comment-' + r.target_id : '' %>">查看帖子上下文</a><% } %>
       <p class="report-reason"><strong>举报原因：</strong><%= r.reason %></p>
       <details>
         <summary>查看内容和处理选项</summary>

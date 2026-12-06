@@ -2,8 +2,8 @@
 <%- include('partials/student-nav', { active: 'letters' }) %>
 <%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container">
+  <%- include('partials/student-back', { href: '/student/letters', label: '返回上一级' }) %>
   <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student/letters', label: '返回信件列表' }) %>
     <h1>信件详情</h1>
   </div>
 
@@ -32,24 +32,29 @@
       </div>
     </div>
 
-    <%- include('partials/letter-messages', { viewer: 'student' }) %>
-
-    <div class="card reveal">
-      <% if (!letter.closed) { %>
-        <h2>回复</h2>
+    <div class="card letter-composer">
+      <% if (canReply) { %>
         <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
         <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
-          <label for="letterReply">回复内容（不超过 1000 字）</label>
-          <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="4" required data-ctrl-enter placeholder="Ctrl + Enter 快速发送"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
-          <label for="letterReplyImages">添加图片（可选，最多 9 张）</label>
-          <input id="letterReplyImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
-          <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
+          <label for="letterReply">回复老师</label>
+          <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="2" required data-ctrl-enter placeholder="输入回复"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
+          <div class="letter-composer-actions">
+            <details class="letter-attachments">
+              <summary>添加图片</summary>
+              <input id="letterReplyImages" type="file" name="images" aria-label="添加图片，最多 9 张" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+            </details>
+            <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
+          </div>
           <p class="reply-status" role="status" data-reply-status></p>
         </form>
-      <% } else { %>
+      <% } else if (letter.closed) { %>
         <div class="alert alert-warn"><%- icon('alert', 18) %> 信件已关闭。</div>
+      <% } else { %>
+        <p class="letter-waiting">等待老师回复。收到回复后，你就可以继续留言。</p>
       <% } %>
     </div>
+
+    <%- include('partials/letter-messages', { viewer: 'student' }) %>
   </div>
 </div>
 <script src="/lightbox.js?v=7" defer></script>

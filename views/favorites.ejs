@@ -2,10 +2,7 @@
 <%- include('partials/student-nav', { active: 'favorites' }) %>
 <%- include('partials/student-shell-start', { active: 'favorites' }) %>
 <div class="container">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>我的收藏<span class="title-count"><%= posts.length %> 篇</span></h1>
-  </div>
+  <%- include('partials/page-hero', { title: '我的收藏', note: '你收藏过的帖子都收在这里。', heroIcon: 'bookmark' }) %>
 
   <% if (posts.length === 0) { %>
     <div class="empty-state reveal">

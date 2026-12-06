@@ -1,0 +1,34 @@
+<template id="notesPanel">
+  <section class="ig-side-card draft-panel" data-widget="notes">
+    <h2>随手记</h2>
+    <button type="button" class="btn btn-primary" data-write>＋ 记一笔</button>
+    <div class="draft-list" data-recent></div>
+    <button type="button" class="btn btn-ghost btn-sm" data-browse>查看全部随手记</button>
+  </section>
+</template>
+<dialog id="noteBrowser" class="workspace-dialog" aria-labelledby="noteBrowserTitle">
+  <h2 id="noteBrowserTitle">我的随手记</h2>
+  <label>私人分类 <select data-filter></select></label>
+  <div class="draft-list" data-list></div>
+  <button type="button" class="btn btn-ghost" data-close>完成</button>
+</dialog>
+<dialog id="noteReader" class="workspace-dialog" aria-labelledby="noteHeading">
+  <h2 id="noteHeading"></h2><small data-meta></small>
+  <p class="note-content" data-content></p><div class="note-images" data-images></div>
+  <div class="workspace-dialog-footer"><button type="button" class="btn btn-ghost" data-close>关闭</button><button type="button" class="btn btn-primary" data-edit>编辑随手记</button></div>
+</dialog>
+<dialog id="notePhoto" class="workspace-dialog" aria-label="随手记照片">
+  <img alt="随手记照片"><button type="button" class="btn btn-ghost" data-close>关闭大图</button>
+</dialog>
+<dialog id="noteEditor" class="workspace-dialog" aria-labelledby="noteEditorTitle">
+  <h2 id="noteEditorTitle">记一笔</h2>
+  <form>
+    <label>标题（可选）<input name="title" maxlength="40"></label>
+    <label>私人分类（可选）<input name="category" maxlength="20" list="noteCategories" placeholder="例如：学习灵感"><datalist id="noteCategories"></datalist></label>
+    <label>正文<textarea name="content" rows="5" maxlength="800"></textarea></label>
+    <div class="note-images" data-existing></div>
+    <label>添加照片<input type="file" name="images" multiple accept="image/png,image/jpeg,image/webp,image/gif" data-preview></label>
+    <p role="status"></p>
+    <div class="workspace-dialog-footer"><button type="button" class="btn btn-ghost" data-close>取消</button><button type="submit" class="btn btn-primary">保存随手记</button></div>
+  </form>
+</dialog>

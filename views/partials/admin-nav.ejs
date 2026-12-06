@@ -4,6 +4,7 @@
   <%- include('admin-sidebar', {active:adminActive}) %>
   <main class="admin-main">
     <div class="admin-primary">
-      <% if(typeof backHref !== 'undefined' && backHref) { var backLabels={'/admin':'工作台首页','/admin/posts':'帖子列表','/admin/letters':'信件列表','/admin/votes':'投票列表'}; %>
-        <div class="admin-return"><%- include('student-back', {href:backHref,label:'返回'+(backLabels[backHref.split('?')[0]] || '上一页')}) %></div>
+      <% /* 工作台首页已有侧栏入口，避免渲染重复的“返回工作台首页”按钮。 */ %>
+      <% if(typeof backHref !== 'undefined' && backHref && backHref !== '/admin' && backHref !== '/admin/') { %>
+        <div class="admin-return"><%- include('student-back', {href:backHref,label:'返回上一级'}) %></div>
       <% } %>

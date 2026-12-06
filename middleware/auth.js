@@ -32,10 +32,14 @@ function requireSuper(req, res, next) {
   res.redirect('/admin/login');
 }
 
-// 已登录但未修改初始密码时，强制跳转到改密页
+// 进入平台前，完成必要的账号设置。
 function requirePasswordChanged(req, res, next) {
-  if (req.session && req.session.user && req.session.user.mustChangePassword) {
+  const user = req.session && req.session.user;
+  if (user && user.mustChangePassword) {
     return res.redirect('/change-password');
+  }
+  if (user && user.type === 'student' && !user.nickname?.trim()) {
+    return res.redirect('/change-nickname');
   }
   next();
 }

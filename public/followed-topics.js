@@ -54,5 +54,6 @@
   setInterval(refresh, 30000);
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('focus', refresh);
+  window.addEventListener('topics-follow-changed', refresh);
   refresh();
 })();

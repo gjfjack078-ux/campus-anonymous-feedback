@@ -2,31 +2,71 @@
 <%- include('partials/student-nav', { active: 'topics' }) %>
 <%- include('partials/student-shell-start', { active: 'topics' }) %>
 <div class="container">
-  <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student', label: '返回首页' }) %>
-    <h1>话题广场</h1>
-    <span class="title-count">近 30 天</span>
-  </div>
+  <%- include('partials/page-hero', { title: '话题广场', note: '从一门课到生活小事，找到同频的同学。', heroIcon: 'hash' }) %>
 
-  <% var topicGroups=[['study','book','学习区话题',studyTopics],['life','leaf','生活区话题',lifeTopics]];
-     if(typeof hotTopics !== 'undefined' && hotTopics.length)topicGroups.push(['hot','flame','近期热门话题',hotTopics]);
-     topicGroups.forEach(function(group) { %>
-    <section class="card topic-scope" aria-labelledby="topic-<%= group[0] %>-heading">
-      <h2 class="ts-title" id="topic-<%= group[0] %>-heading"><%- icon(group[1],18) %> <%= group[2] %></h2>
+  <%
+  // 顶部分类标签：全部话题 / 学习 / 生活 / 我的关注（服务端 activeGroup 决定显示哪些分组）
+  // 分组区统一套大卡片：近期热门话题 + 学习区话题 + 生活区话题
+  var tabReturn = activeGroup === 'all' ? '/student/topics' : '/student/topics?group=' + activeGroup;
+  var sections = [];
+  if (activeGroup === 'all' || activeGroup === 'study') sections.push({ key: 'study', title: '学习区话题', list: studyTopics });
+  if (activeGroup === 'all' || activeGroup === 'life') sections.push({ key: 'life', title: '生活区话题', list: lifeTopics });
+  if (activeGroup === 'followed') {
+    var followedStudy = studyTopics.filter(function(t) { return followedSet.indexOf(t.name) > -1; });
+    var followedLife = lifeTopics.filter(function(t) { return followedSet.indexOf(t.name) > -1; });
+    if (followedStudy.length) sections.push({ key: 'study', title: '学习区话题', list: followedStudy });
+    if (followedLife.length) sections.push({ key: 'life', title: '生活区话题', list: followedLife });
+  }
+  %>
+  <nav class="topic-tabs reveal" aria-label="话题分类">
+    <% [['all','全部话题'],['study','学习'],['life','生活'],['followed','我的关注']].forEach(function(tab) { %>
+      <a class="topic-tab<%= activeGroup === tab[0] ? ' on' : '' %>" href="<%= tab[0] === 'all' ? '/student/topics' : '/student/topics?group=' + tab[0] %>"<% if (activeGroup === tab[0]) { %> aria-current="page"<% } %>><%= tab[1] %></a>
+    <% }) %>
+  </nav>
+
+  <% if (activeGroup === 'all' && typeof hotTopics !== 'undefined' && hotTopics.length) { %>
+  <section class="card topic-panel" aria-labelledby="topic-hot-heading">
+    <div class="topic-panel-head">
+      <h2 class="ts-title" id="topic-hot-heading">近期热门话题</h2>
+      <span class="topic-panel-note">近 30 天</span>
+    </div>
+    <div class="topic-hot-grid">
+      <% hotTopics.forEach(function(t) { %>
+        <a class="topic-hot-chip" href="/student/tag/<%= encodeURIComponent(t.name) %>">
+          <span class="tc-name">#<%= t.name %></span>
+          <span class="tc-count"><%= t.count || 0 %> 篇帖子</span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+  <% sections.forEach(function(group) { %>
+    <section class="card topic-panel" aria-labelledby="topic-<%= group.key %>-heading">
+      <div class="topic-panel-head">
+        <h2 class="ts-title" id="topic-<%= group.key %>-heading"><%= group.title %></h2>
+      </div>
       <div class="topic-grid">
-        <% group[3].forEach(function(t) { %>
+        <% group.list.forEach(function(t) { var following = followedSet.indexOf(t.name) > -1; %>
           <div class="topic-card-wrap">
-            <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>"><span class="tc-name">#<%= t.name %></span><span class="tc-count"><%= t.count || 0 %> 帖</span></a>
-            <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= followedSet.indexOf(t.name)>-1?'unfollow':'follow' %>">
-              <input type="hidden" name="redirect" value="/student/topics">
-              <button type="submit" class="follow-btn<%= followedSet.indexOf(t.name)>-1?' on':'' %>"><%= followedSet.indexOf(t.name)>-1?'已关注':'+ 关注' %></button>
+            <a class="topic-card" href="/student/tag/<%= encodeURIComponent(t.name) %>">
+              <span class="tc-name">#<%= t.name %></span>
+              <span class="tc-count"><%= t.count || 0 %> 篇帖子</span>
+            </a>
+            <form class="tc-follow" data-topic-name="<%= t.name %>" method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/<%= following ? 'unfollow' : 'follow' %>">
+              <input type="hidden" name="redirect" value="<%= tabReturn %>">
+              <button type="submit" class="follow-icon-btn<%= following ? ' on' : '' %>" aria-label="<%= following ? '取消关注 ' : '关注 ' %><%= t.name %>"><%- icon(following ? 'check' : 'plus', 14) %><span><%= following ? '取消关注' : '关注' %></span></button>
             </form>
           </div>
         <% }) %>
       </div>
-      <% if(!group[3].length) { %><p class="field-hint">当前分类暂无话题。</p><% } %>
+      <% if(!group.list.length) { %><p class="field-hint">当前分类暂无话题。</p><% } %>
     </section>
   <% }) %>
+  <% if (activeGroup === 'followed' && !sections.length) { %>
+    <div class="empty-state reveal">
+      <p>还没有关注任何话题，去<a href="/student/topics">全部话题</a>里挑几个感兴趣的吧。</p>
+    </div>
+  <% } %>
 </div>
 <%- include('partials/student-shell-end', { section: 'topics', guideTitle: '从话题开始交流', guideText: '关注话题后，可以在首页快速找到它们。', guideHref: '/student/zone/study', guideLink: '进入交流区' }) %>
 <%- include('partials/footer') %>

@@ -2,8 +2,8 @@
 <%- include('partials/student-nav', { active: 'votes' }) %>
 <%- include('partials/student-shell-start', { active: 'votes' }) %>
 <div class="container">
+  <%- include('partials/student-back', { href: '/student/votes', label: '返回上一级' }) %>
   <div class="page-title reveal">
-    <%- include('partials/student-back', { href: '/student/votes', label: '返回投票列表' }) %>
     <h1><%= vote.title %></h1>
   </div>
 
@@ -18,12 +18,13 @@
     <% } %>
   </div>
 
+  <div id="voteState">
   <% if (status === 'pending') { %>
     <div class="card reveal"><p class="muted">投票尚未开始，请等待开始时间。</p></div>
   <% } else if (status === 'active' && !voted) { %>
     <div class="card reveal">
       <h2 id="voteChoiceTitle">你的选择</h2>
-      <form method="POST" action="/student/votes/<%= vote.id %>">
+      <form data-inline-action="vote" method="POST" action="/student/votes/<%= vote.id %>">
         <div class="choice-grid" role="group" aria-labelledby="voteChoiceTitle">
           <label class="choice-card">
             <input type="radio" name="choice" value="支持" required>
@@ -57,6 +58,7 @@
   <% } else { %>
     <%- include('partials/vote-results', { resultHeading: '投票结果' }) %>
   <% } %>
+  </div>
 </div>
 <%- include('partials/student-shell-end', { section: 'votes', guideTitle: '投票提示', guideText: '每人可投一次，提交后不可修改。统计结果在投票结束后显示。', guideHref: '/student/votes', guideLink: '返回投票列表' }) %>
 <%- include('partials/footer') %>

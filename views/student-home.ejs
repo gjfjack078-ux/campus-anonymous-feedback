@@ -3,7 +3,6 @@
 <%
 // ===== IG 风格三栏首页：左导航 / 中信息流 / 右话题广场 =====
 // 帖子大卡片模板抽到 partials/ig-card.ejs，与交流区列表共用
-function initialOf(name) { name = String(name || '同'); return name.trim().charAt(0) || '同'; }
 %>
 <div class="ig-shell">
   <!-- 左栏：品牌 + 纵向导航 + 用户卡 -->
@@ -56,7 +55,7 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         <%- include('partials/home-announcements', { announcements: announcements }) %>
       </div>
     <% } %>
-    <section class="echo-topics" aria-labelledby="echo-topics-title">
+    <section class="echo-topics" data-widget="topics" aria-labelledby="echo-topics-title">
       <div class="echo-section-head">
         <h2 id="echo-topics-title"><%= homeTopics.length ? '热门话题' : '浏览话题' %></h2>
         <a href="/student/topics">全部话题 <%- icon('chevron-down', 14) %></a>
@@ -69,33 +68,6 @@ function initialOf(name) { name = String(name || '同'); return name.trim().char
         <% }) %>
       </div>
     </section>
-    <% if (recommendTopics.length > 0) { %>
-    <section class="ig-side-card ig-fold" data-fold="recommend">
-      <div class="ig-side-head">
-        <button type="button" class="ig-fold-btn" aria-expanded="true" aria-controls="fold-recommend">
-          <span class="ig-fold-title">推荐关注话题</span>
-          <span class="ig-caret"><%- icon('chevron-down', 15) %></span>
-        </button>
-      </div>
-      <div class="ig-fold-body" id="fold-recommend">
-        <div class="ig-fold-inner">
-      <% recommendTopics.forEach(function(t) { %>
-      <div class="ig-side-item">
-        <a class="ig-side-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
-          <span class="ig-side-avatar ig-side-avatar-soft"><%= initialOf(t.name) %></span>
-          <span class="ig-side-meta"><b>#<%= t.name %></b><i>预设话题</i></span>
-        </a>
-        <form method="POST" action="/student/topics/<%= encodeURIComponent(t.name) %>/follow">
-          <input type="hidden" name="redirect" value="/student">
-          <button type="submit" class="ig-follow-btn">关注</button>
-        </form>
-      </div>
-      <% }) %>
-        </div>
-      </div>
-    </section>
-    <% } %>
-
 
 
 

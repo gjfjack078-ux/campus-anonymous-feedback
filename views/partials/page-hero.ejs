@@ -1,0 +1,26 @@
+<%
+// 区块头图（与首页 / 交流区横幅同款样式，样式挂在 body.student-scope 的 .echo-hero 上）：
+// title：标题（必传）
+// note：副标题文案（可选）
+// heroIcon：右侧发光装饰图标名（可选，默认 star）
+// actionHref / actionLabel / actionIcon：头图内主操作按钮（可选）
+// followName / following / followRedirect：关注话题表单（可选，传入话题名即渲染）
+%>
+<section class="echo-hero page-hero" aria-labelledby="page-hero-title">
+  <div class="echo-hero-copy">
+    <h1 id="page-hero-title"><%= title %></h1>
+    <% if (typeof note !== 'undefined' && note) { %><p><%= note %></p><% } %>
+    <% if (typeof actionHref !== 'undefined' && actionHref) { %>
+      <div class="echo-actions"><a class="echo-action echo-action-main" href="<%= actionHref %>"><%- icon(actionIcon || 'pencil', 18) %> <%= actionLabel %></a></div>
+    <% } %>
+    <% if (typeof followName !== 'undefined' && followName) { %>
+      <div class="echo-actions">
+        <form data-topic-name="<%= followName %>" method="POST" action="/student/topics/<%= encodeURIComponent(followName) %>/<%= following ? 'unfollow' : 'follow' %>">
+          <input type="hidden" name="redirect" value="<%= followRedirect %>">
+          <button type="submit" class="echo-action echo-action-main"><%- icon(following ? 'check' : 'star', 16) %> <span><%= following ? '取消关注' : '关注' %></span></button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+  <div class="echo-hero-art" aria-hidden="true"><span class="echo-hero-plane"><%- icon(heroIcon || 'star', 70) %></span></div>
+</section>

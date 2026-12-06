@@ -142,8 +142,74 @@
     // 防重复提交：按钮禁用 + 旋转小圈（CSS .is-loading）
     if (form.method !== 'post') return;
     var btn = e.submitter || form.querySelector('button[type="submit"]');
+    if (form.dataset.inlineAction) {
+      e.preventDefault();
+      if (!form.hasAttribute('aria-busy')) submitInline(form, btn);
+      return;
+    }
     if (btn && !btn.disabled) setSubmitting(btn, true);
   }, false);
+
+  async function submitInline(form, button) {
+    var action = form.dataset.inlineAction;
+    var data = new FormData(form);
+    var picker = form.querySelector('[data-preview]');
+    var submittedFiles = picker && picker.files;
+    form.setAttribute('aria-busy', 'true');
+    setSubmitting(button, true);
+    try {
+      var response = await fetch(form.action, {
+        method: 'POST',
+        body: form.enctype === 'multipart/form-data' ? data : new URLSearchParams(data)
+      });
+      var page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      var error = page.querySelector('[data-form-error]');
+      if (error) throw new Error(error.textContent.trim());
+      var path = new URL(response.url).pathname;
+      if (path === '/login') throw new Error('请先重新登录。');
+      var expected = action === 'report' ? /^\/student\/posts\/\d+$/.test(path) : path === location.pathname;
+      if (!response.ok || !response.redirected || !expected) throw new Error('操作结果未能确认，请刷新后查看。');
+
+      if (action === 'report') {
+        reportModal.querySelector('[data-close-modal]').click();
+        showToast('举报已提交');
+      } else if (action === 'read') {
+        form.parentElement.querySelector('.muted').textContent = '全部消息已读';
+        document.querySelectorAll('.notification-meta .chip-on').forEach(function (chip) { chip.remove(); });
+        form.remove();
+        showToast('全部消息已读');
+      } else {
+        var regions = action === 'vote' ? ['#voteState'] : ['#comments', '#helpState'];
+        regions.forEach(function (selector) {
+          var target = document.querySelector(selector);
+          if (!target) return;
+          var fresh = page.querySelector(selector);
+          if (!fresh) throw new Error('页面内容已变化，请刷新后查看。');
+          target.replaceChildren(...fresh.childNodes);
+        });
+        refreshTimes();
+        if (action === 'comment') {
+          var content = form.elements.namedItem('content');
+          if (content.value === data.get('content')) {
+            content.value = '';
+            content.dispatchEvent(new Event('input'));
+          }
+          var input = form.querySelector('[data-preview]');
+          if (input && input.files === submittedFiles) {
+            input.value = '';
+            renderPreview(input);
+            input.__uploadStatus.textContent = '';
+          }
+        }
+        showToast(action === 'comment' ? '评论已发表' : action === 'vote' ? '投票状态已更新' : '帖子已更新');
+      }
+    } catch (error) {
+      window.alert(error.message || '网络连接失败，请稍后再试。');
+    } finally {
+      form.removeAttribute('aria-busy');
+      setSubmitting(button, false);
+    }
+  }
 
   function setSubmitting(button, submitting) {
     button.classList.toggle('is-loading', submitting);
@@ -162,22 +228,31 @@
   var formError = document.querySelector('[data-form-error]');
   if (formError) formError.focus();
 
-  var postBack = document.querySelector('[data-post-back]');
-  if (postBack && document.referrer) {
-    var referrer = new URL(document.referrer);
-    postBack.addEventListener('click', function (event) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length < 2) return;
-      var navigation = performance.getEntriesByType('navigation')[0];
-      if (navigation && navigation.redirectCount) return;
-      if (referrer.origin !== location.origin) return;
-      var source = new URL(postBack.dataset.postBack, location.origin);
+  // 返回按钮优先恢复用户真实进入当前页前的页面（包括筛选、搜索和滚动位置），
+  // 只有直接打开、跨站进入或历史不可用时，才使用模板提供的父级兜底地址。
+  document.querySelectorAll('[data-back-fallback]').forEach(function (backLink) {
+    if (!document.referrer) return;
+    var referrer;
+    try { referrer = new URL(document.referrer); } catch (error) { return; }
+    if (referrer.origin !== location.origin || history.length < 2) return;
+    var navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation && navigation.redirectCount) return;
+
+    var postSource = backLink.dataset.postBack;
+    if (postSource) {
+      var source;
+      try { source = new URL(postSource, location.origin); } catch (error) { return; }
       // 「加载更多」的链接可独立打开相应页，当前标签则优先恢复完整列表。
       if (!referrer.searchParams.has('page')) source.searchParams.delete('page');
       if (referrer.pathname + referrer.search !== source.pathname + source.search) return;
+    }
+
+    backLink.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       history.back();
     });
-  }
+  });
 
   document.querySelectorAll('[data-identity-status]').forEach(function (notice) {
     var toggle = notice.closest('.switch-row').querySelector('input[type="checkbox"]');
@@ -586,6 +661,7 @@
 
           pane.replaceChildren(detail);
           window.__reinit(pane);
+          pane.scrollTop = 0;
           scrollLetter(pane);
           var current = document.querySelector('.letter-item[aria-current]');
           if (current) current.removeAttribute('aria-current');
@@ -601,7 +677,7 @@
           letterStatus.textContent = '';
           if (event.detail === 0) {
             var conversationHeader = pane.querySelector('.lt-head');
-            if (conversationHeader) conversationHeader.focus();
+            if (conversationHeader) conversationHeader.focus({ preventScroll: true });
           }
         } catch (error) {
           if (letterRequest === request) letterStatus.textContent = '暂时无法打开信件，请再点一次重试。';
@@ -642,8 +718,8 @@
       var target = form.closest('#letterDetail');
       target.replaceWith(detail);
       window.__reinit(detail);
-      scrollLetter(detail);
       detail.querySelector('[data-reply-status]').textContent = '回复已发送。';
+      scrollLetter(detail);
       detail.querySelector('textarea').focus({ preventScroll: true });
     } catch (error) {
       status.textContent = '回复结果暂时无法确认，请先查看对话记录再重试。';
@@ -894,6 +970,87 @@
     });
   })();
 
+  /* ---------- 13b. 搜索筛选面板：本地选择条件，点「确认」才跳转刷新 ---------- */
+  (function () {
+    var panel = document.querySelector('.search-filter-panel');
+    if (!panel) return;
+    var q = panel.getAttribute('data-q') || '';
+    var zone = panel.getAttribute('data-zone') || '';
+    var sort = panel.getAttribute('data-sort') || '';
+
+    // 点选项：只在本地切换选中态（单选行互斥；带 data-toggle 的行是开关键）
+    panel.querySelectorAll('.chip-row[data-key]').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        var btn = e.target.closest('button.chip');
+        if (!btn || !row.contains(btn)) return;
+        e.preventDefault();
+        if (row.getAttribute('data-toggle')) {
+          var on = btn.classList.toggle('chip-on');
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          return;
+        }
+        row.querySelectorAll('.chip').forEach(function (c) {
+          var isTarget = c === btn;
+          c.classList.toggle('chip-on', isTarget);
+          c.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+        });
+        // 类型切到非「求助」时，隐藏并复位「只看已解决」
+        if (row.getAttribute('data-key') === 'type') {
+          var solvedRow = panel.querySelector('.help-only-row');
+          if (solvedRow) {
+            var show = btn.getAttribute('data-value') === 'help';
+            solvedRow.hidden = !show;
+            if (!show) {
+              solvedRow.querySelectorAll('.chip').forEach(function (c) {
+                c.classList.remove('chip-on');
+                c.setAttribute('aria-pressed', 'false');
+              });
+            }
+          }
+        }
+      });
+    });
+
+    // 清除：立即跳转到不带筛选条件的地址（保留关键词 / 区域 / 排序）
+    var resetBtn = panel.querySelector('.filter-reset');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      var params = [];
+      if (q) params.push(['q', q]);
+      if (zone) params.push(['zone', zone]);
+      if (sort && sort !== 'new') params.push(['sort', sort]);
+      var qs = params.map(function (kv) { return kv[0] + '=' + encodeURIComponent(kv[1]); }).join('&');
+      window.location.href = '/student/search' + (qs ? '?' + qs : '');
+    });
+
+    // 确认：收集各行的选中值，拼接当前关键词 / 区域 / 排序，一次性跳转
+    var applyBtn = panel.querySelector('.filter-apply');
+    if (applyBtn) applyBtn.addEventListener('click', function () {
+      var params = [];
+      if (q) params.push(['q', q]);
+      if (zone) params.push(['zone', zone]);
+      if (sort && sort !== 'new') params.push(['sort', sort]);
+      panel.querySelectorAll('.chip-row[data-key]').forEach(function (row) {
+        if (row.hidden) return;
+        var on = row.querySelector('.chip-on');
+        var v = on ? (on.getAttribute('data-value') || '') : '';
+        if (v) params.push([row.getAttribute('data-key'), v]);
+      });
+      var qs = params.map(function (kv) { return kv[0] + '=' + encodeURIComponent(kv[1]); }).join('&');
+      window.location.href = '/student/search' + (qs ? '?' + qs : '');
+    });
+  })();
+
+  /* ---------- 13c. 交流区 / 首页搜索框：聚焦即跳转搜索页，关键词统一在搜索页输入 ---------- */
+  // 选择器限定：.echo-zone 内的搜索框（交流区页）与首页 .ig-search；搜索页自身的输入框不会触发跳转。
+  (function () {
+    var boxes = document.querySelectorAll('.echo-zone .search-inline input[name="q"], .ig-search input[name="q"]');
+    boxes.forEach(function (box) {
+      box.addEventListener('focus', function () {
+        window.location.href = '/student/search';
+      });
+    });
+  })();
+
   /* ---------- 7. 首页问候语逐字浮现 ---------- */
   (function () {
     var t = document.querySelector('.hero-title');
@@ -962,21 +1119,6 @@
       }
     });
   })();
-
-  /* ---------- 20. 新评论：提交后回到详情页，最后一条滑入并高亮 1 秒 ---------- */
-  document.addEventListener('submit', function (e) {
-    if (e.target instanceof HTMLFormElement && e.target.hasAttribute('data-new-comment')) {
-      try { sessionStorage.setItem('flashComment', '1'); } catch (err) {}
-    }
-  }, true);
-  try {
-    if (sessionStorage.getItem('flashComment') === '1') {
-      sessionStorage.removeItem('flashComment');
-      var cs = document.querySelectorAll('.card .comment');
-      var nc = cs[cs.length - 1];
-      if (nc && !reduced && !formError) nc.classList.add('comment-new');
-    }
-  } catch (e) {}
 
   /* ---------- 29. 投票结果：百分比数字从 0 滚动到目标值（与进度条同步 600ms） ---------- */
   (function () {
@@ -1048,6 +1190,9 @@
       });
     }
     var closeButton = panel.querySelector('.filter-close');
+    // 当前筛选面板是 chip 链接版（无 .filter-close / select 表单控件），
+    // 直接使用原生 details 展开/收起即可；否则 closeButton 为 null 会在下方绑定事件时报错。
+    if (!closeButton) return;
     var mobile = window.matchMedia('(max-width: 639px)');
     var dialog = document.createElement('dialog');
     if (typeof dialog.showModal !== 'function') return;

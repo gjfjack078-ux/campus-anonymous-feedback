@@ -21,14 +21,7 @@
         <span class="ac-icon"><%- icon('book', 22) %></span>
         <span class="ac-body">
           <span class="ac-title">帖子管理</span>
-          <span class="ac-desc">删除、加入或移出精选</span>
-        </span>
-      </a>
-      <a class="admin-card" href="/admin/comments">
-        <span class="ac-icon"><%- icon('message', 22) %></span>
-        <span class="ac-body">
-          <span class="ac-title">评论管理</span>
-          <span class="ac-desc">删除违规评论</span>
+          <span class="ac-desc">管理评论、回复与精选</span>
         </span>
       </a>
       <a class="admin-card" href="/admin/featured">
@@ -62,9 +55,24 @@
     </div>
   </section>
   <% if (user.role === 'super') { %>
-    <section class="campus-panel">
-      <h2>账号管理</h2>
-      <div class="admin-links"><a href="/admin/students">学生账号</a><a href="/admin/admins">管理员账号</a></div>
+    <section class="admin-modules">
+      <h2 class="admin-group-title">账号管理</h2>
+      <div class="admin-grid">
+        <a class="admin-card" href="/admin/students">
+          <span class="ac-icon"><%- icon('user', 22) %></span>
+          <span class="ac-body">
+            <span class="ac-title">学生账号</span>
+            <span class="ac-desc">导入、维护学生账号</span>
+          </span>
+        </a>
+        <a class="admin-card" href="/admin/admins">
+          <span class="ac-icon"><%- icon('lock', 22) %></span>
+          <span class="ac-body">
+            <span class="ac-title">管理员账号</span>
+            <span class="ac-desc">管理工作台管理员</span>
+          </span>
+        </a>
+      </div>
     </section>
   <% } %>
 </div>

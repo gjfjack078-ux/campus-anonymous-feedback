@@ -74,20 +74,16 @@
   if (!rail) return;
   var drafts = node('section', 'ig-side-card draft-panel');
   drafts.dataset.widget = 'drafts';
-  drafts.appendChild(node('h2', '', '随手记与草稿箱'));
-  var quick = node('button', 'btn btn-primary', '＋ 记一下'); quick.type = 'button';
+  drafts.appendChild(node('h2', '', '帖子草稿箱'));
   var draftList = node('div', 'draft-list');
   var draftCount = node('span', 'widget-count');
   var all = node('button', 'btn btn-ghost btn-sm', '查看全部草稿'); all.type = 'button';
-  drafts.append(quick, draftList, all); rail.prepend(drafts);
-  var dialog = node('dialog', 'workspace-dialog'); dialog.setAttribute('aria-label', '随手记');
-  dialog.innerHTML = '<h2>先记下来，晚点再分享</h2><p>草稿仅自己可见，可换设备继续编辑。</p><form><input type="hidden" name="draft_id"><input type="hidden" name="draft_version"><input type="hidden" name="draft_images" value="[]"><input type="hidden" name="zone" value="life"><input type="hidden" name="post_type" value="discussion"><input type="hidden" name="is_anonymous" value="1"><label>标题（可选）<input name="title" maxlength="40"></label><label>记下刚刚看到的事<textarea name="content" maxlength="800" rows="6"></textarea></label><label>添加照片<input type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple></label><div data-saved-draft-images></div><p role="status" data-draft-status>写下内容后会自动保存。</p><button type="button" class="btn btn-primary" data-save-draft>保存草稿</button></form><div class="workspace-dialog-footer"><button type="button" class="btn btn-ghost" data-close>完成</button><a class="btn btn-ghost" data-continue hidden>继续编辑帖子</a></div>';
-  document.body.appendChild(dialog);
-  var quickForm = dialog.querySelector('form'), quickBinding = bindDraft(quickForm);
-  quickForm.addEventListener('submit', function (event) { event.preventDefault(); quickBinding.save(true); });
-  quick.onclick = function () { if (quickForm.elements.draft_id.value && !quickBinding.pending()) quickBinding.reset(); dialog.querySelector('[data-continue]').hidden = !quickForm.elements.draft_id.value; dialog.showModal(); };
-  dialog.querySelector('[data-close]').onclick = function () { if (quickBinding.pending()) { quickBinding.save(true); quickForm.querySelector('[data-draft-status]').textContent = '请等待保存完成，再点击完成。'; } else dialog.close(); };
-  dialog.addEventListener('cancel', function (event) { if (quickBinding.pending()) { event.preventDefault(); quickBinding.save(true); } });
+  drafts.append(draftList, all);
+  // 插到「我关注的话题」之后，保持与设计稿一致的右栏默认顺序
+  var followedCard = rail.querySelector('#my-followed-topics');
+  if (followedCard && followedCard.parentNode === rail) followedCard.after(drafts); else rail.prepend(drafts);
+  var notes = document.querySelector('[data-widget="notes"]');
+  if (notes) notes.after(drafts);
   var gallery = node('dialog', 'workspace-dialog'); gallery.setAttribute('aria-label', '草稿箱');
   var galleryList = node('div', 'draft-list'); var done = node('button', 'btn btn-primary', '完成'); done.type = 'button'; done.onclick = function () { gallery.close(); };
   gallery.append(node('h2', '', '我的草稿'), galleryList, done); document.body.appendChild(gallery); all.onclick = function () { gallery.showModal(); refreshDrafts(); };
@@ -100,17 +96,30 @@
         (index ? data.drafts : data.drafts.slice(0, 4)).forEach(function (draft) {
           var a = node('a', 'draft-link'); a.href = '/student/posts/new?draft=' + draft.id;
           a.append(node('b', '', draft.title || draft.content.slice(0, 24) || '图片草稿'), node('small', '', draft.updated_at)); list.appendChild(a);
+          if (index) {
+            var move = node('button', 'btn btn-ghost btn-sm', '移到随手记');
+            move.type = 'button';
+            move.onclick = async function () {
+              if (!confirm('将这份草稿的文字和照片移到随手记？它会从帖子草稿箱移出。')) return;
+              move.disabled = true;
+              try {
+                await json('/student/drafts/' + draft.id + '/move-to-notes', { method: 'POST', body: new URLSearchParams({ version: draft.version }) });
+                window.dispatchEvent(new Event('notes-updated'));
+                await refreshDrafts();
+              } catch (error) { alert(error.message); move.disabled = false; }
+            };
+            list.appendChild(move);
+          }
         });
-        if (!data.drafts.length) list.appendChild(node('p', 'field-hint', '还没有草稿。看到想记录的事，先记一下吧。'));
+        if (!data.drafts.length) list.appendChild(node('p', 'field-hint', '发帖时保存的草稿会出现在这里。'));
       });
-      var go = dialog.querySelector('[data-continue]'); go.hidden = !quickForm.elements.draft_id.value; go.href = '/student/posts/new?draft=' + quickForm.elements.draft_id.value;
     } catch (error) { draftList.textContent = '草稿暂时无法加载，点击查看全部草稿重试。'; }
   }
   window.addEventListener('drafts-updated', refreshDrafts);
   refreshDrafts();
 
   var settings = { order: [], collapsed: {} }, controls = [];
-  var status = node('p', 'sidebar-settings-status'); status.setAttribute('role', 'status'); rail.before(status);
+  var status = node('p', 'sidebar-settings-status'); status.setAttribute('role', 'status');
   // 状态提示放入右栏，避免成为主网格的额外内容。
   rail.prepend(status);
   var widgets = Array.from(rail.children).filter(function (e) { return e !== status; });
@@ -159,7 +168,7 @@
     settings = data;
     settings.order.forEach(function (key) { var card = widgets.find(function (c) { return c.dataset.widget === key; }); if (card) rail.appendChild(card); });
     controls.forEach(function (apply) { apply(); });
-  }).catch(function () { status.textContent = '暂未读取到侧栏设置，可调整后重新保存。'; }).finally(function () {
+  }).catch(function (error) { console.warn('侧栏设置读取失败，沿用默认顺序：', error && error.message); status.textContent = '侧栏设置读取失败，修改后可重试保存。'; }).finally(function () {
     widgets.forEach(function (c) { c.querySelectorAll('.widget-toolbar button').forEach(function (b) { b.disabled = false; }); });
   });
 })();
