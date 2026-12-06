@@ -5,7 +5,7 @@
 
   const viewport = document.querySelector('meta[name="viewport"]');
   const originalViewport = viewport.content;
-  const desktopViewport = 'width=1280, initial-scale=1, minimum-scale=1, viewport-fit=cover';
+  const desktopViewport = 'width=1280, viewport-fit=cover';
 
   function updateOrientation() {
     const type = screen.orientation && screen.orientation.type;

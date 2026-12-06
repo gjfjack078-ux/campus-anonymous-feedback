@@ -28,3 +28,6 @@ html[data-phone-view="portrait"] .phone-orientation-notice {
 .phone-orientation-notice p {
   color: var(--text-muted);
 }
+html[data-phone-view="landscape"] {
+  overflow-x: auto;
+}
