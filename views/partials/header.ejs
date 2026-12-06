@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="/phone-orientation.js?v=1"></script>
   <title><%= title %> · 校园回响</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23214F3D'/%3E%3Cpath d='M19 5 13.8 19 11 13 5 10.2 19 5 11 13' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
@@ -17,11 +18,18 @@
     })();
   </script>
   <link rel="stylesheet" href="/style.css?v=76">
+  <link rel="stylesheet" href="/phone-orientation.css?v=1">
   <% if(typeof bodyClass !== 'undefined' && bodyClass.indexOf('admin-workspace') !== -1) { %><link rel="stylesheet" href="/admin-workspace.css?v=7"><% } %>
   <script src="/main.js?v=32" defer></script>
   <link rel="stylesheet" href="/fonts/lxgw-wenkai/style.css">
 </head>
 <body class="<%= (typeof bodyClass !== 'undefined' ? bodyClass : '') %> <%= (user && user.type === 'student') ? 'student-scope' : '' %>">
+  <section class="phone-orientation-notice" aria-labelledby="phone-orientation-title">
+    <div>
+      <h1 id="phone-orientation-title">请横屏访问</h1>
+      <p>旋转手机后即可使用电脑版。<br>也可以在电脑上打开。</p>
+    </div>
+  </section>
   <% if (typeof hideNav === 'undefined' || !hideNav) { %>
   <% if (user && user.type === 'student') { %>
   <!-- 学生端：浅色玻璃拟态顶栏 -->

@@ -1,0 +1,30 @@
+.phone-orientation-notice {
+  display: none;
+}
+
+html[data-phone-view="portrait"] body > :not(.phone-orientation-notice) {
+  display: none !important;
+}
+
+html[data-phone-view="portrait"] .phone-orientation-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+
+.phone-orientation-notice h1 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+.phone-orientation-notice p {
+  color: var(--text-muted);
+}
