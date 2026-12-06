@@ -23,11 +23,11 @@ if (process.env.RENDER === 'true' && !databaseUrl) throw new Error('DATABASE_URL
 if (production && (process.env.SESSION_SECRET || '').length < 32) {
   throw new Error('SESSION_SECRET must contain at least 32 characters in production.');
 }
-if (production && (process.env.ADMIN_INITIAL_PASSWORD || '').length < 16) {
-  throw new Error('ADMIN_INITIAL_PASSWORD must contain at least 16 characters in production.');
+if (production && (process.env.ADMIN_INITIAL_PASSWORD || '').trim().length < 6) {
+  throw new Error('ADMIN_INITIAL_PASSWORD must contain at least 6 characters in production.');
 }
-if (production && (process.env.STUDENT_INITIAL_PASSWORD || '').length < 16) {
-  throw new Error('STUDENT_INITIAL_PASSWORD must contain at least 16 characters in production.');
+if (production && (process.env.STUDENT_INITIAL_PASSWORD || '').trim().length < 6) {
+  throw new Error('STUDENT_INITIAL_PASSWORD must contain at least 6 characters in production.');
 }
 if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 else if (process.env.TRUST_PROXY === 'loopback') app.set('trust proxy', 'loopback');
@@ -41,7 +41,8 @@ app.get('/avatars/:key.svg', (req, res) => {
 });
 
 // 学生统一初始密码（批量导入时使用，首次登录后需修改）
-const INITIAL_PASSWORD = process.env.STUDENT_INITIAL_PASSWORD || '123456';
+const STUDENT_INITIAL_PASSWORD = process.env.STUDENT_INITIAL_PASSWORD || '123456';
+const ADMIN_INITIAL_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD || 'admin123';
 
 // 交流区名称映射
 const ZONE_NAMES = { study: '学习交流区', life: '生活交流区' };
@@ -379,7 +380,7 @@ function renderAdminStudents(res, req, message, error) {
   const students = db.prepare('SELECT id, student_no, real_name, must_change_password FROM students ORDER BY id').all();
   res.render('admin-students', {
     user: req.session.user, title: '学生账号', students,
-    message: message || null, error: error || null, initialPassword: INITIAL_PASSWORD
+    message: message || null, error: error || null, initialPassword: STUDENT_INITIAL_PASSWORD
   });
 }
 
@@ -2006,7 +2007,7 @@ app.post('/admin/students/import', requireSuper, requirePasswordChanged, upload.
     return renderAdminStudents(res, req, null, '文件解析失败，请上传有效的 xlsx 或 csv 文件');
   }
 
-  const hash = bcrypt.hashSync(INITIAL_PASSWORD, 10);
+  const hash = bcrypt.hashSync(STUDENT_INITIAL_PASSWORD, 10);
   const existing = new Set(db.prepare('SELECT student_no FROM students').all().map(r => r.student_no));
   const seenInFile = new Set();
 
@@ -2057,7 +2058,7 @@ app.post('/admin/students/:id/reset-password', requireSuper, requirePasswordChan
   if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/students');
   const student = db.prepare('SELECT * FROM students WHERE id = ?').get(id);
   if (student) {
-    const hash = bcrypt.hashSync(INITIAL_PASSWORD, 10);
+    const hash = bcrypt.hashSync(STUDENT_INITIAL_PASSWORD, 10);
     db.prepare('UPDATE students SET password_hash = ?, must_change_password = 1 WHERE id = ?').run(hash, id);
   }
   res.redirect('/admin/students');
@@ -2103,10 +2104,10 @@ app.get('/admin/admins', requireSuper, requirePasswordChanged, (req, res) => {
 app.post('/admin/admins/create', requireSuper, requirePasswordChanged, (req, res) => {
   const username = str(req.body.username);
   const display_name = str(req.body.display_name);
-  const initial_password = str(req.body.initial_password);
+  const initial_password = str(req.body.initial_password) || ADMIN_INITIAL_PASSWORD;
 
-  if (!username || !display_name || !initial_password) {
-    return renderAdminAdmins(res, req, null, '请填写账号、显示名和初始密码');
+  if (!username || !display_name) {
+    return renderAdminAdmins(res, req, null, '请填写账号和显示名');
   }
   if (initial_password.length < 6) {
     return renderAdminAdmins(res, req, null, '初始密码至少 6 位');
@@ -2129,7 +2130,7 @@ app.post('/admin/admins/:id/reset-password', requireSuper, requirePasswordChange
   if (!Number.isInteger(id) || id <= 0) return res.redirect('/admin/admins');
   const admin = db.prepare('SELECT id, username, role FROM admins WHERE id = ?').get(id);
   if (admin && admin.role !== 'super') {
-    const hash = bcrypt.hashSync(INITIAL_PASSWORD, 10);
+    const hash = bcrypt.hashSync(ADMIN_INITIAL_PASSWORD, 10);
     db.prepare('UPDATE admins SET password_hash = ?, must_change_password = 1 WHERE id = ?').run(hash, id);
     return res.redirect('/admin/admins?message=' + encodeURIComponent('已重置管理员 ' + admin.username + ' 的密码'));
   }
