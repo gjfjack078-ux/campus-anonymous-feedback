@@ -1,25 +1,15 @@
 node_modules/
-db/data.db
-db/data.db-*
+db/*.db
+db/*.db-*
 npm-debug.log*
 .env
+.env.*
 .DS_Store
 
-# 安装包属于发布产物，走 GitHub Releases，不进代码仓库
-发布/*.zip
-
-# 「备份数据.bat」生成的数据库备份，属于本机数据，不入库
+# 本地数据、备份、用户上传和编辑器配置
 backups/
-
-# 用户上传的图片属于运行数据，不入库（服务器启动会自动重建目录）
 public/uploads/
 db/letter-attachments/
-
-# 编辑器个人配置
 .vscode/
-
-# 设计预览临时副本（截图脚本运行目录，含日志与演示库）
-AI_DESIGN/.preview/
-
-# 本地 AI 协作工具临时目录
-.superpowers/
+server-*.log
+server-*.err

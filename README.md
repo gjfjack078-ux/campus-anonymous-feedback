@@ -2,33 +2,99 @@
 
 校园匿名交流与意见反馈平台。学生可以匿名发帖、参与话题讨论、给指定教师写信和投票。管理员可以回复信件、管理社区内容、发布公告及投票。超级管理员还可以批量导入学生和管理管理员账号。
 
-## 启动方式
+## 本机运行
 
-需要 Node.js 22.5 或更高版本，应用使用 Node.js 自带的 SQLite。
-
-在 Windows 上，双击 `scripts\启动网站.bat`。脚本会在缺少依赖时联网安装，并在启动后打开浏览器。也可以在项目目录中运行：
+需要 Node.js 22.16 至 26，推荐使用项目 `.node-version` 指定的版本。Windows 可双击 `scripts\启动网站.bat`，或在项目目录运行：
 
 ```powershell
 npm.cmd ci
 npm.cmd start
 ```
 
-依赖已安装时，可以直接运行启动命令。在 macOS 或 Linux 上，将 `npm.cmd` 换成 `npm`。
+依赖已安装时直接运行启动命令。macOS 或 Linux 使用 `npm`。
 
-- 学生入口：[http://localhost:3000/login](http://localhost:3000/login)
-- 管理员入口：[http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+- 学生入口 [http://localhost:3000/login](http://localhost:3000/login)
+- 管理员入口 [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 
-新建数据库时，系统创建默认超级管理员，账号为 `admin`，初始密码为 `admin123`。使用现有数据库时，请使用已有账号和密码。学生账号由超级管理员导入，初始密码为 `123456`。新账号首次登录需要修改密码。
+本机新建数据库时，默认超管为 `admin / admin123`，学生默认初始密码为 `123456`。新账号首次登录须修改密码。使用已有数据库时沿用已有账号和密码。
 
-## 项目文件
+## Render 免费部署
+
+使用 Render Free Web Service 运行 Node.js，Neon Free 保存数据。应用继续使用 SQLite 执行业务操作。云端将 SQLite 快照和新增图片存在同一个 PostgreSQL 事务中，登录态也会随数据库保留。已验证权限后，应用通过既有 URL 读取图片。Render 实例的本地文件仅供运行期间使用。
+
+### 1. 创建 Neon 项目
+
+1. 在 [Neon 控制台](https://console.neon.tech/) 创建 **Free** 项目。项目名称可填 `campus-echo`，分支选 `main`，数据库可用默认的 `neondb`。地区选 `AWS Asia Pacific (Singapore)`。
+2. 点击 **Connect**，选主分支及应用数据库，关闭 **Connection pooling**，复制完整的 PostgreSQL URL，保留 URL 自带的 SSL 参数和编码。它会作为 Render 的 `DATABASE_URL`。
+3. 云端从空库开始时，直接前往下一节。如需迁移本机已有账号、内容和图片，请在首次启动 Render **之前**完成下方的「迁移现有数据」。
+
+### 2. 创建 Render 服务
+
+在 [Render 控制台](https://dashboard.render.com/) 选 **New → Web Service**，连接 GitHub，选择 `gjfjack078-ux/campus-anonymous-feedback`。
+
+| 页面字段 | 填写内容 |
+| --- | --- |
+| Name | `campus-echo`，如已被占用可加自定义后缀 |
+| Project | 留空，或选你已有的项目 |
+| Language / Runtime | `Node` |
+| Branch | `main` |
+| Region | `Singapore` |
+| Root Directory | 留空 |
+| Build Command | `npm ci --omit=dev` |
+| Start Command | `npm start` |
+| Instance Type | `Free` |
+| Health Check Path | `/healthz` |
+| Auto-Deploy | `On Commit` |
+| Pre-Deploy Command、Persistent Disk、Build Filters | 留空 |
+
+在 **Environment Variables** 中新增：
+
+| 键 | 值 |
+| --- | --- |
+| `DATABASE_URL` | Neon 的完整 PostgreSQL URL |
+| `NODE_ENV` | `production` |
+| `PORT` | `10000` |
+| `TZ` | `Asia/Shanghai` |
+| `SESSION_SECRET` | 使用 Render 的 Generate 生成，或复制下面命令的第 1 行输出 |
+| `ADMIN_INITIAL_PASSWORD` | 复制下面命令的第 2 行输出。用于云端新建超管的首次登录 |
+| `STUDENT_INITIAL_PASSWORD` | 复制下面命令的第 3 行输出。用于云端导入和重置学生账号，也可在「学生账号」管理页查看 |
+
+Node.js 版本由 `.node-version` 固定，无需另设 `NODE_VERSION`。超管用户名默认为 `admin`。以下命令输出三个独立随机值，请妥善保存：
+
+```powershell
+node -e "for (let i = 0; i < 3; i++) console.log(require('node:crypto').randomBytes(24).toString('hex'))"
+```
+
+点击 **Deploy Web Service**。部署完成后，用 Render 分配的 HTTPS 地址测试 `/healthz`，从 `/admin/login` 进入后台，从 `/login` 进入学生端。
+
+### 迁移现有数据（可选，首次部署前）
+
+先关闭本机网站。使用 PowerShell 在项目目录安装依赖，然后执行以下命令。按提示粘贴 Neon URL 和准备填入 Render 的两项初始密码：
+
+```powershell
+npm.cmd ci
+$env:DATABASE_URL = Read-Host 'Neon PostgreSQL URL'
+$env:ADMIN_INITIAL_PASSWORD = Read-Host '云端管理员初始密码'
+$env:STUDENT_INITIAL_PASSWORD = Read-Host '云端学生初始密码'
+npm.cmd run import:cloud
+Remove-Item Env:DATABASE_URL, Env:ADMIN_INITIAL_PASSWORD, Env:STUDENT_INITIAL_PASSWORD
+```
+
+导入会读取本机 SQLite 的一致副本和记录引用的图片、清除旧会话，并为仍使用公开默认密码的账号设置相应的云端初始密码。已经自设的密码保留。导入脚本仅在目标云库尚未初始化时写入，避免覆盖站点。源数据库和本机图片保留原样。
+
+### 免费额度
+
+建议使用未绑定付费方式的 Render 工作区，Neon 保持 Free。额度耗尽时，免费模式可能暂停服务或构建。Render 空闲约 15 分钟会休眠，首次访问需等待唤醒。Neon 的免费存储和计算额度适合低流量试用。应用会串行处理动态请求，数据库更新时传输压缩后的 SQLite 快照，图片按件存储。服务端共享资源及免费额度会限制活跃用户数和图片流量。
+
+额度和休眠规则以官方说明为准。 [Render Free 说明](https://render.com/docs/free) · [Render 计费 FAQ](https://render.com/docs/faq#all-of-my-services-run-on-free-instances-can-i-still-be-billed) · [Neon Free 说明](https://neon.com/blog/neon-free-plan-1-gb-per-project)
+
+## 文件与备份
 
 | 路径 | 用途 |
 | --- | --- |
-| `server.js`、`middleware/`、`lib/` | 服务入口、权限检查和业务逻辑 |
-| `views/`、`public/` | EJS 页面、静态资源和公开上传文件 |
-| `db/` | SQLite 初始化、会话存储、数据库和信件附件 |
-| `package.json`、`package-lock.json` | 依赖声明和锁定版本 |
-| `scripts/` | 启动、关闭、重启、查看状态、备份、恢复出厂，以及生成或清理展示数据 |
-| `node_modules/` | 本机已安装的运行依赖 |
+| `server.js`、`middleware/`、`lib/`、`db/*.js`、`db/schema.sql` | 应用逻辑、数据库结构、云端存储 |
+| `views/`、`public/` | 页面模板和静态资源 |
+| `package.json`、`package-lock.json`、`.node-version` | 可重复安装的依赖和 Node.js 版本 |
+| `scripts/` | 本机启停、备份、恢复、展示数据和云端导入脚本 |
 
-现有数据保存在 `db/data.db`。SQLite 管理同目录下的 `data.db-wal` 和 `data.db-shm`。备份时先关闭网站，再运行 `scripts\备份数据.bat`。脚本会把数据库副本写入 `backups/`，上传图片和信件附件需要另外复制 `public/uploads/` 和 `db/letter-attachments/`。
+GitHub 只需要提交上述代码和配置、`.gitignore`、`README.md`。本机数据库、用户上传、信件附件、`.env`、`node_modules/` 和备份留在本机。本机备份时先关闭网站，再运行 `scripts\备份数据.bat`。图片和附件需另外复制 `public/uploads/` 和 `db/letter-attachments/`。

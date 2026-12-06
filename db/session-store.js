@@ -7,8 +7,10 @@ const db = require('./database');
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 class SqliteSessionStore extends Store {
-  constructor() {
+  constructor({ cloud = false } = {}) {
     super();
+    this.cloud = cloud;
+    if (cloud) return;
     // 启动时清一次过期会话；之后每 60 分钟清理一次（unref 不阻止进程自然退出）
     this.clearExpired();
     this._timer = setInterval(() => this.clearExpired(), 60 * 60 * 1000);
@@ -42,6 +44,7 @@ class SqliteSessionStore extends Store {
   // 写入/更新会话：sid 冲突时更新内容与过期时间
   set(sid, sess, callback) {
     try {
+      if (this.cloud) this.clearExpired();
       const maxAge = typeof sess.cookie.maxAge === 'number' ? sess.cookie.maxAge : ONE_DAY_MS;
       db.prepare(`
         INSERT INTO sessions (sid, sess, expired_at) VALUES (?, ?, ?)
@@ -67,7 +70,12 @@ class SqliteSessionStore extends Store {
   touch(sid, sess, callback) {
     try {
       const maxAge = typeof sess.cookie.maxAge === 'number' ? sess.cookie.maxAge : ONE_DAY_MS;
-      db.prepare('UPDATE sessions SET expired_at = ? WHERE sid = ?').run(Date.now() + maxAge, sid);
+      const expires = Date.now() + maxAge;
+      if (this.cloud) {
+        db.prepare('UPDATE sessions SET expired_at = ? WHERE sid = ? AND expired_at < ?').run(expires, sid, expires - 5 * 60 * 1000);
+      } else {
+        db.prepare('UPDATE sessions SET expired_at = ? WHERE sid = ?').run(expires, sid);
+      }
       if (callback) callback();
     } catch (err) {
       if (callback) callback(err);

@@ -7,12 +7,30 @@ const multer = require('multer');
 const XLSX = require('xlsx');
 const iconv = require('iconv-lite');
 const fs = require('fs');
+const os = require('node:os');
 const { randomUUID } = require('node:crypto');
 const db = require('./db/database');
 const { requireStudent, requireAdmin, requireSuper, requirePasswordChanged } = require('./middleware/auth');
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '0.0.0.0';
+const production = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error('PORT must be a valid TCP port.');
+if (process.env.RENDER === 'true' && !databaseUrl) throw new Error('DATABASE_URL is required on Render.');
+if (production && (process.env.SESSION_SECRET || '').length < 32) {
+  throw new Error('SESSION_SECRET must contain at least 32 characters in production.');
+}
+if (production && (process.env.ADMIN_INITIAL_PASSWORD || '').length < 16) {
+  throw new Error('ADMIN_INITIAL_PASSWORD must contain at least 16 characters in production.');
+}
+if (production && (process.env.STUDENT_INITIAL_PASSWORD || '').length < 16) {
+  throw new Error('STUDENT_INITIAL_PASSWORD must contain at least 16 characters in production.');
+}
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+app.get('/healthz', (req, res) => res.status(200).type('text').send('ok'));
 const avatars = require('./lib/avatars');
 app.locals.AVATAR_OPTIONS = avatars.options;
 app.get('/avatars/:key.svg', (req, res) => {
@@ -22,7 +40,7 @@ app.get('/avatars/:key.svg', (req, res) => {
 });
 
 // 学生统一初始密码（批量导入时使用，首次登录后需修改）
-const INITIAL_PASSWORD = '123456';
+const INITIAL_PASSWORD = process.env.STUDENT_INITIAL_PASSWORD || '123456';
 
 // 交流区名称映射
 const ZONE_NAMES = { study: '学习交流区', life: '生活交流区' };
@@ -53,6 +71,7 @@ const normalizeText = (s) => str(s).replace(/\s+/g, ' ').trim();
 
 // 拦截时删除 multer 已落盘的本次图片，避免留下孤儿文件
 function cleanupUploadedFiles(req) {
+  req.discardUploads = true;
   if (req.files && req.files.length) {
     req.files.forEach(f => fs.unlink(f.path, () => {}));
   }
@@ -199,9 +218,18 @@ const upload = multer({
 });
 
 const publicDir = path.join(__dirname, 'public');
-const uploadDir = path.join(publicDir, 'uploads');
-const letterUploadDir = path.join(__dirname, 'db', 'letter-attachments');
+const scratchDir = databaseUrl && fs.mkdtempSync(path.join(os.tmpdir(), 'campus-'));
+const uploadDir = path.join(scratchDir || process.env.DATA_DIR || publicDir, 'uploads');
+const letterUploadDir = path.join(scratchDir || process.env.DATA_DIR || path.join(__dirname, 'db'), 'letter-attachments');
 for (const dir of [uploadDir, letterUploadDir]) fs.mkdirSync(dir, { recursive: true });
+
+let cloudStorage;
+if (databaseUrl) {
+  const { connect, createCloudStorage } = require('./db/cloud-storage');
+  const pool = connect(databaseUrl);
+  pool.on('error', error => console.error('[cloud-storage] Connection:', error.message));
+  cloudStorage = createCloudStorage({ pool, db, scratchDir, uploadDir });
+}
 
 const imageExtensions = {
   'image/png': '.png',
@@ -225,8 +253,7 @@ function createImageUpload(directory, filename) {
 }
 
 const imageUpload = createImageUpload(uploadDir, (req, file, cb) => {
-  const ext = (path.extname(file.originalname) || '.jpg').toLowerCase();
-  cb(null, Date.now() + '-' + Math.round(Math.random() * 1e9) + ext);
+  cb(null, randomUUID() + imageExtensions[file.mimetype]);
 });
 const uploadLetterImages = createImageUpload(letterUploadDir, (req, file, cb) => {
   cb(null, randomUUID() + imageExtensions[file.mimetype]);
@@ -235,23 +262,44 @@ const uploadLetterImages = createImageUpload(letterUploadDir, (req, file, cb) =>
 // 上传文件名来自程序生成，旧数据仍使用原有的单层 /uploads 路径。
 const uploadFilename = /^[a-z0-9][a-z0-9._-]*\.[a-z0-9]+$/i;
 
+function imageType(header) {
+  const size = header.length;
+  if (size >= 8 && header.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';
+  if (size >= 3 && header[0] === 255 && header[1] === 216 && header[2] === 255) return 'image/jpeg';
+  if (size >= 6 && ['GIF87a', 'GIF89a'].includes(header.toString('ascii', 0, 6))) return 'image/gif';
+  if (size >= 12 && header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}
+
 function storedImageType(filePath) {
   let fd;
   try {
     fd = fs.openSync(filePath, 'r');
     const header = Buffer.alloc(12);
-    const size = fs.readSync(fd, header, 0, header.length, 0);
-    if (size >= 8 && header.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';
-    if (size >= 3 && header[0] === 255 && header[1] === 216 && header[2] === 255) return 'image/jpeg';
-    if (size >= 6 && ['GIF87a', 'GIF89a'].includes(header.toString('ascii', 0, 6))) return 'image/gif';
-    if (size === 12 && header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
-    return null;
+    return imageType(header.subarray(0, fs.readSync(fd, header, 0, header.length, 0)));
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     return null;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
   }
+}
+
+function setImageHeaders(res, mime) {
+  res.set({
+    'Content-Type': mime,
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox"
+  });
+}
+
+function sendCloudImage(req, res, next, area, name) {
+  cloudStorage.readImage(req, area, name).then(content => {
+    const mime = content && imageType(content);
+    if (!mime) return res.sendStatus(404);
+    setImageHeaders(res, mime);
+    return res.send(content);
+  }).catch(next);
 }
 
 function insertLetterImages(messageId, files) {
@@ -284,15 +332,16 @@ app.use((req, res, next) => {
 });
 // 会话管理：持久化到 SQLite（服务重启不丢登录态），密钥支持环境变量覆盖
 const SqliteSessionStore = require('./db/session-store');
+if (cloudStorage) app.use(cloudStorage.middleware);
 app.use(session({
   secret: process.env.SESSION_SECRET || 'campus-anonymous-platform-dev-secret',
-  store: new SqliteSessionStore(),
+  store: new SqliteSessionStore({ cloud: Boolean(cloudStorage) }),
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24, sameSite: 'lax' } // 1 天
+  cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24, sameSite: 'lax', secure: production } // 1 天
 }));
 
-app.get('/uploads/:name', (req, res) => {
+app.get('/uploads/:name', (req, res, next) => {
   const name = req.params.name;
   if (!uploadFilename.test(name)) return res.sendStatus(404);
 
@@ -317,6 +366,10 @@ app.get('/uploads/:name', (req, res) => {
     `).get(user.id, publicPath, user.id, publicPath);
     if (!owned) return res.sendStatus(404);
   }
+  if (cloudStorage) return sendCloudImage(req, res, next, 'uploads', name);
+  const mime = storedImageType(path.join(uploadDir, name));
+  if (!mime) return res.sendStatus(404);
+  setImageHeaders(res, mime);
   return res.sendFile(name, { root: uploadDir });
 });
 
@@ -458,7 +511,7 @@ function readLetterMessages(letterId) {
     .map(message => ({ ...message, images: attachments.all(message.id).map(image => '/letters/attachments/' + image.id) }));
 }
 
-app.get('/letters/attachments/:id', (req, res) => {
+app.get('/letters/attachments/:id', (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   const user = req.session.user;
   if (!user || user.mustChangePassword || !['student', 'admin'].includes(user.type)) return res.sendStatus(403);
@@ -479,13 +532,10 @@ app.get('/letters/attachments/:id', (req, res) => {
   const directory = legacy ? uploadDir : letterUploadDir;
   const filename = legacy ? attachment.file_path.slice('/uploads/'.length) : attachment.file_path;
   if (!uploadFilename.test(filename)) return res.sendStatus(404);
+  if (cloudStorage) return sendCloudImage(req, res, next, legacy ? 'uploads' : 'letters', filename);
   const mime = storedImageType(path.join(directory, filename));
   if (!mime) return res.sendStatus(404);
-  res.set({
-    'Content-Type': mime,
-    'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "default-src 'none'; sandbox"
-  });
+  setImageHeaders(res, mime);
   return res.sendFile(filename, { root: directory, cacheControl: false, lastModified: false, acceptRanges: false });
 });
 
@@ -2290,6 +2340,21 @@ app.use((err, req, res, next) => {
   res.status(500).send('服务器开小差了，请稍后重试');
 });
 
-app.listen(PORT, () => {
-  console.log(`校园匿名交流与意见反馈平台已启动：http://localhost:${PORT}`);
+async function start() {
+  if (cloudStorage) await cloudStorage.initialize();
+  else db.prepare('SELECT 1').get();
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`校园匿名交流与意见反馈平台已启动，监听 ${HOST}:${PORT}`);
+  });
+  server.requestTimeout = 60000;
+  server.on('error', error => {
+    console.error('[启动失败]', error.message);
+    process.exit(1);
+  });
+}
+
+start().catch(error => {
+  console.error('[启动失败]', error.message);
+  process.exit(1);
 });

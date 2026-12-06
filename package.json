@@ -4,7 +4,8 @@
   "description": "校园匿名交流与意见反馈平台",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "import:cloud": "node scripts/import-cloud.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -13,6 +14,10 @@
     "express-session": "^1.18.1",
     "iconv-lite": "^0.7.3",
     "multer": "^2.5.0",
-    "xlsx": "^0.18.5"
+    "pg": "^8.23.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "engines": {
+    "node": ">=22.16 <27"
   }
 }
