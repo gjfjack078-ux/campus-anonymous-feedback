@@ -18,6 +18,34 @@ npm.cmd start
 
 本机新建数据库时，默认超管为 `admin / admin123`，学生默认初始密码为 `123456`。新账号首次登录须修改密码。使用已有数据库时沿用已有账号和密码。
 
+## 腾讯云部署与更新
+
+当前服务器通过 Nginx 提供 HTTPS，Node.js 由 `campus-echo.service` 管理。应用使用本机 SQLite，数据库、公开上传和私密附件统一保存在 `/var/lib/campus-echo/`。系统启动时会自动启动 Nginx、网站和备份计划。TLS 由 Certbot 自动续期。
+
+### 从 Windows 发布更新
+
+在项目根目录修改、验证并提交代码。执行以下命令将当前提交打包，通过 SSH 上传到服务器：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\tencent\update.ps1
+```
+
+脚本默认使用 `$env:USERPROFILE\.ssh\campus_echo_tencent`。可加 `-Commit <提交号>` 指定其他提交。服务器校验上传包、安装锁定依赖、在切换版本前备份数据，然后重启并探测 `/healthz`。健康检查失败时自动切回上一版代码。数据目录在应用目录之外，发布时不会被覆盖。
+
+### 查看状态与备份
+
+SSH 登录后执行：
+
+```bash
+sudo systemctl status campus-echo nginx
+sudo journalctl -u campus-echo -n 100 --no-pager
+sudo systemctl list-timers campus-echo-backup.timer snap.certbot.renew.timer
+sudo /usr/local/sbin/campus-echo-backup
+sudo ls -lh /var/backups/campus-echo/
+```
+
+备份每天北京时间 03:30 执行，保留约两周。每份归档含一致的 SQLite 副本、公开上传和信件附件。恢复前先停站，备份当前数据，验证归档中的 `data.db`，再在维护窗口恢复数据库和两类附件。恢复后应确保目录和文件由 `campus-echo` 用户拥有。证书和应用密钥分别保存在 `/etc/letsencrypt/` 与 `/etc/campus-echo/`。
+
 ## Render 免费部署
 
 使用 Render Free Web Service 运行 Node.js，Neon Free 保存数据。应用继续使用 SQLite 执行业务操作。云端将 SQLite 快照和新增图片存在同一个 PostgreSQL 事务中，登录态也会随数据库保留。已验证权限后，应用通过既有 URL 读取图片。Render 实例的本地文件仅供运行期间使用。

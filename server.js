@@ -30,6 +30,7 @@ if (production && (process.env.STUDENT_INITIAL_PASSWORD || '').length < 16) {
   throw new Error('STUDENT_INITIAL_PASSWORD must contain at least 16 characters in production.');
 }
 if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+else if (process.env.TRUST_PROXY === 'loopback') app.set('trust proxy', 'loopback');
 app.get('/healthz', (req, res) => res.status(200).type('text').send('ok'));
 const avatars = require('./lib/avatars');
 app.locals.AVATAR_OPTIONS = avatars.options;

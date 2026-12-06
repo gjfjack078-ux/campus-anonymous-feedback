@@ -1,0 +1,2 @@
+# Prevent Windows checkout settings from changing Bash scripts used on Ubuntu.
+scripts/tencent/*.sh text eol=lf
