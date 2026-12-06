@@ -11,7 +11,7 @@ flock 9
 stamp=$(date -u +%Y%m%dT%H%M%S%NZ)
 stage=$(mktemp -d "$root/.stage.XXXXXX")
 archive="$root/campus-echo-$stamp.tar.gz"
-trap 'rm -f -- "$stage/data.db" "$stage/archive.tar.gz"; rmdir -- "$stage"' EXIT
+trap 'rm -f -- "$stage/data.db" "$stage/data.db-wal" "$stage/data.db-shm" "$stage/archive.tar.gz"; rmdir -- "$stage"' EXIT
 
 sqlite3 -readonly -cmd '.timeout 15000' "$data/data.db" ".backup '$stage/data.db'"
 test "$(sqlite3 -readonly "$stage/data.db" 'PRAGMA quick_check;')" = ok
