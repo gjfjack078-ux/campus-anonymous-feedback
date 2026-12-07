@@ -2,7 +2,7 @@
 <%- include('partials/student-nav', { active: 'zone' }) %>
 <%- include('partials/student-shell-start', { active: 'zone', zone: zone }) %>
 <div class="container narrow">
-  <%- include('partials/student-back', { href: '/student/zone/' + zone, label: '返回上一级' }) %>
+  <%- include('partials/student-back', { href: backHref, label: '返回上一级', source: fromHome ? backHref : '' }) %>
   <div class="page-title reveal">
     <h1>发布帖子</h1>
     <span class="compose-mascot" aria-hidden="true"><%- icon('send', 32) %></span>
@@ -13,6 +13,7 @@
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
     <form method="POST" action="/student/posts" enctype="multipart/form-data" id="composeForm">
       <% var savedDraft = typeof draft !== 'undefined' && draft ? draft : null; %>
+      <% if (fromHome) { %><input type="hidden" name="from" value="home"><% } %>
       <input type="hidden" name="draft_id" value="<%= savedDraft ? savedDraft.id : '' %>">
       <input type="hidden" name="draft_version" value="<%= savedDraft ? savedDraft.version : '' %>">
       <input type="hidden" name="draft_images" value="<%= savedDraft ? savedDraft.images : '[]' %>">

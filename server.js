@@ -435,16 +435,20 @@ app.use((req,res,next) => {
   }
   next();
 });
+function loadStudentRail(res) {
+  res.locals.railTopics = hotTopics(30, 8);
+  const railStudy = zoneTopics('study');
+  const railLife = zoneTopics('life');
+  res.locals.railStarterTopics = [...new Set([...railStudy.slice(0, 4), ...railLife.slice(0, 4)])].map(name => ({ name }));
+  res.locals.railAnnouncements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+}
+
 app.use((req, res, next) => {
   res.locals.postSource = req.method === 'GET' ? postListSource(req.originalUrl) : '';
   res.locals.sidebarTopics = req.session.user && req.session.user.type === 'student' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates' ? followStats(req.session.user.id) : [];
   // 右侧栏统一数据（所有学生页与首页同款四块：我关注的话题 / 校园公告 / 热门话题 / 推荐关注话题）
   if (req.session.user && req.session.user.type === 'student' && req.method === 'GET' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates') {
-    res.locals.railTopics = hotTopics(30, 8);
-    const railStudy = zoneTopics('study');
-    const railLife = zoneTopics('life');
-    res.locals.railStarterTopics = [...new Set([...railStudy.slice(0, 4), ...railLife.slice(0, 4)])].map(name => ({ name }));
-    res.locals.railAnnouncements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+    loadStudentRail(res);
   }
   next();
 });
@@ -1058,17 +1062,19 @@ app.get('/student/posts/new', requireStudent, requirePasswordChanged, (req, res)
   const draft = req.query.draft ? db.prepare('SELECT * FROM post_drafts WHERE id=? AND user_id=? AND published_post_id IS NULL').get(Number(req.query.draft) || 0, req.session.user.id) : null;
   if (req.query.draft && !draft) return res.status(404).send('草稿不存在或已发布');
   const zone = draft ? draft.zone : req.query.zone === 'life' ? 'life' : 'study';
+  const fromHome = req.query.from === 'home';
   res.render('create-post', {
     user: req.session.user, title: '发布帖子', zone, error: null,
     values: draft || { title: '', content: '', tags: '', post_type: '', help_solved: '', is_anonymous: true }, draft,
     zoneTopics: { study: zoneTopics('study'), life: zoneTopics('life') },
-    backHref: '/student/zone/' + zone
+    fromHome, backHref: fromHome ? '/student' : '/student/zone/' + zone
   });
 });
 
 // 创建帖子（支持最多 9 张图片）
 app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.array('images', 9), (req, res) => {
   const zone = str(req.body.zone);
+  const fromHome = req.body.from === 'home';
   const title = str(req.body.title);
   const content = str(req.body.content);
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
@@ -1079,11 +1085,12 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   const renderError = (msg, z) => {
     const hadImages = req.files && req.files.length > 0;
     cleanupUploadedFiles(req);
+    loadStudentRail(res);
     res.render('create-post', {
       user: req.session.user, title: '发布帖子', zone: z,
       error: msg + (hadImages ? '。请重新选择附件。' : ''), values, draft: draft ? { ...draft, version: Number(req.body.draft_version) || draft.version, images: JSON.stringify(retainedImages) } : null,
       zoneTopics: { study: zoneTopics('study'), life: zoneTopics('life') },
-      backHref: '/student/zone/' + z
+      fromHome, backHref: fromHome ? '/student' : '/student/zone/' + z
     });
   };
 
@@ -1141,7 +1148,7 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   if (draft) db.prepare('UPDATE post_drafts SET published_post_id=? WHERE id=? AND user_id=?').run(result.lastInsertRowid, draft.id, req.session.user.id);
   db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); cleanupUploadedFiles(req); throw error; }
-  res.redirect('/student/posts/' + result.lastInsertRowid);
+  res.redirect(postDetailHref(result.lastInsertRowid, fromHome ? '/student' : ''));
 });
 
 function renderStudentPost(req, res, detail, error = null, commentValues = { content: '', anonymous: true }) {

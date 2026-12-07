@@ -16,16 +16,7 @@
         <h1 id="echo-title">校园回响</h1>
         <p>在这里分享校园生活，也把建议写给老师。</p>
         <div class="echo-actions">
-          <div class="compose-wrap ig-compose-wrap">
-            <button type="button" class="echo-action echo-action-main" id="composeBtn" aria-expanded="false" aria-controls="zonePop">
-              <%- icon('pencil', 18) %> 发帖
-            </button>
-            <div class="zone-pop" id="zonePop" hidden>
-              <p class="zp-title">选择发布区域</p>
-              <a class="zp-item" href="/student/posts/new?zone=study"><%- icon('book', 18) %> 学习区</a>
-              <a class="zp-item" href="/student/posts/new?zone=life"><%- icon('leaf', 18) %> 生活区</a>
-            </div>
-          </div>
+          <a class="echo-action echo-action-main" href="/student/posts/new?zone=study&amp;from=home"><%- icon('pencil', 18) %> 发帖</a>
           <a class="echo-action echo-action-secondary" href="/student/letters/new"><%- icon('envelope', 18) %> 写私密信件</a>
         </div>
       </div>
