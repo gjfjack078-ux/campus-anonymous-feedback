@@ -1227,6 +1227,7 @@ app.post('/student/posts/:id/comments', requireStudent, requirePasswordChanged, 
   const renderCommentError = (msg) => {
     const hadImages = req.files && req.files.length > 0;
     cleanupUploadedFiles(req);
+    loadStudentRail(res);
     return renderStudentPost(req, res, detail, msg + (hadImages ? '。请重新选择附件。' : ''), {
       content: req.body.content || '', anonymous: !!is_anonymous
     });

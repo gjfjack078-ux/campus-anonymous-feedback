@@ -155,6 +155,7 @@
     var data = new FormData(form);
     var picker = form.querySelector('[data-preview]');
     var submittedFiles = picker && picker.files;
+    var commentError = action === 'comment' ? form.parentElement.querySelector('[data-form-error]') : null;
     form.setAttribute('aria-busy', 'true');
     setSubmitting(button, true);
     try {
@@ -164,6 +165,13 @@
       });
       var page = new DOMParser().parseFromString(await response.text(), 'text/html');
       var error = page.querySelector('[data-form-error]');
+      if (error && action === 'comment') {
+        var notice = document.importNode(error, true);
+        if (commentError) commentError.replaceWith(notice);
+        else form.before(notice);
+        notice.focus();
+        return;
+      }
       if (error) throw new Error(error.textContent.trim());
       var path = new URL(response.url).pathname;
       if (path === '/login') throw new Error('请先重新登录。');
@@ -189,6 +197,7 @@
         });
         refreshTimes();
         if (action === 'comment') {
+          if (commentError) commentError.remove();
           var content = form.elements.namedItem('content');
           if (content.value === data.get('content')) {
             content.value = '';

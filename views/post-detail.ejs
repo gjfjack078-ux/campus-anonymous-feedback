@@ -168,7 +168,7 @@
   <section class="card reveal">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-    <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-inline-action="comment">
+    <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-inline-action="comment" novalidate>
       <%- include('partials/publish-identity') %>
       <label for="commentContent">内容（不超过 300 字）</label>
       <textarea id="commentContent" name="content" maxlength="300" data-max="300" rows="3" required placeholder="想说什么？不超过 300 字"><%= commentValues.content %></textarea>
