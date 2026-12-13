@@ -10,6 +10,7 @@ const fs = require('fs');
 const os = require('node:os');
 const { randomUUID } = require('node:crypto');
 const db = require('./db/database');
+const recommendTopics = require('./lib/topic-recommendations');
 const { requireStudent, requireAdmin, requireSuper, requirePasswordChanged } = require('./middleware/auth');
 
 const app = express();
@@ -1002,7 +1003,7 @@ app.get('/student/topics/updates', requireStudent, requirePasswordChanged, (req,
   res.set('Cache-Control', 'no-store');
   res.json({ topics: followStats(req.session.user.id) });
 });
-app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) => {
+function topicDirectory() {
   const hot = hotTopics(30, 200);
   const countMap = new Map(hot.map(topic => [topic.name, topic.count]));
   const withCount = names => names.map(name => ({ name, count: countMap.get(name) || 0 }));
@@ -1011,14 +1012,20 @@ app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) =>
   const presetNames = new Set([].concat(studyNames, lifeNames));
   const moreTopics = hot.filter(topic => !presetNames.has(topic.name)).slice(0, 24);
   const visibleNames = new Set([...presetNames, ...moreTopics.map(topic => topic.name)]);
-  const hotTopicsForDirectory = hot.filter(topic => visibleNames.has(topic.name));
+  return {
+    studyTopics: withCount(studyNames),
+    lifeTopics: withCount(lifeNames),
+    hotTopics: hot.filter(topic => visibleNames.has(topic.name))
+  };
+}
+
+app.get('/student/topics', requireStudent, requirePasswordChanged, (req, res) => {
   // 顶部分类标签：全部话题 / 学习 / 生活 / 我的关注（非法值回退全部）
   const TOPIC_GROUPS = ['all', 'study', 'life', 'followed'];
   const activeGroup = TOPIC_GROUPS.includes(req.query.group) ? req.query.group : 'all';
   res.render('topics', {
     user: req.session.user, title: '话题',
-    studyTopics: withCount(studyNames), lifeTopics: withCount(lifeNames),
-    hotTopics: hotTopicsForDirectory, expandedHot: req.query.hot === 'all',
+    ...topicDirectory(), expandedHot: req.query.hot === 'all',
     followedSet: followedTopicNames(req.session.user.id), activeGroup
   });
 });
@@ -1072,7 +1079,11 @@ app.get('/student/posts/new', requireStudent, requirePasswordChanged, (req, res)
 });
 
 // 创建帖子（支持最多 9 张图片）
-app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.array('images', 9), (req, res) => {
+app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.array('images', 9), (req, res, next) => {
+  publishStudentPost(req, res).catch(next);
+});
+
+async function publishStudentPost(req, res) {
   const zone = str(req.body.zone);
   const fromHome = req.body.from === 'home';
   const title = str(req.body.title);
@@ -1111,6 +1122,17 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
     return renderError('内容不能超过 800 字', zone);
   }
 
+  let tags = parseTags(req.body.tags);
+  if (!tags) {
+    const candidates = [...zoneTopics(zone), ...zoneTopics(zone === 'study' ? 'life' : 'study')];
+    const recommendations = await recommendTopics(title, content, candidates);
+    const currentTopics = new Set([...zoneTopics('study'), ...zoneTopics('life')]);
+    tags = recommendations.filter(topic => currentTopics.has(topic)).join(' ');
+    if (draft && !db.prepare('SELECT 1 FROM post_drafts WHERE id=? AND user_id=? AND version=? AND published_post_id IS NULL').get(draft.id, req.session.user.id, draft.version)) {
+      return renderError('草稿已更新或发布，请先打开最新草稿再发布', zone);
+    }
+  }
+
   // 频率限制：距上一条帖子不足冷却时间
   const lastPost = db.prepare('SELECT created_at FROM posts WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(req.session.user.id);
   if (lastPost && secondsSince(lastPost.created_at) < POST_COOLDOWN_SECONDS) {
@@ -1130,7 +1152,6 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   }
 
   const display_name = is_anonymous ? (req.session.user.nickname || '匿名') : req.session.user.realName;
-  const tags = parseTags(req.body.tags);
   // 内容类型白名单；「已解决」状态仅对求助类型生效
   const post_type = POST_TYPES.some(t => t.value === str(req.body.post_type)) ? str(req.body.post_type) : 'discussion';
   const help_status = (post_type === 'help' && str(req.body.help_solved) === '1') ? 'solved' : 'open';
@@ -1149,7 +1170,7 @@ app.post('/student/posts', requireStudent, requirePasswordChanged, imageUpload.a
   db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); cleanupUploadedFiles(req); throw error; }
   res.redirect(postDetailHref(result.lastInsertRowid, fromHome ? '/student' : ''));
-});
+}
 
 function renderStudentPost(req, res, detail, error = null, commentValues = { content: '', anonymous: true }) {
   const source = postListSource(str(req.query.from));

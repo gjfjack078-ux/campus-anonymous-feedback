@@ -41,17 +41,57 @@
     });
     syncPickerStatus();
   }
+  var topicDirectory;
+
+  function loadTopicDirectory() {
+    if (!topicDirectory) {
+      topicDirectory = fetch('/student/topics').then(async function (response) {
+        if (!response.ok) throw new Error('topics unavailable');
+        var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        var sections = doc.querySelectorAll('.topic-panel');
+        if (!sections.length) throw new Error('topics missing');
+        return Array.from(sections, function (panel) {
+          return {
+            title: panel.querySelector('.ts-title').textContent.trim(),
+            topics: Array.from(panel.querySelectorAll('.topic-card, .topic-hot-chip'), function (card) {
+              return {
+                name: card.querySelector('.tc-name').textContent.trim().replace(/^#/, ''),
+                count: card.querySelector('.tc-count').textContent
+              };
+            })
+          };
+        });
+      }).catch(function (error) {
+        topicDirectory = null;
+        throw error;
+      });
+    }
+    return topicDirectory;
+  }
+
+  function toggleTag(name, status) {
+    var selected = selectedTags();
+    var index = selected.indexOf(name);
+    if (index >= 0) selected.splice(index, 1);
+    else {
+      if (selected.length >= 5) { status.textContent = '最多选择 5 个话题，请先取消一个已有话题。'; return; }
+      selected.push(name);
+    }
+    var value = selected.map(function (tag) { return '#' + tag; }).join(' ');
+    if (value.length > tags.maxLength) { status.textContent = '话题总长度超过上限，请减少话题后再选。'; return; }
+    tags.value = value;
+    tags.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  tags.addEventListener('input', syncGallery);
+
   var topicRequest = 0;
   async function renderTopics() {
     var request = ++topicRequest;
     pickerOptions.textContent = '正在打开话题广场…';
     pickerOptions.setAttribute('aria-busy', 'true');
     try {
-      var response = await fetch('/student/topics', { headers: { Accept: 'text/html' } });
-      if (!response.ok) throw new Error('topics unavailable');
-      var doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-      var sections = doc.querySelectorAll('.topic-scope');
-      if (!sections.length) throw new Error('topics missing');
+      var sections = await loadTopicDirectory();
       if (request !== topicRequest) return;
       pickerOptions.replaceChildren();
       sections.forEach(function (source) {
@@ -59,36 +99,23 @@
         section.className = 'card topic-scope';
         var heading = document.createElement('h3');
         heading.className = 'ts-title';
-        heading.textContent = source.querySelector('.ts-title').textContent.trim();
+        heading.textContent = source.title;
         section.appendChild(heading);
         var grid = document.createElement('div');
         grid.className = 'topic-grid';
-        source.querySelectorAll('.topic-card').forEach(function (card) {
-          var name = card.querySelector('.tc-name').textContent.trim().replace(/^#/, '');
+        source.topics.forEach(function (topic) {
+          var name = topic.name;
           var button = document.createElement('button');
           button.type = 'button';
           button.className = 'topic-card picker-topic-card';
           button.dataset.pickerTag = name;
-          [['tc-name', '#' + name], ['tc-count', card.querySelector('.tc-count').textContent], ['picker-choice', '+ 选择']].forEach(function (part) {
+          [['tc-name', '#' + name], ['tc-count', topic.count], ['picker-choice', '+ 选择']].forEach(function (part) {
             var span = document.createElement('span');
             span.className = part[0];
             span.textContent = part[1];
             button.appendChild(span);
           });
-          button.addEventListener('click', function () {
-            var selected = selectedTags();
-            var index = selected.indexOf(name);
-            if (index !== -1) selected.splice(index, 1);
-            else {
-              if (selected.length >= 5) { pickerStatus.textContent = '最多选择 5 个话题，请先取消一个已有话题。'; return; }
-              selected.push(name);
-            }
-            var value = selected.map(function (tag) { return '#' + tag; }).join(' ');
-            if (value.length > tags.maxLength) { pickerStatus.textContent = '话题总长度超过上限，请减少话题后再选。'; return; }
-            tags.value = value;
-            tags.dispatchEvent(new Event('input', { bubbles: true }));
-            syncGallery();
-          });
+          button.addEventListener('click', function () { toggleTag(name, pickerStatus); });
           grid.appendChild(button);
         });
         if (!grid.children.length) grid.textContent = '这个分类暂无话题。';
