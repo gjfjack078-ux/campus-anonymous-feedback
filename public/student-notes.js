@@ -46,6 +46,28 @@
     }));
     if (!reader.open) reader.showModal();
   }
+  const presets = ['学习', '生活', '灵感', '待办'];
+  const tabs = browser.querySelector('.note-tabs');
+  const pinStatus = browser.querySelector('.pin-status');
+  for (const name of presets) {
+    form.querySelector('.note-presets').append(button(name, () => {
+      form.elements.category.value = name;
+    }, 'note-chip'));
+  }
+  async function setPin(note, control) {
+    control.disabled = true;
+    pinStatus.textContent = '';
+    try {
+      const response = await fetch('/student/notes/' + note.id + '/pin', {
+        method: 'POST', body: new URLSearchParams({ pinned: note.pinned ? '0' : '1' })
+      });
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error);
+      await refresh();
+    } catch {
+      pinStatus.textContent = '置顶状态保存失败，请重试。';
+    } finally { control.disabled = false; }
+  }
   function renderList(list, items) {
     list.replaceChildren();
     for (const note of items) {
@@ -53,18 +75,44 @@
       const meta = document.createElement('small');
       meta.textContent = [note.category, note.updated_at].filter(Boolean).join(' · ');
       row.append(meta);
-      list.append(row);
+      if (list === recent) { list.append(row); continue; }
+      const card = document.createElement('div');
+      card.className = 'note-card' + (note.pinned ? ' is-pinned' : '');
+      if (note.title && note.content) {
+        const excerpt = document.createElement('span');
+        excerpt.className = 'note-excerpt';
+        excerpt.hidden = true;
+        excerpt.textContent = note.content;
+        row.insertBefore(excerpt, meta);
+      }
+      const pin = button('', () => setPin(note, pin), 'note-pin');
+      pin.hidden = true;
+      pin.append(document.getElementById('notePin').content.cloneNode(true));
+      pin.title = note.pinned ? '取消置顶' : '置顶';
+      pin.setAttribute('aria-label', pin.title + '：' + (note.title || note.content.slice(0, 16) || '照片记录'));
+      pin.setAttribute('aria-pressed', String(Boolean(note.pinned)));
+      card.append(row, pin);
+      list.append(card);
     }
     if (!items.length) list.textContent = '这里还没有随手记。';
   }
   function filterList() {
+    for (const chip of tabs.children) chip.setAttribute('aria-pressed', String(chip.value === filter.value));
     renderList(browser.querySelector('[data-list]'), notes.filter(note => !filter.value || note.category === filter.value));
   }
   function render() {
     const previous = filter.value;
-    const categories = [...new Set(notes.map(note => note.category).filter(Boolean))];
+    const categories = [...new Set([...presets, ...notes.map(note => note.category).filter(Boolean)])];
     filter.replaceChildren(new Option('全部分类', ''), ...categories.map(name => new Option(name, name)));
     if (categories.includes(previous)) filter.value = previous;
+    tabs.replaceChildren(...['', ...categories].map(name => {
+      const chip = button(name || '全部', () => {
+        filter.value = name;
+        filterList();
+      }, 'note-chip');
+      chip.value = name;
+      return chip;
+    }));
     form.querySelector('datalist').replaceChildren(...categories.map(name => new Option(name, name)));
     renderList(recent, notes.slice(0, 4));
     filterList();
@@ -131,7 +179,8 @@
   };
   reader.querySelector('[data-edit]').onclick = () => edit(selected);
   panel.querySelector('[data-write]').onclick = () => edit(null);
-  panel.querySelector('[data-browse]').onclick = () => { browser.showModal(); refresh(); };
+  browser.querySelector('.sheet-write').onclick = () => edit(null);
+  panel.querySelector('[data-browse]').onclick = () => { browser.showModal(); browser.scrollTop = 0; refresh(); };
   filter.onchange = filterList;
   window.addEventListener('notes-updated', refresh);
   refresh();

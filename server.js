@@ -1690,6 +1690,7 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
       SELECT COUNT(*) AS c FROM comments c JOIN posts p ON p.id = c.post_id
       WHERE c.user_id = ? AND c.deleted_at IS NULL AND c.is_admin_reply = 0 AND p.deleted_at IS NULL
     `).get(uid).c,
+    favorites: db.prepare('SELECT COUNT(*) AS c FROM post_favorites f JOIN posts p ON p.id=f.post_id WHERE f.user_id=? AND p.deleted_at IS NULL').get(uid).c,
     notifications: studentNotificationCount(uid)
   };
   res.render('student-me', { user: req.session.user, title: '我的', counts, nicknameSaved: req.query.nickname === 'saved' });

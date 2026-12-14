@@ -23,18 +23,24 @@ var mobile = [
   ['me', '/student/me', '我的', 'user']
 ];
 %>
-<% if (typeof channelPage !== 'undefined' && channelPage) { %>
+<% if ((typeof channelPage !== 'undefined' && channelPage) || typeof profilePage !== 'undefined') { %>
 <header class="mobile-campus" hidden>
   <div class="mobile-brand">
-    <span><%- icon('leaf',25) %></span>
+    <button type="button" class="drawer-trigger" aria-label="打开侧边栏" aria-haspopup="dialog" aria-controls="campusDrawer" aria-expanded="false">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h13M3 19h18"/></svg>
+    </button>
     <div><strong>校园回响</strong><small>表达与倾听 · 让校园更温暖</small></div>
     <a href="/student/notifications" aria-label="消息通知"><%- icon('bell',22) %><% if (typeof mobileUnread !== 'undefined' && mobileUnread) { %><i class="mobile-dot"></i><% } %></a>
   </div>
+  <% if (typeof profilePage === 'undefined') { %>
   <nav aria-label="帖子分区">
     <% channels.forEach(function(c) { %><a href="<%= c[1] %>" <% if (navActive === c[0]) { %>aria-current="page"<% } %>><%= c[2] %></a><% }) %>
     <a href="/student/search" aria-label="搜索"><%- icon('search',22) %></a>
   </nav>
+  <% } %>
 </header>
+<%- include('mobile-drawer') %>
+<script src="/mobile-drawer.js?v=3" defer></script>
 <% } %>
 <nav class="nav-pills" aria-label="学生端主导航">
   <% nav.forEach(function(item) {

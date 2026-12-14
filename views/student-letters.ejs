@@ -4,6 +4,17 @@
 <div class="container container-wide">
   <%- include('partials/page-hero', { title: '私密信件', note: '在这里查看信件、跟进回复，与管理员继续沟通。', heroIcon: 'envelope', actionHref: '/student/letters/new', actionLabel: '写信', actionIcon: 'pencil' }) %>
 
+  <header hidden class="mail-mobile">
+    <div class="mobile-brand"><span><%- icon('message',25) %></span><div><strong>校园回响</strong><small>私密信件 · 与老师安心沟通</small></div></div>
+    <div class="mail-title"><h1>信件</h1><small><%= letters.length %> 封</small>
+      <a href="/student/letters/new"><%- icon('pencil',17) %> 写信</a>
+    </div>
+    <div class="mail-tabs" role="group" aria-label="筛选信件">
+      <% [['all','全部'],['open','进行中'],['closed','已结束'],['unread','未读']].forEach(([key,label]) => { %>
+        <label><input type="radio" name="mailFilter" value="<%= key %>" <%= key === 'all' ? 'checked' : '' %>><%= label %></label>
+      <% }) %>
+    </div>
+  </header>
   <div class="letters-layout">
     <!-- 左栏：信件列表 -->
     <aside class="letter-list reveal">
@@ -17,11 +28,11 @@
         </div>
       <% } else { %>
         <% letters.forEach(function(l) { %>
-          <a class="letter-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>" data-letter="<%= l.id %>">
+          <a class="letter-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>" data-letter="<%= l.id %>" data-state="<%= l.closed ? 'closed' : 'open' %>">
             <%- avatarHTML(l.admin_display_name, 36) %>
             <div class="lit-body">
               <div class="lit-meta">
-                <span class="lit-name">发给 <%= l.admin_display_name %></span>
+                <span class="lit-name"><span class="mail-prefix">发给 </span><%= l.admin_display_name %></span>
                 <time class="pi-time" data-time="<%= l.last_time || l.created_at %>"><%= l.last_time || l.created_at %></time>
               </div>
               <div class="lit-line">
@@ -30,9 +41,10 @@
               </div>
               <p class="lit-last"><%= l.last_content || '' %></p>
             </div>
-            <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="未读"></span><% } %>
+            <% if (l.unread_count > 0) { %><span class="unread-dot" aria-label="<%= l.unread_count %> 条未读"><span hidden><%= l.unread_count %></span></span><% } %>
           </a>
         <% }) %>
+        <p hidden class="mail-no-match" role="status">没有符合筛选条件的信件</p>
       <% } %>
       </div>
     </aside>

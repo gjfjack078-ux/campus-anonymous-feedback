@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section echo-letter' }) %>
 <%- include('partials/student-nav', { active: 'letters' }) %>
 <%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container">
@@ -32,6 +32,7 @@
       </div>
     </div>
 
+    <div hidden class="mail-privacy"><%- icon('lock',18) %> 私密信件 · 仅写信人与收信人可查看</div>
     <div class="card letter-composer">
       <% if (canReply) { %>
         <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
@@ -40,10 +41,10 @@
           <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="2" required data-ctrl-enter placeholder="输入回复"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
           <div class="letter-composer-actions">
             <details class="letter-attachments">
-              <summary><%- icon('image', 16) %> 添加图片</summary>
+              <summary aria-label="添加图片"><%- icon('image', 16) %> <span>添加图片</span></summary>
               <input id="letterReplyImages" type="file" name="images" aria-label="添加图片，最多 9 张" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
             </details>
-            <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
+            <button type="submit" class="btn btn-primary" aria-label="发送回复"><%- icon('send', 16) %> <span>发送回复</span></button>
           </div>
           <p class="reply-status" role="status" data-reply-status></p>
         </form>

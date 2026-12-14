@@ -77,25 +77,37 @@
   drafts.appendChild(node('h2', '', '帖子草稿箱'));
   var draftList = node('div', 'draft-list');
   var draftCount = node('span', 'widget-count');
-  var all = node('button', 'btn btn-ghost btn-sm', '查看全部草稿'); all.type = 'button';
+  var all = node('button', 'btn btn-ghost btn-sm', '查看全部草稿'); all.type = 'button'; all.dataset.browseDrafts = '';
   drafts.append(draftList, all);
   // 插到「我关注的话题」之后，保持与设计稿一致的右栏默认顺序
   var followedCard = rail.querySelector('#my-followed-topics');
   if (followedCard && followedCard.parentNode === rail) followedCard.after(drafts); else rail.prepend(drafts);
   var notes = document.querySelector('[data-widget="notes"]');
   if (notes) notes.after(drafts);
-  var gallery = node('dialog', 'workspace-dialog'); gallery.setAttribute('aria-label', '草稿箱');
+  var gallery = node('dialog', 'workspace-dialog mobile-sheet'); gallery.id = 'draftGallery'; gallery.setAttribute('aria-label', '草稿箱');
   var galleryList = node('div', 'draft-list'); var done = node('button', 'btn btn-primary', '完成'); done.type = 'button'; done.onclick = function () { gallery.close(); };
-  gallery.append(node('h2', '', '我的草稿'), galleryList, done); document.body.appendChild(gallery); all.onclick = function () { gallery.showModal(); refreshDrafts(); };
+  gallery.append(document.getElementById('draftHeading').content.cloneNode(true), galleryList, done); document.body.appendChild(gallery); all.onclick = function () { gallery.showModal(); gallery.scrollTop = 0; refreshDrafts(); };
   async function refreshDrafts() {
     try {
       var data = await json('/student/drafts', { cache: 'no-store' });
+      gallery.querySelector('.draft-caption b').textContent = data.drafts.length;
       draftCount.textContent = data.drafts.length + ' 份';
+      document.querySelectorAll('[data-drawer-count]').forEach(function (drawerCount) {
+
+        drawerCount.textContent = data.drafts.length;
+        drawerCount.hidden = !data.drafts.length;
+      });
       [draftList, galleryList].forEach(function (list, index) {
         list.replaceChildren();
         (index ? data.drafts : data.drafts.slice(0, 4)).forEach(function (draft) {
           var a = node('a', 'draft-link'); a.href = '/student/posts/new?draft=' + draft.id;
-          a.append(node('b', '', draft.title || draft.content.slice(0, 24) || '图片草稿'), node('small', '', draft.updated_at)); list.appendChild(a);
+          a.append(node('b', '', draft.title || draft.content.slice(0, 24) || '图片草稿'), node('small', '', draft.updated_at));
+          if (index) {
+            var zone = node('span', 'draft-zone', draft.zone === 'life' ? '生活区' : '学习区');
+            zone.hidden = true;
+            a.prepend(zone);
+          }
+          list.appendChild(a);
           if (index) {
             var move = node('button', 'btn btn-ghost btn-sm', '移到随手记');
             move.type = 'button';
@@ -113,7 +125,10 @@
         });
         if (!data.drafts.length) list.appendChild(node('p', 'field-hint', '发帖时保存的草稿会出现在这里。'));
       });
-    } catch (error) { draftList.textContent = '草稿暂时无法加载，点击查看全部草稿重试。'; }
+    } catch (error) {
+      draftList.textContent = '草稿暂时无法加载，点击查看全部草稿重试。';
+      galleryList.textContent = '草稿暂时无法加载，请重新打开草稿箱。';
+    }
   }
   window.addEventListener('drafts-updated', refreshDrafts);
   refreshDrafts();
@@ -170,5 +185,18 @@
     controls.forEach(function (apply) { apply(); });
   }).catch(function (error) { console.warn('侧栏设置读取失败，沿用默认顺序：', error && error.message); status.textContent = '侧栏设置读取失败，修改后可重试保存。'; }).finally(function () {
     widgets.forEach(function (c) { c.querySelectorAll('.widget-toolbar button').forEach(function (b) { b.disabled = false; }); });
+    function revealWidget() {
+      if (!['#widget-following', '#widget-announcements'].includes(location.hash)) return;
+      var target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      target.hidden = false;
+      var toggle = target.parentElement.querySelector('.widget-toggle');
+      toggle.setAttribute('aria-expanded', 'true');
+      settings.collapsed[target.parentElement.dataset.widget] = false;
+      toggle.focus({ preventScroll: true });
+      toggle.scrollIntoView({ block: 'start' });
+    }
+    revealWidget();
+    window.addEventListener('hashchange', revealWidget);
   });
 })();

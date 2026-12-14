@@ -2,12 +2,16 @@
   <h2 id="letterHistoryTitle">对话记录（<%= messages.length %> 条）</h2>
   <div class="msg-scroll" role="region" aria-labelledby="letterHistoryTitle" tabindex="0">
     <div class="letter-conv" id="letterConv">
-      <% let previousSender;
+      <% let previousSender, previousDay;
          messages.forEach(message => {
+           const day = message.created_at.slice(0, 10);
+           const newDay = day !== previousDay;
+           previousDay = day;
            const ownMessage = message.sender_type === viewer;
            const sameSender = previousSender === message.sender_type;
            previousSender = message.sender_type;
       %>
+        <% if (viewer === 'student' && newDay) { %><div hidden class="mail-day"><%= day %></div><% } %>
         <div class="msg-row <%= ownMessage ? 'mine' : 'theirs' %><%= sameSender ? ' grp' : '' %>">
           <% if (sameSender) { %><span class="msg-avatar-ph"></span>
           <% } else { %><%- avatarHTML(message.display_name, 30) %><% } %>
@@ -19,7 +23,7 @@
                 <% message.images.forEach(image => { %><img src="<%= image %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox><% }) %>
               </div>
             <% } %>
-            <time datetime="<%= message.created_at.replace(' ', 'T') %>"><%= message.created_at.slice(0, 16) %></time>
+            <time datetime="<%= message.created_at.replace(' ', 'T') %>"><span class="mail-date"><%= day %> </span><%= message.created_at.slice(11, 16) %></time>
           </div>
         </div>
       <% }); %>

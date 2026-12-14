@@ -29,6 +29,9 @@ function migrate(db) {
   // 执行建表语句（IF NOT EXISTS，可重复执行）
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   db.exec(schema);
+  if (!db.prepare('PRAGMA table_info(student_notes)').all().some(column => column.name === 'pinned')) {
+    db.exec('ALTER TABLE student_notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
+  }
   for (const [table, column, fallback] of [['students','personal_avatar','initial'], ['students','anonymous_avatar','planet'], ['posts','avatar_key','initial'], ['comments','avatar_key','initial']]) {
     if (!db.prepare('PRAGMA table_info(' + table + ')').all().some(item => item.name === column)) {
       db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + column + " TEXT NOT NULL DEFAULT '" + fallback + "'");

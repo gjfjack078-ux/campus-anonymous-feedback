@@ -6,9 +6,21 @@
     <button type="button" class="btn btn-ghost btn-sm" data-browse>查看全部随手记</button>
   </section>
 </template>
-<dialog id="noteBrowser" class="workspace-dialog" aria-labelledby="noteBrowserTitle">
+<template id="draftHeading">
+  <h2>我的草稿箱</h2>
+  <div class="sheet-intro" hidden>保存未发布的帖子，随时继续编辑</div>
+  <div class="draft-caption" hidden><span><%- icon('message',18) %> 帖子草稿 <b></b></span>最近更新在前</div>
+</template>
+<template id="notePin">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6-2 2-2-1-4 5v4l-8-8h4l5-4-1-2zM9 15l-6 6"/></svg>
+</template>
+<dialog id="noteBrowser" class="workspace-dialog mobile-sheet" aria-labelledby="noteBrowserTitle">
   <h2 id="noteBrowserTitle">我的随手记</h2>
+  <div class="sheet-intro" hidden>随手记录灵感、待办、想法与备忘</div>
+  <button type="button" hidden class="btn btn-primary sheet-write"><%- icon('plus',18) %> 新建随手记</button>
   <label>私人分类 <select data-filter></select></label>
+  <div class="note-tabs" hidden role="group" aria-label="筛选随手记分类"></div>
+  <p role="status" class="pin-status"></p>
   <div class="draft-list" data-list></div>
   <button type="button" class="btn btn-ghost" data-close>完成</button>
 </dialog>
@@ -25,6 +37,7 @@
   <form>
     <label>标题（可选）<input name="title" maxlength="40"></label>
     <label>私人分类（可选）<input name="category" maxlength="20" list="noteCategories" placeholder="例如：学习灵感"><datalist id="noteCategories"></datalist></label>
+    <div class="note-presets" hidden role="group" aria-label="快速填写分类"></div>
     <label>正文<textarea name="content" rows="5" maxlength="800"></textarea></label>
     <div class="note-images" data-existing></div>
     <label>添加照片<input type="file" name="images" multiple accept="image/png,image/jpeg,image/webp,image/gif" data-preview></label>

@@ -5,6 +5,10 @@
     var section = document.getElementById('avatarSettings');
     var summaryStatus = section.querySelector('[data-avatar-summary-status]');
     var saved = new URLSearchParams(location.search).get('avatar') === 'saved';
+    if (saved) {
+      var feedback = document.querySelector('.profile-save-feedback');
+      if (feedback) feedback.textContent = '头像已保存';
+    }
     if (saved) summaryStatus.textContent = '头像已保存';
     section.addEventListener('toggle', function () { summaryStatus.textContent = section.open ? '点击收起设置' : saved ? '头像已保存' : '点击展开设置'; });
     function openFromLink() { if (location.hash === '#avatarSettings') section.open = true; }
