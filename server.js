@@ -1669,6 +1669,18 @@ app.post('/student/notifications/read', requireStudent, requirePasswordChanged, 
   res.redirect(303, '/student/notifications');
 });
 
+// 标记单条通知已读（点击通知项进入详情时由前端 fire-and-forget 调用）
+app.post('/student/notifications/read-one', requireStudent, requirePasswordChanged, (req, res) => {
+  const kind = req.body.kind;
+  const eventId = parseInt(req.body.event_id, 10);
+  if (['like', 'reply', 'letter'].indexOf(kind) === -1 || !Number.isInteger(eventId)) {
+    return res.status(400).json({ ok: false });
+  }
+  db.prepare('INSERT OR IGNORE INTO student_notification_reads (student_id, kind, event_id) VALUES (?, ?, ?)')
+    .run(req.session.user.id, kind, eventId);
+  res.json({ ok: true });
+});
+
 // 学生「我的」汇总页
 app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
   const uid = req.session.user.id;

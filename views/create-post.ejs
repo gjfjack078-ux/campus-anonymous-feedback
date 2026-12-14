@@ -16,11 +16,13 @@
       <input type="hidden" name="draft_version" value="<%= savedDraft ? savedDraft.version : '' %>">
       <input type="hidden" name="draft_images" value="<%= savedDraft ? savedDraft.images : '[]' %>">
       <div class="post-fields">
-      <label for="postImages">添加图片（可选，最多 9 张）</label>
-      <div class="compose-upload" id="composeDropzone">
-        <div data-saved-draft-images></div>
-        <label class="compose-upload-trigger" for="postImages"><%- icon('image', 26) %><b>点击或拖拽图片到此处上传</b><span>支持 PNG、JPG、GIF 和 WebP，单张最大 5 MB</span></label>
-        <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+      <div class="post-images-row">
+        <label for="postImages">添加图片</label>
+        <div class="compose-upload" id="composeDropzone">
+          <div data-saved-draft-images></div>
+          <label class="compose-upload-trigger" for="postImages" title="添加图片（可选，最多 9 张，支持 PNG、JPG、GIF、WebP）"><%- icon('plus', 22) %></label>
+          <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
+        </div>
       </div>
       <label for="postTitle">标题（可选）</label>
       <div class="post-title-box">

@@ -302,11 +302,3 @@ CREATE TABLE IF NOT EXISTS student_notes (
   updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_student_notes_owner ON student_notes(user_id, updated_at);
-
--- 本地展示数据的内部索引，不在页面显示；用于幂等生成和清理演示场景。
-CREATE TABLE IF NOT EXISTS demo_records (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  entity_type TEXT NOT NULL,
-  entity_id INTEGER NOT NULL,
-  UNIQUE(entity_type, entity_id)
-);

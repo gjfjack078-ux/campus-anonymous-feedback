@@ -1889,9 +1889,6 @@ button, .btn { position: relative; overflow: hidden; }
   pointer-events: none;
 }
 
-/* ---- 12. 首页背景微粒画布 ---- */
-.home-particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-
 /* ---- 13. chip 筛选：指示条平滑滑动 ---- */
 .chip-row.has-slider { position: relative; }
 .chip-row.has-slider .chip { position: relative; z-index: 1; }

@@ -263,6 +263,14 @@
     });
   });
 
+  // 点击单条未读通知时，后台标记该条已读（不阻塞跳转，keepalive 保证请求发出）
+  document.querySelectorAll('[data-notify-kind]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var body = new URLSearchParams({ kind: link.dataset.notifyKind, event_id: link.dataset.notifyId });
+      fetch('/student/notifications/read-one', { method: 'POST', body: body, keepalive: true }).catch(function () {});
+    });
+  });
+
   document.querySelectorAll('[data-identity-status]').forEach(function (notice) {
     var toggle = notice.closest('.switch-row').querySelector('input[type="checkbox"]');
     function syncIdentity() {

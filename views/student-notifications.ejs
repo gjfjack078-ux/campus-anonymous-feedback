@@ -27,7 +27,7 @@
           : '/student/posts/' + item.target_id + (item.kind === 'reply' ? '#comments' : '');
       %>
         <li>
-          <a class="mc-item notification-item" href="<%= href %>">
+          <a class="mc-item notification-item" href="<%= href %>"<% if (item.unread) { %> data-notify-kind="<%= item.kind %>" data-notify-id="<%= item.event_id %>"<% } %>>
             <%- icon(label[0], 18) %>
             <span class="notification-copy">
               <strong><%= label[1] %></strong>
