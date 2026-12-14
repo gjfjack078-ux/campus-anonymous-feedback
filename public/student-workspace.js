@@ -86,7 +86,7 @@
   if (notes) notes.after(drafts);
   var gallery = node('dialog', 'workspace-dialog mobile-sheet'); gallery.id = 'draftGallery'; gallery.setAttribute('aria-label', '草稿箱');
   var galleryList = node('div', 'draft-list'); var done = node('button', 'btn btn-primary', '完成'); done.type = 'button'; done.onclick = function () { gallery.close(); };
-  gallery.append(document.getElementById('draftHeading').content.cloneNode(true), galleryList, done); document.body.appendChild(gallery); all.onclick = function () { gallery.showModal(); gallery.scrollTop = 0; refreshDrafts(); };
+  gallery.append(document.getElementById('draftHeading').content.cloneNode(true), galleryList, done); document.body.appendChild(gallery); all.onclick = function () { gallery.showModal(); gallery.scrollTop = 0; galleryList.scrollTop = 0; refreshDrafts(); };
   async function refreshDrafts() {
     try {
       var data = await json('/student/drafts', { cache: 'no-store' });

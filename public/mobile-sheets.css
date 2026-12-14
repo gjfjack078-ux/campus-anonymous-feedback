@@ -34,8 +34,41 @@ dialog.mobile-sheet::backdrop { background:#102a2a69; backdrop-filter:none; }
   background:radial-gradient(circle at 75% 42px,#ffdd8655,transparent 52px),
     radial-gradient(ellipse 95% 175px at 94% 0,#41ccac52,transparent),
     linear-gradient(165deg,#48cfc221,transparent 58%),var(--bg);
-  min-height:min(64dvh,520px);
+  /* 让浏览器从视口两端定位，避免长列表和地址栏变化将弹层推到屏幕外。 */
+  position:fixed;
+  top:0; right:0; bottom:0; left:0;
+  margin:auto 0 0;
+  height:84vh;
+  height:84dvh;
+  min-height:0;
+  max-height:100%;
+  overflow:hidden;
+  box-sizing:border-box;
   padding-inline:clamp(12px,4vw,24px);
+}
+#draftGallery[open], #noteBrowser[open] {
+  display:flex;
+  flex-direction:column;
+  animation:none;
+}
+:is(#draftGallery,#noteBrowser) > :not(.draft-list),
+:is(#draftGallery,#noteBrowser)::before { flex:none; }
+:is(#draftGallery,#noteBrowser) > .draft-list {
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  align-content:start;
+  margin-bottom:0;
+  padding-bottom:8px;
+}
+#noteBrowser .note-card { flex:none; }
+@media (max-height:560px) {
+  #draftGallery, #noteBrowser { height:94vh; height:94dvh; padding-bottom:8px; }
+  :is(#draftGallery,#noteBrowser) .sheet-intro { display:none !important; }
+  :is(#draftGallery,#noteBrowser) > h2 { margin:0 40px 8px 0; font-size:19px; }
+  :is(#draftGallery,#noteBrowser)::before { margin-bottom:6px; }
+  dialog#noteBrowser .sheet-write { min-height:36px; margin-bottom:4px; }
 }
 .mobile-sheet > h2 { margin:8px 40px 2px 4px; font-size:24px; letter-spacing:.03em; }
 .mobile-sheet .sheet-intro { display:block !important; margin:0 0 19px 4px; color:var(--text-muted); font-size:13px; }

@@ -180,7 +180,7 @@
   reader.querySelector('[data-edit]').onclick = () => edit(selected);
   panel.querySelector('[data-write]').onclick = () => edit(null);
   browser.querySelector('.sheet-write').onclick = () => edit(null);
-  panel.querySelector('[data-browse]').onclick = () => { browser.showModal(); browser.scrollTop = 0; refresh(); };
+  panel.querySelector('[data-browse]').onclick = () => { browser.showModal(); browser.scrollTop = 0; browser.querySelector('[data-list]').scrollTop = 0; refresh(); };
   filter.onchange = filterList;
   window.addEventListener('notes-updated', refresh);
   refresh();
