@@ -1,5 +1,5 @@
 <%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
-<%- include('partials/student-nav', { active: 'featured' }) %>
+<%- include('partials/student-nav', { channelPage: true, active: 'featured' }) %>
 <%- include('partials/student-shell-start', { active: 'featured' }) %>
 <div class="container">
   <%- include('partials/page-hero', { title: '精选专区', note: '同学们公认的优质内容，共 ' + featured.length + ' 篇。', heroIcon: 'star' }) %>

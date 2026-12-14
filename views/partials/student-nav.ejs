@@ -11,15 +11,31 @@ var nav = [
   ['votes', '/student/votes', '投票'],
   ['me', '/student/me', '我的']
 ];
+var channels = [
+  ['home', '/student', '最新帖子'], ['study', '/student/zone/study', '学习区'],
+  ['life', '/student/zone/life', '生活区'], ['featured', '/student/featured', '精选']
+];
 var mobile = [
   ['home', '/student', '首页', 'home'],
-  ['zone', '/student/zone/study', '交流', 'message'],
-  ['search', '/student/search', '搜索', 'search'],
-  ['compose', '/student/posts/new', '发帖', 'plus'],
-  ['letters', '/student/letters', '私密信件', 'envelope'],
+  ['letters', '/student/letters', '信件', 'envelope'],
+  ['compose', '/student/posts/new' + (navActive === 'home' ? '?zone=study&from=home' : navActive === 'life' ? '?zone=life' : ''), '发帖', 'plus'],
+  ['votes', '/student/votes', '投票', 'vote'],
   ['me', '/student/me', '我的', 'user']
 ];
 %>
+<% if (typeof channelPage !== 'undefined' && channelPage) { %>
+<header class="mobile-campus" hidden>
+  <div class="mobile-brand">
+    <span><%- icon('leaf',25) %></span>
+    <div><strong>校园回响</strong><small>表达与倾听 · 让校园更温暖</small></div>
+    <a href="/student/notifications" aria-label="消息通知"><%- icon('bell',22) %><% if (typeof mobileUnread !== 'undefined' && mobileUnread) { %><i class="mobile-dot"></i><% } %></a>
+  </div>
+  <nav aria-label="帖子分区">
+    <% channels.forEach(function(c) { %><a href="<%= c[1] %>" <% if (navActive === c[0]) { %>aria-current="page"<% } %>><%= c[2] %></a><% }) %>
+    <a href="/student/search" aria-label="搜索"><%- icon('search',22) %></a>
+  </nav>
+</header>
+<% } %>
 <nav class="nav-pills" aria-label="学生端主导航">
   <% nav.forEach(function(item) {
     var on = item[0] === navActive || (item[0] === 'zone' && isZone);
@@ -29,10 +45,10 @@ var mobile = [
 </nav>
 <nav class="bottom-nav" aria-label="移动端主导航">
   <% mobile.forEach(function(item) {
-    var on = item[0] === navActive || (item[0] === 'zone' && browse) || (item[0] === 'me' && navActive === 'favorites');
+    var on = item[0] === navActive || (item[0] === 'home' && (browse || navActive === 'search')) || (item[0] === 'me' && navActive === 'favorites');
   %>
     <a href="<%= item[1] %>" class="<%= item[0] === 'compose' ? 'bn-compose' : 'bn-item' %><%= on ? ' on' : '' %>"<% if (on) { %> aria-current="page"<% } %>>
-      <%- icon(item[3], 21) %><span><%= item[2] %></span>
+      <%- icon(item[3], 21) %><% if (item[0] === 'letters' && (typeof unreadLetters !== 'undefined' ? unreadLetters : unreadLetterCount(user.id))) { %><i class="mobile-dot"></i><% } %><span><%= item[2] %></span>
     </a>
   <% }) %>
 </nav>

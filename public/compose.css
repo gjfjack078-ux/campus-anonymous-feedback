@@ -1,0 +1,70 @@
+/* Shared by new posts, draft editing and validation errors. */
+.echo-compose .post-sheet { padding: clamp(12px, 1.3vw, 20px); border-radius: 22px; }
+.echo-compose .post-heading { display: flex; align-items: center; gap: 12px 26px; flex-wrap: wrap; margin: 0 12px 16px; }
+.echo-compose .post-heading h1 { margin: 0; font-size: clamp(26px, 2.5vw, 36px); line-height: 1.3; }
+.echo-compose #composeTip { flex: 1 1 260px; margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+.echo-compose .post-fields {
+  container-type: inline-size;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 14px clamp(12px, 1.4vw, 22px);
+}
+.echo-compose .post-fields > label, .echo-compose .compose-fieldset legend, .echo-compose #kindLabel {
+  display: block; color: var(--text); font-size: 16px; font-weight: 600; margin: 14px 0 7px;
+}
+.echo-compose .post-fields > label:first-child { margin-top: 0; }
+.echo-compose .post-fields em { font-style: normal; color: var(--danger); }
+.echo-compose .compose-upload { padding: 8px; border-radius: 12px; }
+.echo-compose .compose-upload-trigger { min-height: 100px; gap: 6px; }
+.echo-compose .compose-upload-trigger b { font-size: 16px; }
+.echo-compose .compose-upload-trigger > span { font-size: 13px; }
+.echo-compose .preview-grid:empty, .echo-compose .upload-status:empty { display: none; }
+.echo-compose .post-title-box { position: relative; }
+.echo-compose #composeTitleCount {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; color: var(--text-muted); pointer-events: none;
+}
+.echo-compose #composeForm :is(#postTitle, #postContent, #postTags) {
+  width: 100%; min-width: 0; font-size: 15px; padding: 8px 13px; margin: 0; border-radius: 10px;
+}
+.echo-compose #composeForm #postTitle { padding-right: 78px; }
+.echo-compose #composeForm #postContent { display: block; min-height: 106px; line-height: 1.55; resize: vertical; }
+.echo-compose .post-kind, .echo-compose .post-topic-entry {
+  display: grid; align-items: center; gap: 14px; grid-template-columns: minmax(0,1fr) auto;
+}
+.echo-compose .post-kind {
+  grid-template-columns: auto minmax(0,1fr); gap: 6%;
+  border-block: 1px solid var(--border); padding: 10px 0; margin-top: 6px;
+}
+.echo-compose #kindLabel { margin: 0; }
+.echo-compose .compose-types .radio { flex: 1 1 104px; max-width: 150px; justify-content: center; font-size: 15px; padding: 8px; }
+.echo-compose .compose-types .compose-selected { margin: 0; }
+.echo-compose #openTopicPicker { margin: 0; min-height: 38px; white-space: nowrap; }
+.echo-compose #zoneTopics { margin: 8px 0 0; gap: 6px; }
+.echo-compose #zoneTopics .topic-chip { min-height: 30px; padding: 4px 10px; border-radius: 14px; }
+.echo-compose .compose-fieldset { margin: 12px 0 0; }
+.echo-compose .compose-fieldset legend { width: 100%; padding-top: 10px; border-top: 1px solid var(--border); }
+.echo-compose .compose-zones .radio { padding: 10px 14px; border-radius: 12px; }
+.echo-compose .compose-zones b { font-size: 16px; }
+.echo-compose .compose-publish-bar { display: grid; grid-template-columns: auto 1fr; gap: 16px; margin-top: 16px; padding-top: 12px; }
+.echo-compose .publish-identity-preview { padding: 0; width: auto; border: 0; gap: 6px; }
+.echo-compose .publish-identity-preview a { font-size: 11px; }
+.echo-compose .compose-publish-bar .switch-row { flex-direction: row-reverse; justify-content: space-between; }
+.echo-compose .compose-publish-bar .switch-note b { font-size: 16px; }
+.echo-compose #composeForm .post-actions { display: grid; grid-template-columns: 36fr 64fr; gap: 18px; margin: 20px 4px 0; }
+.echo-compose .post-actions .btn {
+  display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+  margin: 0; min-height: 50px; border-radius: 28px; font-size: 17px; font-weight: 600;
+}
+.echo-compose .post-actions .compose-submit { font-size: 19px; }
+.echo-compose .compose-footer-note { margin-top: 5px; }
+@container (max-width: 540px) {
+  .echo-compose .post-kind, .echo-compose .compose-publish-bar { grid-template-columns: 1fr; gap: 10px; }
+  .echo-compose .compose-zones { grid-template-columns: 1fr; }
+  .echo-compose .compose-types .radio { font-size: 14px; flex-basis: 86px; }
+}
+/* The drop target already includes the shared uploader's format hint. */
+.echo-compose #composeDropzone .hint-upload { display: none; }
+.echo-compose #composeDropzone .compose-upload-trigger { padding: 0; min-height: 100px; }
+.echo-compose .compose-fieldset legend { margin: 0 0 7px; }
+.echo-compose .post-fields > label { line-height: 1.4; margin-block: 12px 6px; }
+.echo-compose .post-actions .btn { min-width: 0; padding-inline: 8px; }

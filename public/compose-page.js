@@ -14,7 +14,10 @@
   };
   function syncTip() {
     var selected = form.querySelector('[name="post_type"]:checked');
-    tip.textContent = tips[selected ? selected.value : 'discussion'] || tips.discussion;
+    var zone = form.querySelector('[name="zone"]:checked');
+    tip.textContent = selected && selected.value !== 'discussion' ? tips[selected.value] || tips.discussion
+      : zone && zone.value === 'life' ? '分享校园日常、生活经验和身边的新鲜事。'
+      : '分享学习经验、课程问题、考试资料等，互相帮助，共同进步。';
   }
   form.addEventListener('change', function (event) {
     if (event.target.name === 'zone' || event.target.name === 'post_type') syncTip();

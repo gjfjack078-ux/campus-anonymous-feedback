@@ -5,7 +5,7 @@
 // 3. 热门话题 / 浏览话题（railTopics，无热门时展示预设 starterTopics）
 // （随手记与草稿箱由 student-workspace.js 动态插到「我关注的话题」之后）
 %>
-<aside class="ig-right" aria-label="话题与公告">
+<aside id="mobile-tools" class="ig-right" aria-label="话题与公告">
   <%- include('followed-topics') %>
   <% if ((typeof railAnnouncements !== 'undefined') && railAnnouncements.length) { %>
     <div class="home-desktop-ann">

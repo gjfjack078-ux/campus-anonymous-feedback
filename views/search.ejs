@@ -2,6 +2,7 @@
 <%- include('partials/student-nav', { active: 'search' }) %>
 <%- include('partials/student-shell-start', { active: 'search' }) %>
 <div class="container">
+  <a hidden class="mobile-entry" href="/student/topics"><%- icon('hash',20) %> 话题广场 <%- icon('chevron-right',16) %></a>
   <%- include('partials/page-hero', { title: '搜索帖子', note: '输入关键词，配合下方筛选，快速找到想看的帖子。', heroIcon: 'search' }) %>
 
   <form class="search-inline reveal" method="GET" action="/student/search">

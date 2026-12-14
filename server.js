@@ -449,6 +449,9 @@ app.use((req, res, next) => {
   res.locals.sidebarTopics = req.session.user && req.session.user.type === 'student' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates' ? followStats(req.session.user.id) : [];
   // 右侧栏统一数据（所有学生页与首页同款四块：我关注的话题 / 校园公告 / 热门话题 / 推荐关注话题）
   if (req.session.user && req.session.user.type === 'student' && req.method === 'GET' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates') {
+    if (['/student', '/student/zone/study', '/student/zone/life', '/student/featured'].includes(req.path)) {
+      res.locals.mobileUnread = studentNotificationCount(req.session.user.id);
+    }
     loadStudentRail(res);
   }
   next();
@@ -710,13 +713,18 @@ app.post('/change-nickname', requireStudent, (req, res) => {
 });
 
 // ===== 学生端 - 首页与交流区 =====
-function studentNavigation(userId) {
-  const unread = db.prepare(`
+function unreadLetterCount(userId) {
+  return db.prepare(`
     SELECT COUNT(*) AS c FROM letter_messages m
     JOIN letters l ON l.id = m.letter_id
     WHERE l.sender_user_id = ? AND l.deleted_by_student = 0
       AND m.sender_type = 'admin' AND m.is_read = 0
   `).get(userId).c;
+}
+app.locals.unreadLetterCount = unreadLetterCount;
+
+function studentNavigation(userId) {
+  const unread = unreadLetterCount(userId);
   const activeVotes = db.prepare('SELECT title, start_time, end_time FROM votes ORDER BY end_time, id').all()
     .filter(vote => voteStatus(vote) === 'active');
   return { unread, activeVotes: activeVotes.length, homeVote: activeVotes[0] };

@@ -24,6 +24,7 @@
       <a class="ms-item" href="/student/me/posts"><span class="ms-num"><%= counts.posts %></span><span class="ms-label">我的帖子</span></a>
       <a class="ms-item" href="/student/me/comments"><span class="ms-num"><%= counts.comments %></span><span class="ms-label">我的评论</span></a>
     </div>
+    <a hidden class="mobile-entry mc-item" href="/student/favorites"><%- icon('bookmark',18) %> 我的收藏 <%- icon('chevron-right',16) %></a>
     <a class="mc-item me-notifications" href="/student/notifications">
       <%- icon('bell', 18) %><span class="mc-content">消息通知</span>
       <% if (counts.notifications) { %><span class="chip chip-on"><%= counts.notifications %> 条未读</span><% } %>
@@ -31,6 +32,7 @@
     </a>
   </section>
 
+  <a hidden class="mobile-entry" href="#mobile-tools">关注话题、草稿箱、随手记与公告 <%- icon('chevron-down',16) %></a>
   <%- include('partials/avatar-settings') %>
 </div>
 <%- include('partials/student-shell-end', { section: 'me', guideTitle: '常用入口', guideText: '收藏喜欢的帖子，也可以通过私密信件向管理员反馈。', guideHref: '/student/favorites', guideLink: '查看收藏' }) %>

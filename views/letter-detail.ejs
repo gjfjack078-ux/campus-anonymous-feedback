@@ -40,7 +40,7 @@
           <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="2" required data-ctrl-enter placeholder="输入回复"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
           <div class="letter-composer-actions">
             <details class="letter-attachments">
-              <summary>添加图片</summary>
+              <summary><%- icon('image', 16) %> 添加图片</summary>
               <input id="letterReplyImages" type="file" name="images" aria-label="添加图片，最多 9 张" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
             </details>
             <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送回复</button>
