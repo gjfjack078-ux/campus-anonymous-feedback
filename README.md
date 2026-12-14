@@ -123,6 +123,6 @@ Remove-Item Env:DATABASE_URL, Env:ADMIN_INITIAL_PASSWORD, Env:STUDENT_INITIAL_PA
 | `server.js`、`middleware/`、`lib/`、`db/*.js`、`db/schema.sql` | 应用逻辑、数据库结构、云端存储 |
 | `views/`、`public/` | 页面模板和静态资源 |
 | `package.json`、`package-lock.json`、`.node-version` | 可重复安装的依赖和 Node.js 版本 |
-| `scripts/` | 本机启停、备份、恢复、展示数据和云端导入脚本 |
+| `scripts/` | 本机启停、备份、恢复出厂、登录页测试、云端导入和腾讯云部署脚本 |
 
 GitHub 只需要提交上述代码和配置、`.gitignore`、`README.md`。本机数据库、用户上传、信件附件、`.env`、`node_modules/` 和备份留在本机。本机备份时先关闭网站，再运行 `scripts\备份数据.bat`。图片和附件需另外复制 `public/uploads/` 和 `db/letter-attachments/`。

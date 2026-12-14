@@ -104,7 +104,7 @@
 | [lib/student-personalization.js](lib/student-personalization.js)、[lib/avatars.js](lib/avatars.js) | 草稿／便笺／侧栏路由、头像键和 SVG 映射 |
 | [db/cloud-storage.js](db/cloud-storage.js)、[scripts/import-cloud.js](scripts/import-cloud.js) | 可选云持久化分支。远端 PostgreSQL 的 `campus_state` 存压缩 SQLite 快照、修订号，`campus_images` 存图片二进制。进程内队列和远端事务锁协调，启动恢复快照。此轮未接真实远端 |
 | [scripts/tencent/](scripts/tencent/) | Git 已提交版本打归档，经 SSH 上传、校验、安装锁定依赖、发布前备份、本机健康探测及失败切回旧代码。线上 SSH、Nginx、证书和定时器未在本阶段运行或检查 |
-| [scripts/](scripts/) | Windows 启停状态和备份脚本。恢复出厂、演示数据生成及清理、话题演示写库脚本。离线预览生成器在项目根写单文件 HTML，预览依赖模拟数据和浏览器状态，不能作为线上功能证据 |
+| [scripts/](scripts/) | Windows 启停、状态查询、备份、恢复出厂和登录页粒子效果测试。离线预览和展示数据脚本已移除。 |
 
 | SQLite 关系 | 持久化模型及注意点 |
 | --- | --- |
@@ -116,7 +116,7 @@
 | `votes`、`vote_records` | 议题与学生投票记录，`UNIQUE(vote_id,user_id)`。展示聚合不代表数据库删除个人关联 |
 | `reports`、`student_notification_reads` | 举报多态目标地址由代码解释。通知已读按用户、类型、事件关联并去重 |
 | `student_preferences`、`post_drafts`、`student_notes` | 偏好及附件数组使用 JSON 文本，草稿／便笺版本号用于并发检查。草稿发布使用帖子 ID 标记 |
-| `demo_records` | 展示数据脚本记录实体类型和 ID，便于后续清理。不等同正式业务状态 |
+| `demo_records` | 旧版展示数据索引。保留表结构及已有记录，相关脚本已移除 |
 
 ## 8. 问题、部分实现与未确认项
 
@@ -166,7 +166,7 @@ B 编号关联本次实际检查。文件路径来自临时审计目录，截图
 
 [检查结果 JSON](<C:/Users/hp/AppData/Local/Temp/campus-audit-77481315065c477097fcd268d241a612/results.json>) · [补充检查 JSON](<C:/Users/hp/AppData/Local/Temp/campus-audit-77481315065c477097fcd268d241a612/results-followup.json>) · [截图总览](<C:/Users/hp/AppData/Local/Temp/campus-audit-77481315065c477097fcd268d241a612/overview-contact.png>) · [服务器错误日志](<C:/Users/hp/AppData/Local/Temp/campus-audit-77481315065c477097fcd268d241a612/server-errors.log>)。临时目录清理后这些链接可能失效。
 
-额外验证：`node --test scripts/test-login-particles.js` 5 项通过，覆盖粒子缓存、可见性切换、静止属性更新、减少动态效果和帧率一致性。离线预览在临时目录生成成功，大小 1,206,352 字节，未把离线交互等同线上交互。
+额外验证：`node --test scripts/test-login-particles.js` 5 项通过，覆盖粒子缓存、可见性切换、静止属性更新、减少动态效果和帧率一致性。
 
 ### 实际页面探测清单
 
