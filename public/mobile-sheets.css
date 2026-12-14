@@ -1,7 +1,7 @@
 /* 学生端手机弹层，沿用主题变量与原有列表。 */
 html:has(.mobile-sheet[open]) { overflow:hidden; }
 dialog.mobile-sheet {
-  inset:auto 0 0; width:100%; max-width:none; max-height:86dvh; margin:0;
+  width:100%; max-width:none;
   padding:10px 16px calc(22px + env(safe-area-inset-bottom)); border-radius:27px 27px 0 0;
   overflow:auto; overscroll-behavior:contain; background:var(--bg); color:var(--text);
   box-shadow:0 -10px 40px #10282a12;
@@ -34,6 +34,9 @@ dialog.mobile-sheet::backdrop { background:#102a2a69; backdrop-filter:none; }
   background:radial-gradient(circle at 75% 42px,#ffdd8655,transparent 52px),
     radial-gradient(ellipse 95% 175px at 94% 0,#41ccac52,transparent),
     linear-gradient(165deg,#48cfc221,transparent 58%),var(--bg);
+  padding-inline:clamp(12px,4vw,24px);
+}
+dialog.mobile-sheet[open] {
   /* 让浏览器从视口两端定位，避免长列表和地址栏变化将弹层推到屏幕外。 */
   position:fixed;
   top:0; right:0; bottom:0; left:0;
@@ -44,16 +47,15 @@ dialog.mobile-sheet::backdrop { background:#102a2a69; backdrop-filter:none; }
   max-height:100%;
   overflow:hidden;
   box-sizing:border-box;
-  padding-inline:clamp(12px,4vw,24px);
-}
-#draftGallery[open], #noteBrowser[open] {
+
   display:flex;
   flex-direction:column;
   animation:none;
 }
-:is(#draftGallery,#noteBrowser) > :not(.draft-list),
-:is(#draftGallery,#noteBrowser)::before { flex:none; }
-:is(#draftGallery,#noteBrowser) > .draft-list {
+dialog.mobile-sheet > :not(.draft-list,.home-announcements),
+dialog.mobile-sheet::before { flex:none; }
+dialog.mobile-sheet > .draft-list,
+#announcementSheet > .home-announcements {
   flex:1 1 0;
   min-height:0;
   overflow-y:auto;
@@ -64,7 +66,7 @@ dialog.mobile-sheet::backdrop { background:#102a2a69; backdrop-filter:none; }
 }
 #noteBrowser .note-card { flex:none; }
 @media (max-height:560px) {
-  #draftGallery, #noteBrowser { height:94vh; height:94dvh; padding-bottom:8px; }
+  dialog.mobile-sheet[open] { height:94vh; height:94dvh; padding-bottom:8px; }
   :is(#draftGallery,#noteBrowser) .sheet-intro { display:none !important; }
   :is(#draftGallery,#noteBrowser) > h2 { margin:0 40px 8px 0; font-size:19px; }
   :is(#draftGallery,#noteBrowser)::before { margin-bottom:6px; }
@@ -112,7 +114,3 @@ dialog.mobile-sheet > button:last-child::before { content:"×"; font:24px/1 sans
 .draft-zone { grid-area:2/1; justify-self:start; display:block !important; background:var(--soft-bg); color:var(--primary); font-size:12px; padding:3px 7px; border-radius:9px; }
 #draftGallery .draft-link small { grid-area:2/2; font-size:11px; }
 #draftGallery .draft-list button { padding:8px; margin:0; font-size:12px; border:1px solid var(--border); border-left:none; border-radius:0 16px 16px 0; background:var(--surface); color:var(--primary); }
-@media (prefers-reduced-motion:no-preference) {
-  .mobile-sheet[open] { animation:slide-sheet .22s ease-out; }
-  @keyframes slide-sheet { from { transform:translateY(100%); } to { transform:translateY(0); } }
-}

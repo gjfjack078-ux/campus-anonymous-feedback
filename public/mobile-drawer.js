@@ -25,7 +25,7 @@
     if (panel.dataset.drawerPanel === 'announcements') {
       announcements.querySelectorAll('details[open]').forEach(item => { item.open = false; });
       announcements.showModal();
-      announcements.scrollTop = 0;
+      announcements.querySelector('.home-announcements').scrollTop = 0;
       return;
     }
     const selector = panel.dataset.drawerPanel === 'drafts' ? '[data-browse-drafts]' : '[data-browse]';
