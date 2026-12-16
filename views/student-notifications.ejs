@@ -14,7 +14,7 @@
   </header>
   <% if (!notifications.length) { %>
     <div class="empty-state">
-      <%- emptyArt('mail') %>
+      <span class="notice-art"><%- emptyArt('mail') %></span>
       <p><%= page > 1 ? '这一页没有消息。' : '暂时没有消息通知。' %></p>
     </div>
   <% } else { %>

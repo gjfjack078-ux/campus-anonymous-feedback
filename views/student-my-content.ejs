@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream echo-section' }) %>
 <%- include('partials/student-nav', { active: 'me' }) %>
 <%- include('partials/student-shell-start', { active: 'me' }) %>
 <% const listHref = isPosts ? '/student/me/posts' : '/student/me/comments'; %>
@@ -43,4 +43,5 @@
   <% } %>
 </div>
 <%- include('partials/student-shell-end', { section: 'me' }) %>
+<script src="/lightbox.js?v=8" defer></script>
 <%- include('partials/footer') %>

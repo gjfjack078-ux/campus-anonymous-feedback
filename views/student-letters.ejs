@@ -29,6 +29,7 @@
       <% } else { %>
         <% letters.forEach(function(l) { %>
           <a class="letter-item<%= l.unread_count > 0 ? ' has-unread' : '' %>" href="/student/letters/<%= l.id %>" data-letter="<%= l.id %>" data-state="<%= l.closed ? 'closed' : 'open' %>">
+            <span class="phone-envelope" hidden aria-hidden="true"><%- icon('envelope',24) %></span>
             <%- avatarHTML(l.admin_display_name, 36) %>
             <div class="lit-body">
               <div class="lit-meta">

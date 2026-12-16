@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-zone' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream echo-zone' }) %>
 <%- include('partials/student-nav', { channelPage: true, active: zone }) %>
 <div class="ig-shell">
   <%- include('partials/student-sidebar', { active: 'zone', zone: zone }) %>
@@ -25,28 +25,7 @@
   </form>
   </div>
 
-  <section class="zone-feed" aria-labelledby="zone-feed-title">
-    <div class="zone-feed-heading"><h2 id="zone-feed-title" class="echo-feed-title">区域动态</h2><span><%= total %> 篇帖子</span></div>
-  <% if (posts.length === 0) { %>
-    <div class="empty-state reveal">
-      <%- emptyArt('post') %>
-      <p>暂无帖子，来发第一帖吧。</p>
-      <a class="btn btn-primary" href="/student/posts/new?zone=<%= zone %>"><%- icon('pencil', 16) %> 发帖</a>
-    </div>
-  <% } else { %>
-    <div class="ig-feed zone-posts">
-      <% posts.forEach(function(p) { %>
-        <%- include('partials/ig-card', { p: p }) %>
-      <% }) %>
-    </div>
-    <% if (hasMore) { %>
-      <div class="load-more-wrap">
-        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
-        <noscript><a class="btn btn-ghost" href="<%= nextPostPage(postSource, page) %>">下一页</a></noscript>
-      </div>
-    <% } %>
-  <% } %>
-  </section>
+<%- include('partials/channel-zone') %>
   <%- include('partials/student-right-rail') %>
   </main>
 </div>

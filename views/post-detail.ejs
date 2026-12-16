@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream thread-page echo-section' }) %>
 <%- include('partials/student-nav', { active: post.zone }) %>
 <%- include('partials/student-shell-start', { active: 'zone', zone: post.zone }) %>
 <div class="container">
@@ -62,6 +62,7 @@
       <button type="button" class="act-btn like-btn<%= post.liked_by_me ? ' active' : '' %>" data-like="<%= post.id %>" aria-pressed="<%= post.liked_by_me ? 'true' : 'false' %>">
         <span class="act-ic"><%- icon('heart', 18, post.liked_by_me ? 'is-fill' : '') %></span><span class="num"><%= post.like_count %></span> 点赞
       </button>
+      <a class="comment-jump" href="#commentContent" hidden><%- icon('message', 18) %> 评论</a>
       <button type="button" class="act-btn favorite-btn<%= post.favorited_by_me ? ' active' : '' %>" data-favorite="<%= post.id %>" aria-pressed="<%= post.favorited_by_me ? 'true' : 'false' %>">
         <span class="act-ic"><%- icon('star', 18, post.favorited_by_me ? 'is-fill' : '') %></span><span class="num"><%= post.favorite_count %></span> 收藏
       </button>
@@ -198,6 +199,17 @@
   <% } %>
 </div>
 
-<script src="/lightbox.js?v=7" defer></script>
+<% if (typeof published !== 'undefined' && published) { %>
+  <div class="phone-published" hidden role="status"><%- icon('send',22) %>帖子已发布</div>
+<% } %>
+<div hidden class="phone-reply-bar">
+  <button type="button" data-reply-open><%- icon('pencil',18) %><span>写下你的想法…</span></button>
+  <button type="button" data-proxy="like" aria-label="点赞"><%- icon('heart',19) %><span></span></button>
+  <button type="button" data-proxy="favorite" aria-label="收藏"><%- icon('bookmark',19) %><span></span></button>
+</div>
+<dialog class="phone-reply-dialog" aria-label="发表评论">
+  <button type="button" data-reply-close>收起</button>
+</dialog>
+<script src="/lightbox.js?v=8" defer></script>
 <%- include('partials/student-shell-end', { section: 'zone', guideTitle: '让交流更友善', guideText: '围绕内容交流观点，回复时尊重他人的经历与感受。', guideHref: '/student/zone/' + post.zone, guideLink: '浏览更多帖子' }) %>
 <%- include('partials/footer') %>

@@ -1,4 +1,4 @@
-<%- include('partials/header', {bodyClass:'page-ig echo-home'}) %>
+<%- include('partials/header', {bodyClass:'page-ig echo-home home-stream'}) %>
 <%- include('partials/student-nav', { channelPage: true, active: 'home' }) %>
 <%
 // ===== IG 风格三栏首页：左导航 / 中信息流 / 右话题广场 =====
@@ -34,11 +34,7 @@
     </nav>
     <% if(announcements.length) { %><div class="home-mobile-ann"><%- include('partials/home-announcements', {announcements:announcements}) %></div><% } %>
   </div>
-  <section class="ig-feed" aria-labelledby="home-feed-title">
-    <h2 id="home-feed-title" class="echo-feed-title">最新动态</h2>
-    <% if(!feedPosts.length) { %><div class="empty-state ig-empty"><%- emptyArt('post') %><p>还没有帖子，来发第一帖吧。</p></div><% } %>
-    <% feedPosts.forEach(function(p) { %><%- include('partials/ig-card', {p:p}) %><% }) %>
-  </section>
+<%- include('partials/channel-home') %>
   <aside class="ig-right" aria-label="话题与公告">
     <%- include('partials/followed-topics') %>
     <% if (announcements.length) { %>

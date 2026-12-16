@@ -1,0 +1,6 @@
+<%- include('icons') %>
+  <section class="ig-feed" aria-labelledby="home-feed-title">
+    <h2 id="home-feed-title" class="echo-feed-title">最新动态</h2>
+    <% if(!feedPosts.length) { %><div class="empty-state ig-empty"><%- emptyArt('post') %><p>还没有帖子，来发第一帖吧。</p></div><% } %>
+    <% feedPosts.forEach(function(p) { %><%- include('ig-card', {p:p}) %><% }) %>
+  </section>

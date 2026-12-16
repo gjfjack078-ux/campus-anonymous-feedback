@@ -415,7 +415,8 @@
           if (svg) svg.classList.toggle('is-fill', d.active);
           // 图标动效：点赞=心跳 + 迸出光点，收藏=旋转一圈 + 黄色闪光
           var ic = btn.querySelector('.act-ic');
-          if (ic && !reduced) {
+          document.dispatchEvent(new CustomEvent('echo:toggle',{detail:{button:btn,kind:kind,active:d.active}}));
+          if (ic && !reduced && !document.body.classList.contains('phone-ready')) {
             ic.classList.remove('pop', 'hb', 'spin-pop');
             void ic.offsetWidth;
             if (kind === 'like') { ic.classList.add('hb'); spawnSparks(ic); }
@@ -790,6 +791,7 @@
       fetch(url.toString())
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (d) {
+          if (!btn.isConnected) return;
           var wrap = btn.parentNode;
           var list = document.querySelector('.post-list, .ig-feed');
           if (list && d.html) {
@@ -809,6 +811,11 @@
     });
   }
   document.querySelectorAll('.load-more').forEach(bindLoadMore);
+  document.addEventListener('echo:channel', function () {
+    refreshTimes();
+    bindToggles();
+    document.querySelectorAll('.load-more').forEach(bindLoadMore);
+  });
 
   /* ---------- IG 右栏卡片折叠：点标题展开/收起，localStorage 记忆 ---------- */
   (function () {

@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream echo-section' }) %>
 <%- include('partials/student-nav', { active: 'favorites' }) %>
 <%- include('partials/student-shell-start', { active: 'favorites' }) %>
 <div class="container">
@@ -24,4 +24,5 @@
   <% } %>
 </div>
 <%- include('partials/student-shell-end', { section: 'favorites', guideTitle: '继续发现', guideText: '在交流区发现新的经验、见闻和讨论。', guideHref: '/student/zone/study', guideLink: '浏览交流区' }) %>
+<script src="/lightbox.js?v=8" defer></script>
 <%- include('partials/footer') %>

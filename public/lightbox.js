@@ -8,7 +8,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function getImgs() {
-    return Array.prototype.slice.call(document.querySelectorAll('img[data-lightbox]'));
+    return Array.prototype.slice.call(document.querySelectorAll('img[data-lightbox]')).filter(function (img) { return img.getClientRects().length > 0; });
   }
 
   var box = document.createElement('div');

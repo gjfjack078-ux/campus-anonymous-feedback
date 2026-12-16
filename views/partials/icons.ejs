@@ -147,7 +147,7 @@ if (typeof global.__LINE_ICONS === 'undefined') {
         '<g class="ea-float ea-d1"><g style="fill:none;stroke:currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="78" y="56" width="44" height="32" rx="11" style="fill:' + P + '"/><polyline points="106,88 110,98 96,88"/></g><g transform="translate(89 62) scale(.55)" style="fill:' + A + ';stroke:none">' + HEART + '</g></g>' +
         spark(24, 26, .8, 2) + spark(126, 30, .65, 1);
     }
-    return '<svg class="empty-art' + (small ? ' empty-art-sm' : '') + '" viewBox="0 0 150 120" aria-hidden="true" focusable="false">' + defs + blob + body + '</svg>';
+    return '<svg class="empty-art' + (small ? ' empty-art-sm' : '') + '" data-art="' + kind + '" viewBox="0 0 150 120" aria-hidden="true" focusable="false">' + defs + blob + body + '</svg>';
   };
 }
 %>

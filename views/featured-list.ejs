@@ -1,33 +1,7 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream featured-stream echo-section' }) %>
 <%- include('partials/student-nav', { channelPage: true, active: 'featured' }) %>
 <%- include('partials/student-shell-start', { active: 'featured' }) %>
-<div class="container">
-  <%- include('partials/page-hero', { title: '精选专区', note: '同学们公认的优质内容，共 ' + featured.length + ' 篇。', heroIcon: 'star' }) %>
-
-  <div class="chip-row reveal">
-    <a class="chip<%= !zone ? ' chip-on' : '' %>" href="/student/featured">全部</a>
-    <a class="chip<%= zone === 'study' ? ' chip-on' : '' %>" href="/student/featured?zone=study">学习区</a>
-    <a class="chip<%= zone === 'life' ? ' chip-on' : '' %>" href="/student/featured?zone=life">生活区</a>
-  </div>
-
-  <% if (featured.length === 0) { %>
-    <div class="empty-state reveal">
-      <%- emptyArt('star') %>
-      <p>暂无精选帖子，先去交流区看看吧。</p>
-      <a class="btn btn-primary" href="/student/zone/study"><%- icon('message', 16) %> 去交流区</a>
-    </div>
-  <% } else { %>
-    <div class="post-list">
-      <% featured.forEach(function(p) { %>
-        <%- include('partials/post-item', { p: p, showZone: true, isFeatured: true }) %>
-      <% }) %>
-    </div>
-    <% if (hasMore) { %>
-      <div class="load-more-wrap">
-        <button type="button" class="btn btn-ghost load-more" data-page="<%= page %>">加载更多</button>
-      </div>
-    <% } %>
-  <% } %>
-</div>
+<%- include('partials/channel-featured') %>
 <%- include('partials/student-shell-end', { section: 'featured', guideTitle: '发现更多话题', guideText: '去话题广场看看同学们正在聊什么。', guideHref: '/student/topics', guideLink: '浏览话题' }) %>
+<script src="/lightbox.js?v=8" defer></script>
 <%- include('partials/footer') %>

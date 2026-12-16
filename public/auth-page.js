@@ -112,12 +112,14 @@
           // 登录成功：服务端 302 → fetch 以 opaqueredirect 呈现
           if (res.type === 'opaqueredirect' || res.status === 0 ||
               (res.status >= 300 && res.status < 400)) {
-            document.body.classList.add('page-leaving');   // 整页柔和淡出
+            var phoneFlight = !reduced && document.getElementById('loginStudentNo') && matchMedia('(max-width:767px)').matches;
+            if (phoneFlight) document.body.classList.add('phone-flight');
+            else document.body.classList.add('page-leaving');   // 整页柔和淡出
             setTimeout(function () {
               // 成功跳转优先使用表单声明的 data-success-url（改密页按角色区分）；
               // 未声明时回退到 form.action，保持登录页既有分流不变
               location.href = form.dataset.successUrl || form.action;
-            }, 460);
+            }, phoneFlight ? 620 : 460);
             return null;
           }
           // 登录失败：服务端重渲染页面 → 原地替换卡片，错误提示滑入

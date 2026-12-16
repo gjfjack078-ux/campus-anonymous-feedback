@@ -16,7 +16,8 @@
   if (!ctx) return;
 
   var reduced = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+     (document.getElementById('loginStudentNo') && window.matchMedia('(max-width: 767px)').matches));
   var finePointer = window.matchMedia &&
     window.matchMedia('(pointer: fine)').matches;
 

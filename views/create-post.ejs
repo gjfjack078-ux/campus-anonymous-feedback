@@ -3,6 +3,10 @@
 <%- include('partials/student-shell-start', { active: 'zone', zone: zone }) %>
 <div class="container narrow">
   <%- include('partials/student-back', { href: backHref, label: '返回上一级', source: fromHome ? backHref : '' }) %>
+  <header hidden class="phone-compose-head">
+    <button type="button" data-compose-back>取消</button><strong>发布帖子</strong>
+    <button type="button" data-compose-publish>发布</button>
+  </header>
   <div class="card post-sheet reveal">
     <header class="post-heading">
       <h1>发布帖子</h1>
@@ -73,6 +77,12 @@
       </div>
       </div>
       </div>
+      <nav class="phone-compose-tools" aria-label="编辑工具" hidden>
+        <button type="button" data-tool="postImages"><%- icon('image',18) %>图片</button>
+        <button type="button" data-tool="openTopicPicker"><%- icon('hash',18) %>话题</button>
+        <button type="button" data-tool="kindLabel"><%- icon('message',18) %>类型</button>
+        <button type="button" data-tool="draft"><%- icon('bookmark',18) %>存草稿</button>
+      </nav>
       <div class="post-actions">
       <button type="button" class="btn btn-ghost" data-save-draft><%- icon('bookmark', 16) %> 保存草稿</button>
       <button type="submit" class="btn btn-primary compose-submit"><%- icon('send', 18) %> 发布帖子</button>

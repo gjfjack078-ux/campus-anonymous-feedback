@@ -1,4 +1,4 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home home-stream echo-section' }) %>
 <%- include('partials/student-nav', { active: 'search' }) %>
 <%- include('partials/student-shell-start', { active: 'search' }) %>
 <div class="container">
@@ -145,4 +145,5 @@ var selectedSearchFilters = [
   <% } %>
 </div>
 <%- include('partials/student-shell-end', { section: 'search', guideTitle: '搜索小提示', guideText: '试试具体的课程、活动名称，或通过区域与话题缩小范围。', guideHref: '/student/topics', guideLink: '浏览话题' }) %>
+<script src="/lightbox.js?v=8" defer></script>
 <%- include('partials/footer') %>

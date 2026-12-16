@@ -6,6 +6,7 @@
   <% if (typeof nicknameSaved !== 'undefined' && nicknameSaved) { %><p class="field-hint" role="status"><%- icon('check', 14) %> 网名已更新，之后新的匿名发帖和评论会用新网名展示。</p><% } %>
 
   <p hidden role="status" class="profile-save-feedback"></p>
+  <header hidden class="phone-settings-title"><a href="/student/me" aria-label="返回我的"><%- icon('arrow-left',20) %></a><h1>账号设置</h1></header>
   <!-- 身份卡片 -->
   <section class="card me-card reveal">
     <div class="me-id">
@@ -39,6 +40,14 @@
       <% if (counts.notifications) { %><span class="chip chip-on"><%= counts.notifications %> 条未读</span><% } %>
       <%- icon('chevron-right', 16) %>
     </a>
+    <a hidden class="phone-settings-link" href="#accountSettings"><%- icon('user',18) %>账号设置 <%- icon('chevron-right',16) %></a>
+  </section>
+  <section class="phone-recent" hidden>
+    <h2>最近发布 <a href="/student/me/posts">全部帖子 <%- icon('chevron-right',14) %></a></h2>
+    <% recentPosts.forEach(p => { %>
+      <a href="<%= postDetailHref(p.id, '/student/me/posts') %>"><b><%= p.title || p.excerpt %></b><time datetime="<%= p.created_at.replace(' ', 'T') %>"><%= p.created_at.slice(5,10) %></time></a>
+    <% }) %>
+    <% if (!recentPosts.length) { %><a href="/student/posts/new">写下第一篇帖子 <%- icon('plus',18) %></a><% } %>
   </section>
 
   <a hidden class="mobile-entry profile-tools" href="#mobile-tools"><%- icon('more',18) %> 更多工具与公告 <%- icon('chevron-down',16) %></a>

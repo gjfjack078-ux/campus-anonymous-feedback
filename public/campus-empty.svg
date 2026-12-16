@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 126" fill="none" stroke="#207367" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<style>g.scene{display:none}g:target{display:inline}@media(prefers-color-scheme:dark){.floor{opacity:.55}}</style>
+<ellipse class="floor" cx="90" cy="110" rx="69" ry="6" stroke="none" fill="#dcece6"/>
+<path d="M22 94q-8-9-10-20 14 5 13 19m0 4q2-15 12-19 0 10-12 19M150 100q-3-15 9-26 1 14-9 26m2 0q9-7 17-6-4 8-17 6" fill="#94c9b6"/>
+<circle cx="136" cy="30" r="13" fill="#ffdf9c" stroke="none"/>
+<g class="scene" id="mail">
+<path d="M83 63h14v46H83z" fill="#b0d2c5"/>
+<path d="M40 82V49a23 23 0 0 1 23-23h52a23 23 0 0 1 23 23v33z" fill="#d3ebe3"/>
+<path d="M40 82V49a23 23 0 0 1 46 0v33Z" fill="#49998b"/>
+<path d="M49 48h28" stroke="#fcf7e9" stroke-width="5"/>
+<path d="M104 55V13h25l-6 8 6 8h-25" fill="#ef9b5d"/>
+<circle cx="104" cy="55" r="5" fill="#fff6dc"/>
+<g transform="rotate(-11 60 80)"><rect x="29" y="64" width="61" height="38" rx="4" fill="#fffaf0"/><path d="m30 66 29 22 30-22m-59 35 22-19m37 19L67 82"/></g>
+</g>
+<g class="scene" id="bookmark">
+<path d="M29 47q32-10 61 5 30-15 61-5v59q-32-9-61 4-29-13-61-4Z" fill="#78bbaa"/>
+<path d="M35 35q24-12 55 6 30-18 55-6v63q-27-11-55 7-31-17-55-7Z" fill="#fffbef"/>
+<path d="M90 41v64m-43-54q17-4 31 4m-31 9q17-4 31 4m-31 9q17-4 25 2m32-12q12-7 28-6m-28 18q12-7 28-6" stroke="#69a999"/>
+<path d="M108 30q8-4 17-3v27l-9-4-8 8Z" fill="#f4ae66"/>
+</g>
+<g class="scene" id="notice">
+<circle cx="90" cy="94" r="11" fill="#ffc475"/>
+<circle cx="90" cy="25" r="7" fill="#f5b465"/>
+<path d="M49 93q11-12 11-31 0-32 30-32t30 32q0 19 11 31Z" fill="#d2ede3"/>
+<rect x="45" y="87" width="90" height="10" rx="5" fill="#58a395"/>
+<path d="M71 63q0-15 12-21" stroke="white" stroke-width="5"/>
+<path d="M50 53q1-11 8-18m-16 14q1-13 10-21m77 22q-1-9-7-15"/>
+</g>
+<g class="scene" id="vote">
+<path d="m40 65 13-23h74l13 23v39H40Z" fill="#acd8c9"/>
+<path d="M40 65h100v40H40Z" fill="#ecf6ef"/>
+<path d="M64 54h52" stroke-width="4"/>
+<path d="m71 53-9-31 43-12 11 43Z" fill="#fffbef"/>
+<path d="m79 33 8 6 11-18" stroke-width="3"/>
+<circle cx="90" cy="85" r="12" fill="#ffcf84"/>
+<path d="m84 85 5 4 7-9"/>
+</g>
+<g class="scene" id="chat">
+<path d="M49 26h61q14 0 14 14v23q0 14-14 14H75L50 94l4-17h-5q-14 0-14-14V40q0-14 14-14Z" fill="#d9eee5"/>
+<path d="M96 61h38q12 0 12 12v13q0 12-12 12h-5l4 12-19-12H96q-12 0-12-12V73q0-12 12-12Z" fill="#fff9ea"/>
+<path d="M104 77h22m-22 8h12" stroke="#e19451" stroke-width="3"/>
+<path d="M57 51h.5m15 0h.5m15 0h.5" stroke-width="6"/>
+</g>
+</svg>

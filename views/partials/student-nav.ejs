@@ -30,7 +30,7 @@ var mobile = [
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h13M3 19h18"/></svg>
     </button>
     <div><strong>校园回响</strong><small>表达与倾听 · 让校园更温暖</small></div>
-    <a href="/student/notifications" aria-label="消息通知"><%- icon('bell',22) %><% if (typeof mobileUnread !== 'undefined' && mobileUnread) { %><i class="mobile-dot"></i><% } %></a>
+    <a href="/student/notifications" data-alert-count="<%= typeof mobileUnread !== 'undefined' ? mobileUnread : 0 %>" aria-label="消息通知"><%- icon('bell',22) %><% if (typeof mobileUnread !== 'undefined' && mobileUnread) { %><i class="mobile-dot"></i><% } %></a>
   </div>
   <% if (typeof profilePage === 'undefined') { %>
   <nav aria-label="帖子分区">

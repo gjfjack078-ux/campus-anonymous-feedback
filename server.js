@@ -446,6 +446,15 @@ function loadStudentRail(res) {
 
 app.use((req, res, next) => {
   res.locals.postSource = req.method === 'GET' ? postListSource(req.originalUrl) : '';
+  const channelRoute = ['/student','/student/zone/study','/student/zone/life','/student/featured'].includes(req.path);
+  if (channelRoute && req.method === 'GET') {
+    res.vary('X-Echo-Channel');
+    if (req.get('X-Echo-Channel') === '1' && req.session.user?.type === 'student') {
+      res.locals.channelOnly = true;
+      res.set('Cache-Control','private, no-store');
+      return next();
+    }
+  }
   res.locals.sidebarTopics = req.session.user && req.session.user.type === 'student' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates' ? followStats(req.session.user.id) : [];
   // 右侧栏统一数据（所有学生页与首页同款四块：我关注的话题 / 校园公告 / 热门话题 / 推荐关注话题）
   if (req.session.user && req.session.user.type === 'student' && req.method === 'GET' && req.path.startsWith('/student') && req.query.partial !== '1' && req.path !== '/student/topics/updates') {
@@ -765,7 +774,38 @@ app.post('/student/sidebar-settings', requireStudent, requirePasswordChanged, (r
   res.json({ ok: true });
 });
 
+// 手机频道复用首屏模板，跳过桌面侧栏。普通链接仍返回完整页面。
+function renderChannel(res, channel, title, data) {
+  res.set('X-Echo-Channel', channel);
+  res.set('X-Echo-Title', encodeURIComponent(title));
+  res.set('X-Echo-Unread', String(studentNotificationCount(res.req.session.user.id)));
+  return res.render('partials/channel-' + channel, data);
+}
+function attachImages(posts) {
+  if (!posts.length) return;
+  const byId = new Map(posts.map(p => [p.id,p]));
+  for (const p of posts) p.images = [];
+  const images = db.prepare(`SELECT post_id,file_path FROM post_images
+    WHERE post_id IN (${posts.map(() => '?').join(',')}) ORDER BY id`).all(...byId.keys());
+  for (const row of images) {
+    const list = byId.get(row.post_id).images;
+    if (list.length < 3) list.push(row.file_path);
+  }
+}
+
 app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
+  const feedPosts = db.prepare(`
+    SELECT p.id, p.zone, p.title, p.content, p.post_type, p.help_status, p.tags, p.display_name, p.avatar_key, p.created_at,
+      (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
+      (SELECT COUNT(*) FROM post_favorites pf WHERE pf.post_id = p.id) AS favorite_count,
+      EXISTS(SELECT 1 FROM post_likes x WHERE x.post_id = p.id AND x.user_id = @uid) AS liked_by_me,
+      EXISTS(SELECT 1 FROM post_favorites y WHERE y.post_id = p.id AND y.user_id = @uid) AS favorited_by_me
+    FROM posts p WHERE p.deleted_at IS NULL
+    ORDER BY p.created_at DESC, p.id DESC LIMIT 10
+  `).all({ uid: req.session.user.id });
+  attachImages(feedPosts);
+  if (res.locals.channelOnly) return renderChannel(res,'home','平台首页',{feedPosts});
   const navigation = studentNavigation(req.session.user.id);
   // 近 30 天没有带标签的帖子时，首页列出预设话题供浏览。
   const homeTopics = hotTopics(30, 8);
@@ -778,19 +818,6 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   const followedTopics = followStats(req.session.user.id);
   // 信息流（IG 风格卡片）：最近 10 条帖子，含类型/标签/图片/互动数/我的点赞收藏状态。
   // 仅取展示字段，绝不取 user_id / 真实姓名 / 学号。
-  const feedPosts = db.prepare(`
-    SELECT p.id, p.zone, p.title, p.content, p.post_type, p.help_status, p.tags, p.display_name, p.avatar_key, p.created_at,
-      (SELECT COUNT(*) FROM post_likes pl WHERE pl.post_id = p.id) AS like_count,
-      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL) AS comment_count,
-      (SELECT COUNT(*) FROM post_favorites pf WHERE pf.post_id = p.id) AS favorite_count,
-      EXISTS(SELECT 1 FROM post_likes x WHERE x.post_id = p.id AND x.user_id = @uid) AS liked_by_me,
-      EXISTS(SELECT 1 FROM post_favorites y WHERE y.post_id = p.id AND y.user_id = @uid) AS favorited_by_me
-    FROM posts p WHERE p.deleted_at IS NULL
-    ORDER BY p.created_at DESC, p.id DESC LIMIT 10
-  `).all({ uid: req.session.user.id });
-  feedPosts.forEach(p => {
-    p.images = db.prepare('SELECT file_path FROM post_images WHERE post_id = ? ORDER BY id LIMIT 3').all(p.id).map(r => r.file_path);
-  });
   res.render('student-home', {
     user: req.session.user, title: '平台首页', navigation, unreadLetters:navigation.unread, activeVotes:navigation.activeVotes,
     feedPosts, homeTopics, starterTopics, announcements, followedTopics
@@ -870,6 +897,29 @@ function listFilters(query) {
   return { sql: clauses.length ? ' AND ' + clauses.join(' AND ') : '', params };
 }
 
+// 一次读取本页的互动状态和配图，供手机列表和追加页共用。
+function attachFeedData(posts, uid) {
+  if (!posts.length) return posts;
+  const ids = posts.map(p => p.id);
+  const rows = db.prepare(`
+    SELECT p.id,
+      (SELECT COUNT(*) FROM post_favorites f WHERE f.post_id = p.id) AS favorite_count,
+      EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ?) AS liked_by_me,
+      EXISTS(SELECT 1 FROM post_favorites f WHERE f.post_id = p.id AND f.user_id = ?) AS favorited_by_me,
+      i.file_path
+    FROM posts p LEFT JOIN post_images i ON i.post_id = p.id
+    WHERE p.id IN (${ids.map(() => '?').join(',')})
+    ORDER BY i.id
+  `).all(uid, uid, ...ids);
+  const byId = new Map(posts.map(p => [p.id, p]));
+  for (const { id, file_path, ...state } of rows) {
+    const post = byId.get(id);
+    if (!post.images) Object.assign(post, state, { images: [] });
+    if (file_path && post.images.length < 3) post.images.push(file_path);
+  }
+  return posts;
+}
+
 // 「加载更多」：返回只含帖子卡片 HTML 的 JSON（partial=1 时）
 function sendPostItems(res, posts, extra, hasMore, partialView) {
   const view = Object.assign({ posts, postSource: res.locals.postSource }, extra || {});
@@ -910,8 +960,8 @@ app.get('/student/zone/:zone', requireStudent, requirePasswordChanged, (req, res
     ORDER BY ${LIST_SORTS[sortParam]}
     LIMIT ? OFFSET ?
   `).all(uid, uid, ...params, limit, offset);
-  const postImages = db.prepare('SELECT file_path FROM post_images WHERE post_id = ? ORDER BY id LIMIT 3');
-  posts.forEach(p => { p.images = postImages.all(p.id).map(r => r.file_path); });
+  attachImages(posts);
+  if (res.locals.channelOnly) return renderChannel(res,'zone',ZONE_NAMES[zone],{zone,posts,total,page,hasMore:page * limit < total});
   const hasMore = page * limit < total;
   if (req.query.partial === '1') return sendPostItems(res, posts, {}, hasMore, 'partials/ig-cards');
   // 话题筛选行：管理员设置的话题在前（按维护顺序），其余近 30 天热门话题按帖子数排在后面
@@ -955,6 +1005,7 @@ app.get('/student/search', requireStudent, requirePasswordChanged, (req, res) =>
     LIMIT ? OFFSET ?
   `).all(like, like, like, ...f.params, zone, zone, limit, offset);
   const hasMore = page * limit < total;
+  attachFeedData(posts, req.session.user.id);
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('search', {
     user: req.session.user, title: '搜索帖子', q, zone, posts, total, sort: sortParam,
@@ -996,6 +1047,7 @@ app.get('/student/tag/:name', requireStudent, requirePasswordChanged, (req, res)
     LIMIT ? OFFSET ?
   `).all(...tagParams, limit, offset);
   const hasMore = page * limit < total;
+  attachFeedData(posts, req.session.user.id);
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('tag-list', {
     user: req.session.user, title: '#' + name, tagName: name, posts, total,
@@ -1177,6 +1229,7 @@ async function publishStudentPost(req, res) {
   if (draft) db.prepare('UPDATE post_drafts SET published_post_id=? WHERE id=? AND user_id=?').run(result.lastInsertRowid, draft.id, req.session.user.id);
   db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); cleanupUploadedFiles(req); throw error; }
+  req.session.publishedPost = result.lastInsertRowid;
   res.redirect(postDetailHref(result.lastInsertRowid, fromHome ? '/student' : ''));
 }
 
@@ -1197,9 +1250,11 @@ function renderStudentPost(req, res, detail, error = null, commentValues = { con
   const backLabel = '返回' + (names[path] || (path.startsWith('/student/tag/') ? '话题' : '交流区'));
   const backHref = source ? source + (path === '/student/me/comments' ? '' : '#thread-' + detail.post.id) : '/student/zone/' + detail.post.zone;
   const postQuery = source ? '?' + new URLSearchParams({ from: source }) : '';
-  return res.render('post-detail', {
+  const published = req.session.publishedPost === detail.post.id;
+  if (published) delete req.session.publishedPost;
+  return res.render('post-detail', { published,
     user: req.session.user, title: '帖子详情', post: detail.post, isOwner: detail.isOwner,
-    comments: detail.comments, similarPosts: similarPosts(detail.post, 3),
+    comments: detail.comments, similarPosts: attachFeedData(similarPosts(detail.post, 3), req.session.user.id),
     error, commentValues, source, backLabel, backHref, postQuery
   });
 }
@@ -1412,6 +1467,7 @@ app.get('/student/favorites', requireStudent, requirePasswordChanged, (req, res)
     LIMIT ? OFFSET ?
   `).all(req.session.user.id, limit, offset);
   const hasMore = page * limit < total;
+  attachFeedData(posts, req.session.user.id);
   if (req.query.partial === '1') return sendPostItems(res, posts, { showZone: true }, hasMore);
   res.render('favorites', {
     user: req.session.user, title: '我的收藏', posts,
@@ -1476,6 +1532,8 @@ app.get('/student/featured', requireStudent, requirePasswordChanged, (req, res) 
   params.push(limit, offset);
   const featured = db.prepare(sql).all(...params);
   const hasMore = page * limit < total;
+  attachFeedData(featured, req.session.user.id);
+  if (res.locals.channelOnly) return renderChannel(res,'featured','精选',{featured,zone,page,hasMore});
   if (req.query.partial === '1') return sendPostItems(res, featured, { showZone: true, isFeatured: true }, hasMore);
   res.render('featured-list', {
     user: req.session.user, title: '精选', featured, zone,
@@ -1693,7 +1751,11 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
     favorites: db.prepare('SELECT COUNT(*) AS c FROM post_favorites f JOIN posts p ON p.id=f.post_id WHERE f.user_id=? AND p.deleted_at IS NULL').get(uid).c,
     notifications: studentNotificationCount(uid)
   };
-  res.render('student-me', { user: req.session.user, title: '我的', counts, nicknameSaved: req.query.nickname === 'saved' });
+  const recentPosts = db.prepare(`
+    SELECT id, title, substr(content,1,60) AS excerpt, created_at FROM posts
+    WHERE user_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 3
+  `).all(uid);
+  res.render('student-me', { user: req.session.user, title: '我的', recentPosts, counts, nicknameSaved: req.query.nickname === 'saved' });
 });
 
 app.get(['/student/me/posts', '/student/me/comments'], requireStudent, requirePasswordChanged, (req, res) => {
@@ -1716,6 +1778,7 @@ app.get(['/student/me/posts', '/student/me/comments'], requireStudent, requirePa
     WHERE c.user_id = ? AND c.deleted_at IS NULL AND c.is_admin_reply = 0 AND p.deleted_at IS NULL
     ORDER BY c.id DESC LIMIT ? OFFSET ?
   `).all(uid, limit + 1, offset);
+  if (isPosts) attachFeedData(items, uid);
   res.render('student-my-content', {
     user: req.session.user, title: isPosts ? '我的帖子' : '我的评论', isPosts,
     items: items.slice(0, limit), page, hasMore: items.length > limit
