@@ -143,7 +143,21 @@ html[data-theme] body.student-scope .page-hero p { max-width:none; color:var(--s
 .profile-page .me-card .me-stats { border-width:1px 0 0; border-radius:0; background:none; }
 .profile-page .profile-shortcuts { gap:4px; padding:8px 4px; }
 .profile-page .profile-shortcuts > * { background:none; font-size:12px; padding:8px 0; gap:8px; text-wrap:balance; }
-.profile-page .profile-shortcuts > * svg { color:var(--primary); width:20px; height:20px; }
+.profile-page .profile-shortcuts > * svg {
+  box-sizing:content-box; color:var(--primary); width:20px; height:20px;
+  padding:8px; background:var(--lens); border-radius:14px;
+}
+.profile-page .profile-shortcuts > :nth-child(even) svg { color:var(--gold); background:#eda22b1c; }
+.profile-page .profile-shortcuts b { top:3px; right:calc(50% - 28px); box-shadow:0 0 0 2px var(--surface); }
+.profile-page .me-id .profile-avatar-link { color:var(--primary); background:var(--lens); min-height:36px; margin-top:8px; }
+@media (prefers-reduced-motion:no-preference) {
+  .phone-ready:not(.phone-lite) :is(.profile-shortcuts > *, .bottom-nav a, .profile-avatar-link) svg {
+    transition:transform 220ms var(--feedback);
+  }
+  .phone-ready:not(.phone-lite) :is(.profile-shortcuts > *, .bottom-nav a, .profile-avatar-link):active svg {
+    transform:translateY(1px) scale(.88);
+  }
+}
 .profile-page .me-actions .btn { min-height:52px; }
 .profile-page .mobile-brand strong::before { display:none; }
 .student-scope :is(.ig-card,.vote-card,.topic-hot-chip,.btn,.ig-act,.react-btn) {
@@ -171,28 +185,28 @@ body.echo-login .auth-brand .brand-tagline { letter-spacing:0; font-size:14px; }
 
 /* 浮动导航。只在小面积控件上采样背景，弱化透明度时使用实色。 */
 body.student-scope {
-  --glass-tint:rgba(250,255,253,.82);
+  --glass-tint:rgba(249,255,253,.76);
   --glass-edge:rgba(255,255,255,.94);
-  --lens:#0a847315;
+  --lens:#0a84731c; --heart:#bf3656; --gold:#98600d;
   --glass-shadow:0 5px 20px #102f2a1c,0 1px 4px #102f2a12;
   --feedback:cubic-bezier(.22,1,.36,1);
 }
 html[data-theme="dark"] body.student-scope {
   --glass-tint:rgba(26,42,43,.86);
   --glass-edge:rgba(255,255,255,.19);
-  --lens:#84eed51c;
+  --lens:#84eed524; --heart:#ff90aa; --gold:#ffd183;
   --glass-shadow:0 6px 24px #0005;
 }
 html[data-theme] body.student-scope .bottom-nav {
   inset:auto 12px calc(8px + env(safe-area-inset-bottom));
   box-sizing:border-box; width:auto; max-width:520px; margin-inline:auto;
-  height:68px; padding:4px; gap:0; border-radius:28px;
+  height:68px; padding:5px; gap:0; border-radius:34px;
   border:1px solid var(--glass-edge); background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none;
   box-shadow:var(--glass-shadow),inset 0 1px 1px var(--glass-edge),inset 0 -1px 1px var(--border);
 }
 body.student-scope .bottom-nav a {
   height:56px; gap:4px; font-size:12px; line-height:16px;
-  border-radius:22px; isolation:isolate; color:var(--secondary);
+  border-radius:28px; isolation:isolate; color:var(--secondary);
 }
 body.student-scope .bottom-nav a.on { font-weight:600; color:var(--primary); }
 body.student-scope .bottom-nav a.on svg { transform:none; }
@@ -201,10 +215,15 @@ body.student-scope .bottom-nav a::before {
   border-radius:inherit; background:var(--lens); opacity:0; transform:scale(.78);
   box-shadow:inset 0 1px 1px var(--glass-edge),inset 0 -1px 1px var(--border);
 }
+body.student-scope .bottom-nav a::before,
+body.student-scope .bottom-nav .phone-lens {
+  background-image:linear-gradient(145deg,#ffffff30,transparent 52%,#42c8ae1a);
+  box-shadow:inset 0 1px 1px var(--glass-edge),inset 0 -1px 1px var(--border),0 2px 5px #103d3610;
+}
 body.student-scope .bottom-nav a:is(.on,:active)::before { transform:scale(1); opacity:1; }
 body.student-scope .bottom-nav .bn-compose svg {
-  width:40px; height:28px; margin-top:-4px; padding:2px; border-radius:12px;
-  background:var(--action); box-shadow:inset 0 1px 2px #ffffff54;
+  width:44px; height:30px; margin-top:-4px; padding:3px; border-radius:16px;
+  background:linear-gradient(145deg,#149786,var(--action) 74%); box-shadow:inset 0 1px 2px #ffffff75,0 3px 7px #05584e28;
 }
 html[data-theme] body.student-scope .mobile-campus .drawer-trigger {
   background:var(--surface); border:1px solid var(--glass-edge); border-radius:16px;
@@ -247,6 +266,8 @@ body.student-scope :is(dialog.mobile-sheet,#campusDrawer)::backdrop {
 .echo-mailbox .container:has(.has-unread) .mail-tabs label:last-child::after { content:""; }
 .student-scope .ig-act .act-ic { display:inline-flex; }
 body.student-scope :is(.ig-act,.act-btn)[aria-pressed=true] { color:var(--primary); }
+html[data-theme] body.student-scope button[data-like][aria-pressed=true] { color:var(--heart); }
+html[data-theme] body.student-scope button[data-favorite][aria-pressed=true] { color:var(--gold); }
 body.student-scope :is(.ig-act,.act-btn)[aria-pressed=true] .num { font-weight:600; }
 body.student-scope .react-btn[aria-pressed=true] { background:var(--lens); border-color:var(--primary); }
 body.student-scope :is(.ig-act,.act-btn):disabled { opacity:.65; }
@@ -285,8 +306,14 @@ body.student-scope :is(.ig-act,.react-btn,.profile-shortcuts > *,.topic-hot-chip
 }
 
 
-/* 手机信息流。品牌随页面滚动，分区导航独立吸顶。 */
-body.student-scope.home-stream .mobile-campus { display:contents !important; }
+/* 手机信息流。侧边菜单入口和分区导航一起吸顶。 */
+body.student-scope.home-stream .mobile-campus { display:block !important; }
+body.student-scope:is(.home-stream,.profile-page) .mobile-campus {
+  position:sticky; top:0; z-index:80; padding:0; background:var(--bg);
+}
+body.student-scope.profile-page .mobile-campus .mobile-brand {
+  margin:0; padding:calc(16px + env(safe-area-inset-top)) 16px 12px;
+}
 .home-stream .mobile-campus .mobile-brand {
   margin:0; padding:calc(16px + env(safe-area-inset-top)) 16px 12px;
 }
@@ -295,7 +322,7 @@ html[data-theme="light"] .home-stream .mobile-campus .mobile-brand {
     linear-gradient(#e0f1ef,transparent);
 }
 .home-stream .mobile-campus nav {
-  position:sticky; top:env(safe-area-inset-top); z-index:80; padding:0 16px;
+  position:static; padding:0 16px;
   background:var(--bg); border-bottom:1px solid var(--border);
 }
 .home-stream .mobile-campus nav a { min-height:48px; }
@@ -303,14 +330,21 @@ html[data-theme="light"] .home-stream .mobile-campus .mobile-brand {
 .home-stream .ig-feed { gap:12px; }
 body.student-scope.home-stream .ig-card {
   display:flex; flex-direction:column; padding:12px 16px 4px;
-  scroll-margin-top:calc(60px + env(safe-area-inset-top));
+  scroll-margin-top:calc(144px + env(safe-area-inset-top));
 }
 .home-stream .ig-card .ig-head { gap:4px; margin-bottom:8px; position:relative; padding-right:36px; }
 .home-stream .ig-head-id { gap:8px; }
 .home-stream .ig-head-meta { gap:4px; min-width:0; overflow-wrap:anywhere; }
 .home-stream .ig-head-name { font-size:14px; font-weight:600; }
 .home-stream .ig-head .chip { padding:4px; font-size:12px; }
-.home-stream .ig-head .chip-zone { background:none; color:var(--text-muted); }
+.home-stream .ig-head .chip-zone {
+  display:inline-flex; align-items:center; gap:5px; color:var(--secondary); background:none;
+}
+.home-stream .chip-zone::before {
+  content:""; width:6px; height:6px; border-radius:50%; background:var(--primary);
+}
+.home-stream .chip-zone[href$="/life"]::before { background:#dd9041; }
+.home-stream .ig-head .chip-type { border-radius:7px; padding:3px 6px; }
 .home-stream .feed-more {
   display:block !important; position:absolute; top:0; right:-8px; margin:0;
 }
@@ -319,13 +353,16 @@ body.student-scope.home-stream .ig-card {
 .home-stream .feed-more .menu-item { min-height:44px; }
 .home-stream .feed-more .menu-item:hover { background:var(--soft-bg); }
 .home-stream .ig-card .ig-title { font-size:17px; line-height:24px; font-weight:600; }
-.home-stream .ig-card .ig-excerpt { line-height:24px; -webkit-line-clamp:3; }
+.home-stream .ig-card .ig-excerpt { line-height:24px; margin-top:6px; -webkit-line-clamp:3; text-wrap:pretty; }
 .home-stream .ig-card .ig-media {
   display:grid; gap:4px; width:100%; margin:12px 0 0; aspect-ratio:auto;
   border-radius:12px; overflow:hidden; grid-auto-rows:auto;
 }
 .home-stream .ig-card .ig-media img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; transform:none; }
-.home-stream .ig-card .ig-media-1 img { aspect-ratio:16/9; max-height:300px; }
+/* 加载前预留空间，加载后沿用原图比例，长图可点开查看。 */
+.home-stream .ig-card .ig-media-1 img {
+  aspect-ratio:auto 3/2; max-height:360px; max-height:min(96vw,45svh,440px); object-fit:contain;
+}
 .home-stream .ig-card .ig-media img:focus-visible { outline-offset:-4px; }
 .home-stream .ig-card .ig-tags { margin-top:4px; gap:12px; }
 .home-stream .ig-card .tag-chip { line-height:28px; }
@@ -347,7 +384,7 @@ body.student-scope.home-stream .ig-card {
 /* 四个频道及搜索、话题、收藏和个人帖子共用相同的移动卡片。 */
 .home-stream .stream-entry > .post-item { display:none; }
 .home-stream .stream-entry > .phone-entry { display:block !important; }
-.home-stream .stream-entry { min-width:0; scroll-margin-top:64px; }
+.home-stream .stream-entry { min-width:0; scroll-margin-top:calc(144px + env(safe-area-inset-top)); }
 .home-stream .post-list { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 .home-stream .post-list .ig-card { margin:0; }
 .home-stream .ig-card .ig-head-id { min-width:0; }
@@ -358,11 +395,11 @@ body.student-scope.home-stream .ig-card {
 .home-stream .load-more-wrap .load-more { width:100%; min-height:44px; background:var(--surface); border-radius:14px; }
 .featured-stream .container > .chip-row {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
-  background:var(--soft-bg); padding:4px; margin:0 0 12px; border-radius:16px;
+  background:var(--lens); padding:4px; margin:0 0 12px; border-radius:24px; box-shadow:inset 0 1px 2px var(--border);
 }
 .featured-stream .container > .chip-row .chip {
   display:flex; justify-content:center; min-height:40px; font-size:14px;
-  border:none; border-radius:12px; background:none; color:var(--secondary);
+  border:none; border-radius:20px; background:none; color:var(--secondary);
 }
 .featured-stream .container > .chip-row .chip-on {
   color:var(--primary); background:var(--surface); box-shadow:0 1px 4px #14382a14; font-weight:600;
@@ -500,25 +537,43 @@ html[data-theme] body.thread-page .container > .post-card {
   .student-scope :is(.topic-card-wrap .follow-icon-btn,.choice-card,.vote-card,.letter-item,.mc-item,.load-more,.menu-btn):active { transform:scale(.98); }
 }
 
-/* 四时校园。天色按设备本地时间取值，剪影随页头一起滑出。 */
-.phone-ready[data-sky] { --sky-top:#dbefeb; --sun:#ffe9b1; --campus:#34786e; }
-.phone-ready[data-sky=noon] { --sky-top:#d5edf8; --sun:#fff3bf; --campus:#327692; }
-.phone-ready[data-sky=evening] { --sky-top:#fae6d6; --sun:#ffc489; --campus:#8f5f53; }
-.phone-ready[data-sky=night] { --sky-top:#dfe4f3; --sun:#fffdee; --campus:#435b88; }
-html[data-theme=dark] .phone-ready[data-sky] { --sky-top:#213b42; --campus:#a2cfd0; }
-html[data-theme=dark] .phone-ready[data-sky=night] { --sky-top:#202f46; }
-html[data-theme=dark] .phone-ready[data-sky=evening] { --sky-top:#403337; }
-html[data-theme] body.phone-ready.home-stream .mobile-campus .mobile-brand {
+/* 手机页头随主题呈现晨光与月夜。星点保持静止。 */
+.phone-ready[data-sky] { --sky-top:#fae8d7; --sun:#ffd093; --campus:#986c59; }
+html[data-theme=dark] .phone-ready[data-sky] { --sky-top:#142b40; --campus:#8ab8c7; }
+html[data-theme] body.phone-ready :is(.mobile-campus,#campusDrawer) .mobile-brand {
   position:relative; isolation:isolate; min-height:84px;
   background:radial-gradient(circle at 70% 25%,var(--sun) 0 13px,transparent 14px),
-    linear-gradient(var(--sky-top),var(--bg));
+    linear-gradient(#fae8d7,var(--bg));
 }
-.phone-ready.home-stream .mobile-brand::after {
+.phone-ready :is(.mobile-campus,#campusDrawer) .mobile-brand::after {
   content:""; position:absolute; z-index:-1; pointer-events:none; inset:auto 0 0 auto;
   width:min(44%,240px); height:60%; background:var(--campus); opacity:.32;
   -webkit-mask:url('/campus-silhouette.svg') right bottom/contain no-repeat;
   mask:url('/campus-silhouette.svg') right bottom/contain no-repeat;
 }
+html[data-theme] body.phone-ready :is(.mobile-campus,#campusDrawer) .mobile-brand::before {
+  content:""; position:absolute; z-index:-2; inset:0; width:auto; pointer-events:none;
+  mask:none; -webkit-mask:none; opacity:0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M28 5A15 15 0 1 0 34 29A16 16 0 0 1 28 5Z' fill='%23f8e9ba'/%3E%3C/svg%3E") 70% 8px/32px 32px no-repeat,
+    radial-gradient(circle at 57% 19%,#e0eaf2 0 1px,transparent 1.6px),
+    radial-gradient(circle at 81% 17%,#e0eaf2 0 1px,transparent 1.6px),
+    radial-gradient(circle at 89% 46%,#c2d4e5 0 .8px,transparent 1.4px),
+    radial-gradient(circle at 49% 43%,#c2d4e5 0 .7px,transparent 1.3px),
+    linear-gradient(#142b40,var(--bg));
+}
+html[data-theme=dark] body.phone-ready :is(.mobile-campus,#campusDrawer) .mobile-brand::before { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .phone-ready:not(.phone-lite) :is(.mobile-campus,#campusDrawer) .mobile-brand::before { transition:opacity 240ms ease; }
+  .phone-ready:not(.phone-lite) :is(.mobile-campus,#campusDrawer) .mobile-brand::after { transition:background-color 240ms ease; }
+}
+/* 抽屉标题留出天空装饰的空间。 */
+body.phone-ready #campusDrawer .mobile-brand {
+  box-sizing:border-box; min-height:116px; margin:0 0 14px;
+  padding:30px 12px 8px; border-radius:18px; overflow:hidden;
+}
+body.phone-ready #campusDrawer .mobile-brand > div { position:relative; z-index:1; }
+body.phone-ready #campusDrawer .mobile-brand::after { height:46%; opacity:.22; }
 .phone-ready.home-stream .mobile-campus nav a[aria-current]::after { transform:translateX(var(--drag,0px)); }
 .phone-ready .phone-lens {
   position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
@@ -594,9 +649,9 @@ html:has(.phone-reply-dialog[open]) { overflow:hidden; }
 
 /* 个人中心封面与账号设置 */
 .phone-ready.profile-page .me-card::before {
-  background:linear-gradient(transparent 0 58px,var(--surface) 110px),url('/campus.jpg') center 42%/cover;
+  background:linear-gradient(transparent 0 58px,var(--surface) 110px),url('/campus.jpg') center 42%/cover; background-clip:padding-box;
 }
-.phone-ready.profile-page .me-id > .avatar { margin:72px 0 0 16px; align-self:start; }
+.phone-ready.profile-page .me-id > .avatar { margin:88px 0 0 16px; align-self:start; box-shadow:0 0 0 4px var(--surface),0 5px 14px #0b3e3526; }
 .phone-ready.profile-page .me-id-text { margin-top:108px; }
 .phone-ready.profile-page .me-card .me-stats { padding:4px 0; }
 .phone-ready.profile-page:not(:has(#accountSettings:target)) #accountSettings { display:none; }
@@ -659,12 +714,6 @@ body.student-scope.phone-ready .toast-wrap .toast {
   .phone-ready.thread-page .post-card .post-head-line { gap:4px; }
   .phone-ready.thread-page .post-card .chip { padding:4px; }
 }
-@supports (animation-timeline:scroll()) {
-  .phone-ready.home-stream:not(.phone-lite) .mobile-brand::after {
-    animation:sky-fade linear both; animation-timeline:scroll(root); animation-range:0px 72px;
-  }
-}
-@keyframes sky-fade { from { opacity:.32; } to { opacity:0; } }
 .phone-ready.echo-letter .toast-sent svg { animation:none; }
 .phone-ready.echo-letter #letterDetail .lt-head { border-top:3px solid var(--primary); }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
@@ -742,13 +791,13 @@ body.phone-ready .phone-published::before { inset:12px auto auto 20px; width:22p
   color:var(--primary); font-size:13px; margin:0 0 4px; line-height:20px;
 }
 .home-stream .ig-card .phone-kind.price { font-size:21px; line-height:28px; font-weight:600; }
-.home-stream .ig-card .phone-pick { color:#87561b; }
+.home-stream .ig-card .phone-pick { color:var(--gold); background:#eda22b20; padding:1px 8px; border-radius:8px; margin-bottom:6px; }
 html[data-theme=dark] .home-stream .ig-card .phone-pick { color:#f1cc85; }
 .home-stream .phone-pick svg { fill:currentColor; }
 .home-stream .ig-card[data-kind=help] .ig-title { border-left:3px solid var(--primary); padding-left:8px; }
 .home-stream .ig-card[data-kind=lost] .ig-title { padding:8px 12px; border-radius:8px; background:var(--soft-bg); }
-.home-stream .ig-card[data-kind=share] .ig-media-1 img { aspect-ratio:3/2; }
-.home-stream .ig-card[data-kind=secondhand] .ig-media-1 img { aspect-ratio:4/3; }
+
+
 .home-stream .ig-card[data-kind=discussion]:not(:has(.ig-media)) .ig-excerpt { -webkit-line-clamp:4; }
 .home-stream .ig-card .ig-media-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .home-stream .ig-card .ig-media-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -796,4 +845,29 @@ body.echo-login.page-auth .auth-card { background:#142b31; }
 @media (max-height:650px) {
   body.echo-login.page-auth .auth-wrap { padding:16px; gap:16px; }
   body.echo-login.page-auth .brand-icon { height:44px; margin-bottom:8px; }
+}
+
+/* 手机评论只通过底部面板编辑，评论列表后直接衔接相关推荐。 */
+body.phone-ready.thread-page .container > .comment-composer { display:none; }
+.phone-ready.thread-page .phone-reply-dialog .comment-composer { display:block; }
+.phone-ready.thread-page #similar-posts { margin-top:20px; }
+.phone-ready.thread-page #similar-posts .similar-desktop-title { display:none; }
+.phone-ready.thread-page #similar-posts .similar-phone-title { display:inline !important; }
+.phone-ready.thread-page #similar-posts .latest-title {
+  display:flex; align-items:center; gap:7px; margin:0 0 10px; font-size:16px; color:var(--secondary);
+}
+.phone-ready.thread-page #similar-posts .post-list { gap:0; border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--surface); }
+.phone-ready.thread-page #similar-posts .stream-entry > .phone-entry { display:none !important; }
+.phone-ready.thread-page #similar-posts .stream-entry > .post-item {
+  display:flex; align-items:flex-start; gap:10px; padding:14px; margin:0;
+  border:0; border-radius:0; background:none; box-shadow:none; color:var(--text); text-decoration:none;
+}
+.phone-ready.thread-page #similar-posts .stream-entry + .stream-entry { border-top:1px solid var(--border); }
+.phone-ready.thread-page #similar-posts .pi-title { font-size:15px; line-height:1.5; margin-block:4px; }
+.phone-ready.thread-page #similar-posts :is(.pi-content,.tag-row,.chip-type,.chip-solved) { display:none; }
+.phone-ready.thread-page #similar-posts .pi-body { flex:1; min-width:0; }
+.phone-ready.thread-page #similar-posts .pi-meta { gap:5px; font-size:12px; }
+.phone-ready.thread-page #similar-posts .pi-meta .chip-zone { padding:2px 5px; font-size:11px; }
+.phone-ready.thread-page #similar-posts .pi-title {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
 }

@@ -152,6 +152,8 @@
 
   async function submitInline(form, button) {
     var action = form.dataset.inlineAction;
+    form.parentElement.querySelector('[data-inline-error]')?.remove();
+    var previousComments = new Set(Array.from(document.querySelectorAll('[data-comment-id]'), function (el) { return el.dataset.commentId; }));
     var data = new FormData(form);
     var picker = form.querySelector('[data-preview]');
     var submittedFiles = picker && picker.files;
@@ -210,10 +212,28 @@
             input.__uploadStatus.textContent = '';
           }
         }
+        if (action === 'comment') {
+          var added = Array.from(document.querySelectorAll('#comments [data-comment-id]')).find(function (el) {
+            return !previousComments.has(el.dataset.commentId) && el.querySelector('.comment-body p')?.textContent.trim() === String(data.get('content') || '').trim();
+          });
+          document.dispatchEvent(new CustomEvent('echo:comment-sent',{detail:{element:added,form:form}}));
+        }
         showToast(action === 'comment' ? '评论已发表' : action === 'vote' ? '投票状态已更新' : '帖子已更新');
       }
     } catch (error) {
-      window.alert(error.message || '网络连接失败，请稍后再试。');
+      if (document.body.classList.contains('student-scope') && matchMedia('(max-width:767px)').matches) {
+        var notice = document.createElement('div');
+        notice.className = 'alert alert-error phone-inline-error';
+        notice.setAttribute('data-inline-error','');
+        notice.setAttribute('role','alert');
+        notice.tabIndex = -1;
+        notice.textContent = error.name === 'TypeError' || /fetch|network|load failed/i.test(error.message || '')
+          ? '网络连接失败，内容已保留。请确认网络后重试。'
+          : error.message || '操作未完成，内容已保留，请重试。';
+        form.before(notice);
+        notice.focus({preventScroll:true});
+        notice.scrollIntoView({block:'nearest',behavior:'instant'});
+      } else window.alert(error.message || '网络连接失败，请稍后再试。');
     } finally {
       form.removeAttribute('aria-busy');
       setSubmitting(button, false);
@@ -395,6 +415,45 @@
     });
   }
 
+  // 历史返回可能恢复旧页面快照。以数据库状态更新图标，保持滚动和已加载内容。
+  function refreshPostStates() {
+    if (!matchMedia('(max-width: 767px)').matches) return;
+    var buttons = Array.from(document.querySelectorAll('button[data-like],button[data-favorite]'));
+    var snapshots = buttons.map(function (button) {
+      return { button: button, revision: button.__toggleRevision || 0 };
+    });
+    var ids = Array.from(new Set(buttons.map(function (button) {
+      return button.getAttribute('data-like') || button.getAttribute('data-favorite');
+    })));
+    if (!ids.length) return;
+    // 分批覆盖已加载的长列表。
+    for (var offset = 0; offset < ids.length; offset += 100) {
+      fetch('/api/student/post-states?ids=' + encodeURIComponent(ids.slice(offset,offset+100).join(',')), { cache: 'no-store' })
+        .then(function (response) { if (!response.ok) throw new Error('state unavailable'); return response.json(); })
+        .then(function (data) {
+          if (!data.ok || !Array.isArray(data.posts)) return;
+          var states = new Map(data.posts.map(function (post) { return [String(post.id),post]; }));
+          snapshots.forEach(function (snapshot) {
+            var button = snapshot.button;
+            if (!button.isConnected || button.disabled || (button.__toggleRevision || 0) !== snapshot.revision) return;
+            var like = button.hasAttribute('data-like');
+            var state = states.get(button.getAttribute(like ? 'data-like' : 'data-favorite'));
+            if (!state) return;
+            var active = !!state[like ? 'liked' : 'favorited'];
+            button.classList.toggle('active',active);
+            button.setAttribute('aria-pressed',String(active));
+            var icon = button.querySelector('.act-ic svg'), count = button.querySelector('.num');
+            if (icon) icon.classList.toggle('is-fill',active);
+            if (count) count.textContent = state[like ? 'likes' : 'favorites'];
+          });
+        }).catch(function () { /* 网络恢复前保留现有显示，不误判为取消。 */ });
+    }
+  }
+  window.addEventListener('pageshow', function (event) {
+    var navigation = performance.getEntriesByType('navigation')[0];
+    if (event.persisted || navigation?.type === 'back_forward') refreshPostStates();
+  });
+
   /* ---------- 帖子详情：点赞 / 收藏局部刷新（不刷新页面） ---------- */
   function bindToggleBtn(btn, kind) {
     if (!btn || btn.__bound) return;
@@ -402,6 +461,8 @@
     btn.addEventListener('click', function () {
       var id = btn.getAttribute('data-' + kind);
       if (!id) return;
+      btn.__toggleRevision = (btn.__toggleRevision || 0) + 1;
+      btn.setAttribute('aria-busy','true');
       btn.disabled = true;
       fetch('/api/student/posts/' + id + '/' + kind, { method: 'POST' })
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
@@ -424,7 +485,7 @@
           }
         })
         .catch(function () { showToast('操作失败，请重试'); })
-        .then(function () { btn.disabled = false; });
+        .then(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
     });
   }
   document.querySelectorAll('[data-like]').forEach(function (b) { bindToggleBtn(b, 'like'); });
@@ -800,6 +861,11 @@
     var d = Math.floor(s / 86400); s -= d * 86400;
     var h = Math.floor(s / 3600); s -= h * 3600;
     var m = Math.floor(s / 60); s -= m * 60;
+    if (document.body.classList.contains('student-scope') && matchMedia('(max-width:767px)').matches) {
+      var text = d > 0 ? d + ' 天 ' + h + ' 小时' : h > 0 ? h + ' 小时 ' + m + ' 分钟' : m > 0 ? m + ' 分钟' : '不到 1 分钟';
+      if (el.textContent !== text) el.textContent = text;
+      return;
+    }
     var flip = (el.__lastH !== undefined && el.__lastH !== h && !reduced) ? ' cd-flip' : '';
     el.__lastH = h;
     el.innerHTML = d + ' 天 <span class="cd-h' + flip + '">' + h + '</span> 时 ' + m + ' 分 ' + s + ' 秒';

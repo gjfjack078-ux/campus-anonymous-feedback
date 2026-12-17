@@ -1,0 +1,67 @@
+/* 封面编辑仅供手机个人中心使用。 */
+html[data-theme] body.phone-ready.profile-page .me-card::before {
+  background:var(--surface);
+}
+body.phone-ready.profile-page .profile-cover-image {
+  display:block !important; position:absolute; top:0; left:0; right:0;
+  height:124px; border-radius:16px 16px 0 0; pointer-events:none;
+  background:var(--profile-cover,url('/campus.jpg')) center var(--profile-cover-y,50%)/cover;
+  -webkit-mask-image:linear-gradient(#000 58%,transparent);
+  mask-image:linear-gradient(#000 58%,transparent);
+}
+body.phone-ready.profile-page .me-id > .avatar { position:relative; z-index:1; }
+body.phone-ready.profile-page:has(#accountSettings:target) .profile-cover-image { display:none !important; }
+body.profile-page .me-card { position:relative; }
+body.phone-ready.profile-page .profile-cover-edit {
+  display:flex !important; align-items:center; gap:5px; position:absolute;
+  top:12px; right:12px; z-index:1; padding:7px 10px; min-height:36px;
+  background:#102c35bc; color:#fff; border:1px solid #ffffff70; border-radius:20px;
+  font:inherit; font-size:12px; cursor:pointer;
+}
+body.phone-ready.profile-page:has(#accountSettings:target) .profile-cover-edit { display:none !important; }
+#profileCoverEditor {
+  position:fixed; inset:0; margin:auto;
+  box-sizing:border-box; padding:0; width:calc(100% - 20px); max-width:480px;
+  max-height:calc(100dvh - 32px); border:1px solid var(--border);
+  border-radius:24px; color:var(--text); background:var(--surface); overflow:hidden;
+}
+#profileCoverEditor::backdrop { background:#081e2bb3; }
+html:has(#profileCoverEditor[open]) { overflow:hidden; }
+#profileCoverForm { display:flex; flex-direction:column; max-height:calc(100dvh - 34px); margin:0; }
+.cover-editor-head,.cover-editor-footer { display:flex; align-items:center; padding:12px 16px; gap:12px; flex-shrink:0; }
+.cover-editor-head { border-bottom:1px solid var(--border); }
+.cover-editor-head h2 { margin:0; font-size:19px; }
+.cover-editor-head button { margin-left:auto; display:grid; place-items:center; width:40px; height:40px; padding:0; background:none; border:0; color:var(--text); }
+.cover-editor-body { padding:16px; overflow-y:auto; overscroll-behavior:contain; }
+.cover-preview {
+  width:100%; aspect-ratio:3/1; border-radius:16px; background-color:var(--soft-bg);
+  background-size:cover; background-repeat:no-repeat; cursor:grab; touch-action:none;
+}
+.cover-preview:active { cursor:grabbing; }
+.cover-hint { color:var(--text-muted); font-size:12px; line-height:1.6; margin:8px 0 14px; }
+.cover-position { display:flex; align-items:center; gap:12px; font-size:13px; }
+.cover-position input { flex:1; min-width:0; min-height:40px; accent-color:var(--primary); }
+.cover-editor-body fieldset { border:0; padding:0; margin:14px 0; }
+.cover-editor-body legend { font-size:14px; margin-bottom:10px; }
+.cover-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.cover-presets label { position:relative; padding:4px; border-radius:13px; border:2px solid transparent; text-align:center; cursor:pointer; }
+.cover-presets label:has(:checked) { border-color:var(--primary); background:var(--lens); }
+.cover-presets input { position:absolute; width:1px; height:1px; opacity:0; }
+.cover-presets label:has(:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
+.cover-presets img { width:100%; height:50px; object-fit:cover; border-radius:8px; display:block; }
+.cover-presets span { display:block; font-size:12px; margin-top:6px; }
+.cover-upload { display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; background:var(--lens); color:var(--primary); border:1px solid var(--border); border-radius:14px; cursor:pointer; }
+.cover-upload input { display:block; position:absolute; width:1px; height:1px; opacity:0; }
+.cover-upload:has(:focus-visible) { outline:2px solid var(--primary); outline-offset:2px; }
+.cover-status { min-height:20px; margin:0; font-size:13px; color:var(--primary); }
+.cover-status[data-error] { color:var(--danger); }
+.cover-editor-footer { border-top:1px solid var(--border); padding-bottom:max(14px,env(safe-area-inset-bottom)); }
+.cover-editor-footer button { min-height:44px; border-radius:14px; font:inherit; font-size:14px; cursor:pointer; }
+.cover-editor-footer [data-cover-reset] { background:none; color:var(--secondary); border:0; }
+#profileCoverEditor .cover-editor-footer .btn { width:auto; margin:0 0 0 auto; min-width:130px; flex:0 0 auto; }
+#profileCoverEditor .cover-editor-footer [data-cover-reset] { flex:0 0 auto; white-space:nowrap; padding:8px 0; }
+#profileCoverEditor button:disabled { opacity:.6; cursor:wait; }
+@media (prefers-reduced-motion:no-preference) {
+  .phone-ready:not(.phone-lite) #profileCoverEditor[open] { animation:cover-appear 180ms ease-out; }
+  @keyframes cover-appear { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+}

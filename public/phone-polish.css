@@ -1,0 +1,66 @@
+/* 收尾调整仅用于学生手机界面。 */
+.phone-letter-compose .phone-letter-head {
+  display:flex !important; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:80; gap:12px; padding:calc(8px + env(safe-area-inset-top)) 0 10px;
+  background:var(--bg);
+}
+.phone-letter-head strong { font-size:18px; }
+.phone-letter-head button { min-width:60px; min-height:44px; padding:0 12px; border:0; background:none; color:var(--primary); border-radius:14px; font:inherit; }
+.phone-letter-head [data-letter-send] { color:var(--surface); background:var(--primary); font-weight:600; }
+html[data-theme=dark] .phone-letter-head [data-letter-send] { color:#102d26; }
+body.student-scope.phone-letter-compose .bottom-nav,
+.phone-letter-compose .container > .student-back,
+.phone-letter-compose .container > .page-title,
+.phone-letter-compose .letter-editor-card button[type=submit] { display:none !important; }
+body.student-scope.phone-letter-compose { padding-bottom:20px; }
+.phone-letter-compose .letter-editor-card { margin-top:4px; padding:16px; }
+.phone-letter-compose #phoneLetterForm > label:first-child { margin-top:0; }
+.phone-letter-compose #letterContent { min-height:220px; font-size:16px; line-height:1.8; }
+.phone-letter-compose #letterPrivacy { font-size:12px; line-height:1.6; color:var(--text-muted); margin:8px 0 14px; }
+body.student-scope .phone-attachment {
+  display:inline-flex !important; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:10px 16px; border:1px solid var(--border); border-radius:13px;
+  color:var(--primary); background:var(--lens); font-size:14px; cursor:pointer; margin-top:12px;
+}
+body.student-scope .phone-attachment-hint { display:block !important; margin:6px 0; color:var(--text-muted); font-size:12px; }
+.phone-polished :is(#commentImages,#letterImages) {
+  position:absolute; width:1px; height:1px; min-height:0; overflow:hidden; opacity:0; padding:0; margin:0; clip-path:inset(50%);
+}
+.phone-polished label[for=commentImages]:not(.phone-attachment),
+.phone-polished label[for=letterImages]:not(.phone-attachment),
+.phone-polished :is(.comment-composer,.letter-editor-card) .hint-upload { display:none; }
+.phone-polished .comment-composer .publish-identity-preview { border:0; padding:6px 0 10px; margin:0; background:none; }
+.phone-polished .comment-composer .publish-identity-preview small,
+.phone-polished .comment-composer .publish-identity-preview a,
+.phone-polished .comment-composer label[for=commentContent] { display:none; }
+.phone-polished .comment-composer .publish-identity-preview .avatar { width:30px !important; height:30px !important; font-size:13px !important; }
+.phone-polished .comment-composer .publish-identity-preview::after { content:"评论身份"; margin-left:auto; font-size:12px; color:var(--text-muted); }
+.phone-polished .comment-composer .switch-row { margin-block:10px; }
+.phone-polished .comment-composer .switch-note { font-size:12px; }
+.phone-polished .comment-composer #commentContent { min-height:100px; font-size:16px; }
+.phone-polished .detail-desktop-title { display:none; }
+.phone-polished .detail-phone-title { display:inline !important; overflow-wrap:anywhere; }
+.phone-polished.echo-compose #zoneTopics { display:none; }
+.phone-polished.echo-compose .phone-selected-topics { display:flex !important; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.phone-selected-topics:empty::before { content:"选择相关话题，让同学更容易找到帖子"; font-size:12px; color:var(--text-muted); }
+.phone-selected-topics button { min-height:44px; border:0; background:var(--lens); color:var(--primary); border-radius:11px; padding:6px 10px; font:inherit; font-size:13px; }
+.phone-manual-topics { display:none; }
+.phone-polished .phone-manual-topics { display:block; margin-top:4px; }
+.phone-manual-topics summary { min-height:44px; display:flex; align-items:center; color:var(--text-muted); font-size:12px; cursor:pointer; }
+.phone-manual-topics summary::after { content:"⌄"; margin-left:6px; }
+.phone-manual-topics[open] summary::after { transform:rotate(180deg); }
+.phone-manual-topics #postTags { display:block; width:100%; font-size:16px; }
+body.phone-search-page .container > .mobile-entry { display:none !important; }
+.phone-search-page .container > .echo-hero { padding:0; border:0; background:none; margin:8px 0 12px; }
+.phone-search-page .container > .echo-hero p { display:none; }
+.phone-search-page .search-inline { margin-top:8px; }
+.phone-search-page .recent-search .rs-list { gap:6px; }
+.phone-search-page .recent-search .chip { min-height:44px; display:inline-flex; align-items:center; padding:8px 10px; }
+.phone-polished #composeTopicPicker [data-topic-picker-clear] { min-width:44px; min-height:44px; }
+.phone-polished #composeTopicPicker .topic-picker-selected { min-height:44px; }
+.phone-polished #composeTopicPicker .topic-picker-selected button { min-height:36px; }
+.phone-polished .ig-card .tag-chip { display:inline-flex; align-items:center; min-height:44px; }
+.phone-polished.echo-compose #composeForm > .post-actions { display:none; }
+
+.phone-polished .switch input:checked + .track { background:var(--primary); }
+.phone-polished #letterContent::placeholder { color:var(--text-muted); opacity:1; }

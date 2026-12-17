@@ -32,7 +32,7 @@ function migrate(db) {
   if (!db.prepare('PRAGMA table_info(student_notes)').all().some(column => column.name === 'pinned')) {
     db.exec('ALTER TABLE student_notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
   }
-  for (const [table, column, fallback] of [['students','personal_avatar','initial'], ['students','anonymous_avatar','planet'], ['posts','avatar_key','initial'], ['comments','avatar_key','initial']]) {
+  for (const [table, column, fallback] of [['students','profile_cover','campus'], ['students','profile_cover_y','50'], ['students','personal_avatar','initial'], ['students','anonymous_avatar','planet'], ['posts','avatar_key','initial'], ['comments','avatar_key','initial']]) {
     if (!db.prepare('PRAGMA table_info(' + table + ')').all().some(item => item.name === column)) {
       db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + column + " TEXT NOT NULL DEFAULT '" + fallback + "'");
     }

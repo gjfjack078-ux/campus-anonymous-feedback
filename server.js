@@ -34,6 +34,7 @@ if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 else if (process.env.TRUST_PROXY === 'loopback') app.set('trust proxy', 'loopback');
 app.get('/healthz', (req, res) => res.status(200).type('text').send('ok'));
 const avatars = require('./lib/avatars');
+const profileCovers = require('./lib/profile-covers');
 app.locals.AVATAR_OPTIONS = avatars.options;
 app.get('/avatars/:key.svg', (req, res) => {
   const image = avatars.svg(req.params.key);
@@ -365,8 +366,9 @@ app.get('/uploads/:name', (req, res, next) => {
       WHERE d.user_id = ? AND d.published_post_id IS NULL AND image.value = ?
       UNION ALL
       SELECT 1 FROM student_notes n, json_each(n.images) image
-      WHERE n.user_id = ? AND image.value = ? LIMIT 1
-    `).get(user.id, publicPath, user.id, publicPath);
+      WHERE n.user_id = ? AND image.value = ?
+      UNION ALL SELECT 1 FROM students WHERE id = ? AND profile_cover = ? LIMIT 1
+    `).get(user.id, publicPath, user.id, publicPath, user.id, publicPath);
     if (!owned) return res.sendStatus(404);
   }
   if (cloudStorage) return sendCloudImage(req, res, next, 'uploads', name);
@@ -1403,6 +1405,24 @@ app.post('/student/posts/:id/favorite', requireStudent, requirePasswordChanged, 
   res.redirect(safeRedirect(str(req.body.redirect), '/student/posts/' + id));
 });
 
+// 返回列表时从数据库核对可见帖子的互动状态，不提交任何切换操作。
+app.get('/api/student/post-states', requireStudent, requirePasswordChanged, (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const ids = [...new Set(String(req.query.ids || '').split(',')
+    .filter(id => /^[1-9][0-9]{0,14}$/.test(id)).map(Number))].slice(0, 100);
+  if (!ids.length) return res.json({ ok: true, posts: [] });
+  const uid = req.session.user.id;
+  const posts = db.prepare(`
+    SELECT p.id,
+      EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,
+      EXISTS(SELECT 1 FROM post_favorites f WHERE f.post_id=p.id AND f.user_id=?) AS favorited,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,
+      (SELECT COUNT(*) FROM post_favorites f WHERE f.post_id=p.id) AS favorites
+    FROM posts p WHERE p.deleted_at IS NULL AND p.id IN (${ids.map(() => '?').join(',')})
+  `).all(uid, uid, ...ids);
+  res.json({ ok: true, posts });
+});
+
 // 点赞局部刷新 JSON 接口（前端 fetch 提交，成功后只切换图标与数字，页面不刷新）
 app.post('/api/student/posts/:id/like', requireStudent, requirePasswordChanged, (req, res) => {
   const id = parseInt(req.params.id, 10);
@@ -1739,6 +1759,42 @@ app.post('/student/notifications/read-one', requireStudent, requirePasswordChang
   res.json({ ok: true });
 });
 
+// 个人封面归属于当前学生，上传沿用站内图片存储。
+app.post('/student/me/cover', requireStudent, requirePasswordChanged, (req, res, next) => {
+  imageUpload.array('cover', 1)(req, res, error => {
+    if (error) { cleanupUploadedFiles(req); return res.status(400).json({ ok: false, message: '请选择 5MB 以内的 JPG、PNG 或 WebP 图片。' }); }
+    next();
+  });
+}, (req, res) => {
+  const files = req.files || [];
+  const file = files[0];
+  const current = db.prepare('SELECT profile_cover FROM students WHERE id=?').get(req.session.user.id);
+  const key = str(req.body.preset);
+  const y = Number(req.body.position);
+  let cover = key;
+  if (file) {
+    const bytes = fs.readFileSync(file.path);
+    const valid = (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
+      bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ||
+      (bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP');
+    if (!valid || !['image/jpeg','image/jpg','image/png','image/webp'].includes(file.mimetype)) {
+      cleanupUploadedFiles(req);
+      return res.status(400).json({ ok: false, message: '这张图片无法使用，请重新选择 JPG、PNG 或 WebP 图片。' });
+    }
+    cover = '/uploads/' + file.filename;
+  } else if (key === 'custom' && current.profile_cover.startsWith('/uploads/')) {
+    cover = current.profile_cover;
+  } else if (!profileCovers.options.some(option => option.key === key)) {
+    return res.status(400).json({ ok: false, message: '请选择背景图片。' });
+  }
+  if (!Number.isFinite(y) || y < 0 || y > 100) {
+    cleanupUploadedFiles(req);
+    return res.status(400).json({ ok: false, message: '请重新调整图片位置。' });
+  }
+  db.prepare('UPDATE students SET profile_cover=?, profile_cover_y=? WHERE id=?').run(cover, String(y), req.session.user.id);
+  res.json({ ok: true, cover: profileCovers.resolve(cover, y) });
+});
+
 // 学生「我的」汇总页
 app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
   const uid = req.session.user.id;
@@ -1759,7 +1815,8 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
     FROM posts p
     WHERE user_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 3
   `).all(uid);
-  res.render('student-me', { user: req.session.user, title: '我的', recentPosts, counts, nicknameSaved: req.query.nickname === 'saved' });
+  const cover = db.prepare('SELECT profile_cover, profile_cover_y FROM students WHERE id=?').get(uid);
+  res.render('student-me', { user: req.session.user, title: '我的', recentPosts, counts, coverOptions: profileCovers.options, profileCover: profileCovers.resolve(cover.profile_cover, cover.profile_cover_y), nicknameSaved: req.query.nickname === 'saved' });
 });
 
 app.get(['/student/me/posts', '/student/me/comments'], requireStudent, requirePasswordChanged, (req, res) => {

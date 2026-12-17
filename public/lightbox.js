@@ -37,6 +37,7 @@
   var lastActive = null;
   var lastRect = null; // 打开时的缩略图位置（用于放大进入 / 缩小退出）
   var closing = false;
+  var touchGesture = null;
 
   // 缩略图 → 中央的位移与初始缩放
   function rectFrom(el) {
@@ -61,6 +62,7 @@
   }
 
   function show(i, dir) {
+    resetSwipe();
     var imgs = getImgs();
     if (!imgs.length) return;
     idx = (i + imgs.length) % imgs.length;
@@ -93,6 +95,7 @@
   }
 
   function close() {
+    resetSwipe();
     if (closing || box.hidden) return;
     if (!reduced && lastRect) {
       closing = true;
@@ -132,4 +135,34 @@
       (e.shiftKey ? lastButton : closeButton).focus();
     }
   });
+  // 学生手机端横向拖动切图，纵向和双指操作交给浏览器。
+  function resetSwipe() {
+    if (!touchGesture) return;
+    touchGesture = null;
+    imgEl.classList.remove('no-trans');
+    if (!closing) { imgEl.style.transform = ''; imgEl.style.opacity = ''; }
+  }
+  imgEl.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'touch' || !event.isPrimary || closing ||
+        !document.body.classList.contains('student-scope') || !matchMedia('(max-width:767px)').matches) return;
+    touchGesture = { id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, horizontal:false };
+    imgEl.setPointerCapture(event.pointerId);
+  });
+  imgEl.addEventListener('pointermove', function (event) {
+    if (!touchGesture || touchGesture.id !== event.pointerId) return;
+    var dx=event.clientX-touchGesture.x, dy=event.clientY-touchGesture.y;
+    touchGesture.dx=dx;
+    if (Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.2) touchGesture.horizontal=true;
+    if (!touchGesture.horizontal || matchMedia('(prefers-reduced-motion:reduce)').matches ||
+        document.body.classList.contains('phone-lite')) return;
+    imgEl.classList.add('no-trans');
+    imgEl.style.transform='translateX('+Math.max(-110,Math.min(110,dx*.65))+'px) scale(.985)';
+  });
+  imgEl.addEventListener('pointerup', function (event) {
+    if (!touchGesture || touchGesture.id !== event.pointerId) return;
+    var dx=touchGesture.dx, move=touchGesture.horizontal && Math.abs(dx)>60 && getImgs().length>1;
+    resetSwipe();
+    if (move) show(idx+(dx<0?1:-1),dx<0?1:-1);
+  });
+  imgEl.addEventListener('pointercancel',resetSwipe);
 })();

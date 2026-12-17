@@ -118,7 +118,9 @@
             setTimeout(function () {
               // 成功跳转优先使用表单声明的 data-success-url（改密页按角色区分）；
               // 未声明时回退到 form.action，保持登录页既有分流不变
-              location.href = form.dataset.successUrl || form.action;
+              var next = form.dataset.successUrl || form.action;
+              if (document.getElementById('loginStudentNo') && matchMedia('(max-width:767px)').matches) location.replace(next);
+              else location.href = next;
             }, phoneFlight ? 620 : 460);
             return null;
           }

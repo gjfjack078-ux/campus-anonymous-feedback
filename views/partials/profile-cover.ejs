@@ -1,0 +1,18 @@
+<dialog id="profileCoverEditor" aria-labelledby="coverEditorTitle">
+  <form id="profileCoverForm" action="/student/me/cover" method="post" enctype="multipart/form-data" data-cover-key="<%= profileCover.key %>" data-cover-url="<%= profileCover.url %>" data-cover-y="<%= profileCover.y %>">
+    <header class="cover-editor-head"><h2 id="coverEditorTitle">更换背景</h2><button type="button" data-cover-close aria-label="关闭背景设置"><%- icon('x',20) %></button></header>
+    <div class="cover-editor-body">
+      <div class="cover-preview" role="img" aria-label="背景位置预览，可上下拖动" tabindex="0"></div>
+      <p class="cover-hint">上下拖动图片，或滑动下方滑块调整位置</p>
+      <label class="cover-position">图片位置<input type="range" name="position" min="0" max="100" value="<%= profileCover.y %>"></label>
+      <fieldset><legend>选择背景</legend><div class="cover-presets">
+      <% coverOptions.forEach(option => { %><label><input type="radio" name="preset" value="<%= option.key %>"><img src="<%= option.url %>" alt="" loading="lazy"><span><%= option.name %></span></label><% }) %>
+      </div></fieldset>
+      <label class="cover-upload"><%- icon('image',19) %> 上传自己的图片<input type="file" name="cover" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <p class="cover-hint">支持 JPG、PNG、WebP，最大 5MB</p>
+      <p class="cover-status" role="status" aria-live="polite"></p>
+    </div>
+    <footer class="cover-editor-footer"><button type="button" data-cover-reset>恢复默认</button><button type="submit" class="btn btn-primary">保存背景</button></footer>
+  </form>
+</dialog>
+<script src="/profile-cover.js?v=1" defer></script>

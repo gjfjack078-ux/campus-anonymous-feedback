@@ -1,0 +1,85 @@
+/* 手机发帖的话题选择面板。仅中间的话题列表滚动。 */
+html:has(#composeTopicPicker[open]) { overflow:hidden; }
+html[data-theme] body.echo-compose #openTopicPicker {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
+  color:var(--primary); background:var(--lens); border:1px solid var(--primary);
+  border-radius:14px; font-weight:600; opacity:1;
+}
+html[data-theme] body.echo-compose #composeTopicPicker {
+  position:fixed; inset:auto 0 0; margin:0 auto; padding:0; width:100%; max-width:520px;
+  height:min(79svh,650px); max-height:calc(100dvh - 12px);
+  overflow:hidden; border:1px solid var(--border); border-bottom:0;
+  border-radius:26px 26px 0 0; color:var(--text); background:var(--surface); box-shadow:0 -12px 40px #0002;
+}
+#composeTopicPicker[open] { display:flex; flex-direction:column; }
+#composeTopicPicker::backdrop { background:#071c29a8; backdrop-filter:none; }
+#composeTopicPicker::before {
+  content:""; display:block; height:4px; min-height:4px; width:36px; margin:10px auto 2px;
+  background:var(--text-muted); border-radius:10px; opacity:.3;
+}
+#composeTopicPicker .topic-picker-heading { display:flex; align-items:center; justify-content:space-between; padding:7px 18px; flex-shrink:0; gap:8px; }
+#composeTopicPicker .topic-picker-heading h2 { font-size:20px; line-height:1.4; margin:0; }
+#composeTopicPicker [data-topic-picker-close] {
+  display:grid !important; place-items:center; width:40px; height:40px; padding:0; margin:0; flex-shrink:0;
+  border:0; background:none; color:var(--text-muted); border-radius:50%;
+}
+#composeTopicPicker #topicPickerHint { display:none; }
+#composeTopicPicker .topic-picker-search {
+  display:flex !important; align-items:center; gap:8px; margin:0 18px 12px; padding:0 12px; flex-shrink:0;
+  border:1px solid var(--border); border-radius:13px; background:var(--bg); color:var(--text-muted);
+}
+#composeTopicPicker .topic-picker-search:focus-within { outline:2px solid var(--primary); outline-offset:2px; }
+#composeTopicPicker #topicPickerSearch {
+  min-width:0; width:100%; height:44px; padding:0; margin:0; border:0; outline:none; box-shadow:none;
+  color:var(--text); background:none; font-size:16px;
+}
+#composeTopicPicker .topic-picker-tabs {
+  display:flex !important; gap:4px; flex-shrink:0; margin:0 18px 12px; padding:4px;
+  background:var(--bg); border-radius:14px;
+}
+#composeTopicPicker .topic-picker-tabs button {
+  flex:1; min-width:0; min-height:36px; padding:6px 4px; border-radius:11px;
+  border:0; background:none; color:var(--text-muted); font:inherit; font-size:14px;
+}
+#composeTopicPicker .topic-picker-tabs button[aria-pressed=true] { background:var(--surface); box-shadow:0 1px 5px #0001; color:var(--primary); font-weight:600; }
+#composeTopicPicker #topicPickerOptions {
+  display:block; flex:1; min-height:0; margin:0; padding:0 18px 12px;
+  overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+#composeTopicPicker .topic-picker-result { margin:0 0 10px; color:var(--text-muted); font-size:12px; line-height:1.5; }
+#composeTopicPicker .topic-picker-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#composeTopicPicker .compact-topic {
+  display:flex; justify-content:center; align-items:center; gap:3px; min-width:0; min-height:44px;
+  margin:0; padding:7px 5px; font:inherit; font-size:13px; line-height:1.4; text-align:center;
+  background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:12px;
+}
+#composeTopicPicker .compact-topic > span:first-child { overflow-wrap:anywhere; }
+#composeTopicPicker .compact-topic[aria-pressed=true] { color:var(--primary); background:var(--lens); border-color:var(--primary); font-weight:600; }
+#composeTopicPicker .compact-topic .picker-choice { display:inline; margin:0; font-size:12px; color:inherit; flex-shrink:0; }
+#composeTopicPicker .topic-picker-selection { display:block !important; padding:10px 18px 0; border-top:1px solid var(--border); flex-shrink:0; }
+#composeTopicPicker .topic-picker-count { display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font-size:12px; }
+#composeTopicPicker [data-topic-picker-clear] { padding:4px; border:0; background:none; color:var(--primary); font:inherit; }
+#composeTopicPicker [data-topic-picker-clear]:disabled { opacity:.45; }
+#composeTopicPicker .topic-picker-selected { display:flex; align-items:center; gap:6px; min-height:38px; overflow-x:auto; scrollbar-width:none; }
+#composeTopicPicker .topic-picker-selected:empty::before { content:"选择与你的帖子相关的话题"; font-size:12px; color:var(--text-muted); }
+#composeTopicPicker .topic-picker-selected button {
+  white-space:nowrap; flex-shrink:0; padding:5px 9px; border:0; border-radius:10px;
+  color:var(--primary); background:var(--lens); font:inherit; font-size:12px;
+}
+#composeTopicPicker .compose-picker-footer {
+  flex-wrap:nowrap; flex-shrink:0; gap:12px; padding:10px 18px max(16px,env(safe-area-inset-bottom));
+  margin:0; border:0;
+}
+#composeTopicPicker #topicPickerStatus { flex:1; margin:0; font-size:12px; line-height:1.6; color:var(--text-muted); }
+#composeTopicPicker #closeTopicPicker {
+  flex-shrink:0; width:auto; min-height:46px; margin:0; padding:0 20px; border-radius:15px; font-size:15px;
+}
+#composeTopicPicker .topic-picker-empty { grid-column:1/-1; text-align:center; padding:24px 0; font-size:14px; color:var(--text-muted); }
+@media (prefers-reduced-motion:no-preference) {
+  .phone-ready:not(.phone-lite) #composeTopicPicker .compact-topic { transition:background-color 150ms,border-color 150ms,transform 150ms; }
+  .phone-ready:not(.phone-lite) #composeTopicPicker .compact-topic:active { transform:scale(.96); }
+}
+html[data-theme=dark] #composeTopicPicker #closeTopicPicker {
+  color:#102d26; background:var(--primary); border-color:var(--primary);
+}
+#composeTopicPicker .topic-picker-tabs button:not([aria-pressed=true]):hover { background:none; color:var(--text-muted); }

@@ -4,7 +4,7 @@
 <div class="container">
   <%- include('partials/student-back', { href: backHref, label: '返回上一级', source: source }) %>
   <div class="page-title reveal">
-    <h1 class="pd-title"><%= String(post.title || '').trim() || '无标题' %></h1>
+    <h1 class="pd-title"><span class="detail-desktop-title"><%= String(post.title || '').trim() || '无标题' %></span><span hidden class="detail-phone-title"><%= String(post.title || '').trim() || String(post.content || '').split(String.fromCharCode(10))[0].trim().slice(0,20) || '校园分享' %></span></h1>
   </div>
 
   <article class="card post-card reveal">
@@ -83,7 +83,7 @@
     <% var best = comments.filter(function(c) { return c.is_accepted; })[0]; %>
     <% if (best) { %>
     <!-- 最佳回答：作者采纳后置顶单独展示 -->
-    <div class="best-answer">
+    <div class="best-answer" data-comment-id="<%= best.id %>">
       <span class="best-badge"><%- icon('check', 13) %> 最佳回答</span>
       <header class="comment-head">
         <%- avatarHTML(best.display_name, 32, best.avatar_key) %>
@@ -126,7 +126,7 @@
       <div class="comment-empty"><%- emptyArt('chat', true) %><p>还没有评论，来说第一句吧。</p></div>
     <% } %>
     <% comments.forEach(function(c) { if (c.is_accepted) return; %>
-      <div class="comment<%= c.is_admin_reply ? ' is-admin' : '' %>">
+      <div class="comment<%= c.is_admin_reply ? ' is-admin' : '' %>" data-comment-id="<%= c.id %>">
         <header class="comment-head">
           <%- avatarHTML(c.display_name, 32, c.avatar_key) %>
           <span class="c-name"><%= c.display_name %></span>
@@ -166,7 +166,7 @@
     <% }) %>
   </section>
 
-  <section class="card reveal">
+  <section class="card reveal comment-composer">
     <h2>发表评论</h2>
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
     <form method="POST" action="/student/posts/<%= post.id %>/comments<%= postQuery %>" enctype="multipart/form-data" data-inline-action="comment" novalidate>
@@ -181,6 +181,7 @@
         <span class="switch-note">匿名评论（显示网名，不显示真实姓名）</span>
       </div>
       <label for="commentImages">添加图片（可选，最多 9 张）</label>
+      <label hidden for="commentImages" class="phone-attachment"><%- icon('image',20) %><span data-attachment-label>添加图片</span></label><small hidden class="phone-attachment-hint">最多 9 张，每张 5MB 以内</small>
       <input id="commentImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发表评论</button>
     </form>
@@ -189,7 +190,7 @@
   <% if (similarPosts && similarPosts.length > 0) { %>
   <!-- 相似帖子：优先共享话题 → 同类型 → 同分区，按点赞+评论热度（无结果整块不渲染） -->
   <section class="similar-col reveal" id="similar-posts">
-    <h2 class="latest-title"><%- icon('flame', 18) %> 相似帖子</h2>
+    <h2 class="latest-title"><%- icon('flame', 18) %><span class="similar-desktop-title">相似帖子</span><span hidden class="similar-phone-title">继续看看</span></h2>
     <div class="post-list">
       <% similarPosts.forEach(function(p) { %>
         <%- include('partials/post-item', { p: p, showZone: true, postSource: source }) %>
@@ -210,6 +211,6 @@
 <dialog class="phone-reply-dialog" aria-label="发表评论">
   <button type="button" data-reply-close>收起</button>
 </dialog>
-<script src="/lightbox.js?v=8" defer></script>
+<script src="/lightbox.js?v=9" defer></script>
 <%- include('partials/student-shell-end', { section: 'zone', guideTitle: '让交流更友善', guideText: '围绕内容交流观点，回复时尊重他人的经历与感受。', guideHref: '/student/zone/' + post.zone, guideLink: '浏览更多帖子' }) %>
 <%- include('partials/footer') %>

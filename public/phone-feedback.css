@@ -1,0 +1,57 @@
+@media (prefers-reduced-motion:no-preference) {
+  body.phone-ready:not(.phone-lite) :is(.phone-letter-head button,.phone-attachment,.phone-selected-topics button,.cover-editor-footer button,.cover-upload,.topic-picker-tabs button,[data-letter-send]) {
+    transition:transform 140ms ease-out,background-color 140ms ease-out,opacity 140ms ease-out;
+  }
+  body.phone-ready:not(.phone-lite) :is(.phone-letter-head button,.phone-attachment,.phone-selected-topics button,.cover-editor-footer button,.cover-upload,.topic-picker-tabs button,[data-letter-send]):active {
+    transform:scale(.97);
+  }
+}
+body.phone-ready :is([data-compose-publish],[data-tool=draft],[data-letter-send]):disabled { opacity:.65; cursor:wait; }
+body.phone-ready .phone-closing { pointer-events:none; }
+body.phone-ready .phone-network-status {
+  position:absolute; top:100%; right:12px; z-index:5; display:flex; align-items:center; gap:12px;
+  padding:6px 12px; border:1px solid var(--border); border-radius:0 0 12px 12px;
+  color:var(--secondary); background:var(--surface); font-size:12px; box-shadow:0 3px 10px #12382a12;
+}
+body.phone-ready .phone-network-status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--primary); }
+body.phone-ready .phone-network-status button { min-height:36px; min-width:44px; border:0; background:var(--lens); border-radius:9px; color:var(--primary); font:inherit; }
+body.phone-ready .phone-network-status.has-error { color:var(--text); }
+body.phone-ready .phone-action-notice {
+  position:fixed; left:12px; right:12px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:900;
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  box-sizing:border-box; max-width:480px; margin-inline:auto; padding:4px 16px;
+  min-height:52px; border:1px solid var(--border); border-radius:16px;
+  background:var(--surface); color:var(--text); box-shadow:0 5px 24px #10382a24; font-size:14px;
+}
+.phone-action-notice a { display:flex; align-items:center; min-height:44px; color:var(--primary); font-weight:600; text-decoration:none; }
+body.phone-ready .phone-inline-error { padding:10px 12px; font-size:13px; line-height:1.6; margin:8px 0; border-radius:12px; }
+body.phone-ready :is([data-like],[data-favorite])[aria-busy=true] .act-ic { opacity:.45; }
+body.phone-ready .phone-comment-new { border-radius:12px; background:var(--lens); }
+@media (prefers-reduced-motion:no-preference) {
+  body.phone-ready:not(.phone-lite) .phone-network-status:not(.has-error)::before { animation:phone-wait 900ms ease-in-out infinite alternate; }
+  body.phone-ready:not(.phone-lite) .phone-comment-new { animation:phone-comment-arrive 1100ms ease-out both; }
+  @keyframes phone-wait { from {opacity:.35} to {opacity:1} }
+  @keyframes phone-comment-arrive { from { background:var(--lens); transform:translateY(5px); } to { background:transparent; transform:none; } }
+}
+body.phone-ready .lightbox .lb-img { touch-action:pan-y pinch-zoom; }
+#composeTopicPicker .topic-picker-tabs.phone-gliding-tabs { position:relative; isolation:isolate; }
+#composeTopicPicker .phone-gliding-tabs button { position:relative; z-index:1; }
+#composeTopicPicker .topic-picker-tabs.phone-gliding-tabs button[aria-pressed=true] { background:transparent; box-shadow:none; }
+#composeTopicPicker .phone-choice-lens {
+  position:absolute; top:0; left:0; z-index:0; pointer-events:none; opacity:0; border-radius:11px;
+  background:var(--surface); box-shadow:inset 0 1px 1px var(--glass-edge),0 2px 6px #12382a18;
+}
+#composeTopicPicker .phone-choice-lens.is-ready { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  body.phone-ready:not(.phone-lite) #composeTopicPicker .phone-choice-lens.is-ready {
+    transition:transform 260ms cubic-bezier(.22,1,.36,1),width 260ms cubic-bezier(.22,1,.36,1);
+  }
+  body.phone-ready:not(.phone-lite) :is(.choice-card:has(input:checked) .cc-check,.compose-types .radio:has(input:checked) .compose-selected) {
+    animation:phone-selection-confirm 260ms cubic-bezier(.22,1,.36,1) both;
+  }
+  body.phone-ready:not(.phone-lite) .cover-presets label:has(input:checked) img {
+    animation:phone-cover-confirm 260ms ease-out;
+  }
+  @keyframes phone-selection-confirm { 0%{transform:scale(.7);opacity:.4} 65%{transform:scale(1.15);opacity:1} 100%{transform:scale(1);opacity:1} }
+  @keyframes phone-cover-confirm { from{opacity:.65;transform:scale(.98)} to{opacity:1;transform:scale(1)} }
+}

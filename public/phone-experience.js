@@ -132,7 +132,7 @@
         const clone = item.root.cloneNode(true);
         for (const el of all('[id]',clone)) el.removeAttribute('id');
         clone.removeAttribute('id');
-        clone.style.transform = 'translateY(-'+Math.max(0,(positions.get(target.pathname)||0)-84)+'px)';
+        clone.style.transform = 'translateY(-'+Math.max(0,(positions.get(target.pathname)||0))+'px)';
         peek.append(clone);
         body.append(peek);
       }
@@ -157,7 +157,7 @@
           pages.set(visible,{root:old,title:document.title,at:Date.now(),unread:null});
         }
         old.replaceWith(item.root);
-        if (!back) history.pushState({echoChannel:true},'',key);
+        if (!back) { if (window.echoPhoneNavigation) window.echoPhoneNavigation.channel(key); else history.pushState({echoChannel:true},'',key); }
         visible = key;
         swapped = true;
         current = n;
@@ -180,7 +180,8 @@
       } catch {
         if (ticket===sequence) {
           resetPreview();
-          if (back) location.reload(); else location.assign(url.href);
+          if (window.echoPhoneFeedback) window.echoPhoneFeedback.channelError(() => change(url,back,offset));
+          else if (back) location.reload(); else location.assign(url.href);
         }
       } finally {
         if (ticket===sequence) { main.removeAttribute('aria-busy'); resetPreview(); }
@@ -280,7 +281,13 @@
         const a = tabs[active], b = tabs[previous.active];
         a.append(lens);
         a.classList.add('moving-lens');
-        const slide = lens.animate([{transform:'translateX('+(b.offsetLeft-a.offsetLeft)+'px)'},{transform:'translateX(0)'}],{duration:300,easing:ease});
+        const dx = b.offsetLeft - a.offsetLeft;
+        const slide = lens.animate([
+          {transform:'translateX('+dx+'px)'},
+          {transform:'translateX('+(dx*.45)+'px) scale(1.17,.92)',offset:.5},
+          {transform:'translateX('+(-Math.sign(dx)*2)+'px) scale(.97,1.03)',offset:.88},
+          {transform:'none'}
+        ],{duration:340,easing:'cubic-bezier(.23,.65,.35,1)'});
         slide.onfinish = slide.oncancel = () => { lens.remove(); a.classList.remove('moving-lens'); };
       }
     }
@@ -384,8 +391,11 @@
     const section = field.closest('section');
     const anchor = document.createComment('comment form');
     section.before(anchor);
+    function placeReplyForm() { if (mobile.matches) dialog.append(section); else anchor.after(section); }
+    placeReplyForm();
     function openReply() {
-      dialog.append(section);
+      if (!mobile.matches) return;
+      placeReplyForm();
       dialog.showModal();
       field.focus();
     }
@@ -397,14 +407,15 @@
     };
     one('[data-reply-close]').onclick = () => dialog.close();
     dialog.addEventListener('close', () => {
-      anchor.after(section);
+      if (!mobile.matches) anchor.after(section);
       one('[data-reply-open] span').textContent = field.value.trim() || '写下你的想法…';
     });
     dialog.onclick = e => { if (e.target === dialog && e.clientY < dialog.getBoundingClientRect().top) dialog.close(); };
     new MutationObserver(() => {
       if (dialog.open && !field.value && !one('[data-form-error]',section)) dialog.close();
     }).observe(one('#comments'),{childList:true,subtree:true});
-    mobile.addEventListener('change', () => { if (dialog.open) dialog.close(); });
+    mobile.addEventListener('change', () => { if (dialog.open) dialog.close(); placeReplyForm(); });
+    if (mobile.matches && one('[data-form-error]',section)) queueMicrotask(openReply);
     for (const proxy of all('[data-proxy]',bar)) {
       const btn = one('.post-card [data-'+proxy.dataset.proxy+']');
       function sync() {

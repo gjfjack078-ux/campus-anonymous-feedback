@@ -40,11 +40,71 @@
       var on = selected.indexOf(button.dataset.pickerTag) !== -1;
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.querySelector('.picker-choice').textContent = on ? '✓ 已选择' : '+ 选择';
+      button.querySelector('.picker-choice').textContent = compactTopics.matches ? (on ? '✓' : '') : (on ? '✓ 已选择' : '+ 选择');
     });
     syncPickerStatus();
   }
   var topicDirectory;
+  var compactTopics = matchMedia('(max-width:767px)');
+  var pickerSearch = document.getElementById('topicPickerSearch');
+  var pickerTabs = picker.querySelector('.topic-picker-tabs');
+  var selectedRow = picker.querySelector('.topic-picker-selected');
+  var pickerClear = picker.querySelector('[data-topic-picker-clear]');
+  var topicGroups = [], topicGroup = 0;
+  function drawCompactTopics() {
+    var query = pickerSearch.value.trim().replace(/^#/, '').toLocaleLowerCase();
+    pickerTabs.querySelectorAll('button').forEach(function (button,i) {
+      button.setAttribute('aria-pressed',String(i === topicGroup));
+    });
+    var source = query ? topicGroups.flatMap(function (group) { return group.topics; })
+      : topicGroups[topicGroup]?.topics || [];
+    var topics = source.filter(function (topic,i,list) {
+      return topic.name.toLocaleLowerCase().includes(query) && list.findIndex(function (item) { return item.name === topic.name; }) === i;
+    });
+    pickerOptions.replaceChildren();
+    var heading = document.createElement('p');
+    heading.className = 'topic-picker-result';
+    heading.textContent = (query ? '搜索结果' : '选择相关话题') + ' · ' + topics.length + ' 个';
+    pickerOptions.append(heading);
+    var grid = document.createElement('div');
+    grid.className = 'topic-picker-grid';
+    topics.forEach(function (topic) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'compact-topic';
+      button.dataset.pickerTag = topic.name; button.title = topic.name;
+      var name = document.createElement('span'); name.textContent = '#' + topic.name;
+      var check = document.createElement('span'); check.className = 'picker-choice'; check.setAttribute('aria-hidden','true');
+      button.append(name,check);
+      button.addEventListener('click',function () { toggleTag(topic.name,pickerStatus); });
+      grid.append(button);
+    });
+    if (!topics.length) {
+      var empty = document.createElement('p');
+      empty.className = 'topic-picker-empty'; empty.textContent = '没有找到相关话题，试试其他关键词。';
+      grid.append(empty);
+    }
+    pickerOptions.append(grid);
+    syncGallery();
+  }
+  function setupCompactTopics(sections) {
+    topicGroups = sections; topicGroup = Math.min(topicGroup,Math.max(0,sections.length-1));
+    pickerTabs.replaceChildren();
+    sections.forEach(function (group,i) {
+      var button = document.createElement('button'); button.type = 'button';
+      button.textContent = group.title.replace('交流区','区').replace('话题','').trim();
+      button.addEventListener('click',function () {
+        topicGroup = i; pickerSearch.value = ''; drawCompactTopics(); pickerOptions.scrollTop = 0;
+      });
+      pickerTabs.append(button);
+    });
+    drawCompactTopics();
+  }
+  pickerSearch.addEventListener('input',function () { drawCompactTopics(); pickerOptions.scrollTop = 0; });
+  pickerClear.addEventListener('click',function () {
+    tags.value = ''; tags.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  picker.querySelector('[data-topic-picker-close]').addEventListener('click',function () { picker.close(); });
+  compactTopics.addEventListener('change',function () { if (picker.open) renderTopics(); });
 
   function loadTopicDirectory() {
     if (!topicDirectory) {
@@ -96,6 +156,7 @@
     try {
       var sections = await loadTopicDirectory();
       if (request !== topicRequest) return;
+      if (compactTopics.matches) { setupCompactTopics(sections); return; }
       pickerOptions.replaceChildren();
       sections.forEach(function (source) {
         var section = document.createElement('section');
@@ -140,12 +201,24 @@
     }
   }
   function syncPickerStatus() {
-    var count = tags.value.split(/\s+/).filter(function (tag) { return tag.replace(/^#+/, ''); }).length;
-    pickerStatus.textContent = count >= 5 ? '已选择 ' + count + ' 个话题。最多选择 5 个，可先取消已有话题。' : '已选择 ' + count + ' / 5 个话题';
+    var selected = selectedTags(), count = selected.length;
+    pickerStatus.textContent = compactTopics.matches ? '最多选择 5 个话题' :
+      count >= 5 ? '已选择 ' + count + ' 个话题。最多选择 5 个，可先取消已有话题。' : '已选择 ' + count + ' / 5 个话题';
+    document.getElementById('topicPickerCount').textContent = '已选 ' + count + ' / 5';
+    pickerClear.disabled = !count;
+    selectedRow.replaceChildren();
+    selected.forEach(function (name) {
+      var button = document.createElement('button'); button.type = 'button';
+      button.textContent = '#' + name + ' ×'; button.setAttribute('aria-label','移除话题' + name);
+      button.addEventListener('click',function () { toggleTag(name,pickerStatus); });
+      selectedRow.append(button);
+    });
   }
   document.getElementById('openTopicPicker').addEventListener('click', function () {
+    pickerSearch.value = ''; topicGroup = 0;
     renderTopics();
     picker.showModal();
+    if (compactTopics.matches) picker.querySelector('[data-topic-picker-close]').focus();
   });
   document.getElementById('closeTopicPicker').addEventListener('click', function () { picker.close(); });
 

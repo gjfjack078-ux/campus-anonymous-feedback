@@ -1,15 +1,16 @@
-<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section' }) %>
+<%- include('partials/header', { bodyClass: 'page-ig echo-home echo-section phone-letter-compose' }) %>
 <%- include('partials/student-nav', { active: 'letters' }) %>
 <%- include('partials/student-shell-start', { active: 'letters' }) %>
 <div class="container narrow">
+  <header hidden class="phone-letter-head"><button type="button" data-back-fallback="/student/letters">取消</button><strong>写私密信件</strong><button type="button" data-letter-send>发送</button></header>
   <%- include('partials/student-back', { href: '/student/letters', label: '返回上一级' }) %>
   <div class="page-title reveal">
     <h1>写私密信件</h1>
   </div>
 
-  <div class="card reveal">
+  <div class="card reveal letter-editor-card">
     <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
-    <form method="POST" action="/student/letters" enctype="multipart/form-data">
+    <form id="phoneLetterForm" method="POST" action="/student/letters" enctype="multipart/form-data">
       <label for="letterReceiver">收信人</label>
       <select id="letterReceiver" name="receiver_admin_id" required aria-describedby="letterPrivacy">
         <option value="">请选择收信人</option>
@@ -40,6 +41,7 @@
       <textarea id="letterContent" name="content" maxlength="1000" data-max="1000" rows="6" required placeholder="把想说的话写下来…"><%= values.content %></textarea>
 
       <label for="letterImages">添加图片（可选，最多 9 张）</label>
+      <label hidden for="letterImages" class="phone-attachment"><%- icon('image',20) %><span data-attachment-label>添加图片</span></label><small hidden class="phone-attachment-hint">最多 9 张，每张 5MB 以内</small>
       <input id="letterImages" type="file" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
 
       <button type="submit" class="btn btn-primary"><%- icon('send', 16) %> 发送</button>

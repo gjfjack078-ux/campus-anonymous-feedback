@@ -9,7 +9,8 @@
   <header hidden class="phone-settings-title"><a href="/student/me" aria-label="返回我的"><%- icon('arrow-left',20) %></a><h1>账号设置</h1></header>
   <%- include('partials/desktop-profile') %>
   <!-- 身份卡片 -->
-  <section class="card me-card reveal">
+  <section class="card me-card reveal" style="--profile-cover:url(&quot;<%= profileCover.url %>&quot;);--profile-cover-y:<%= profileCover.y %>%">
+    <span hidden class="profile-cover-image" aria-hidden="true"></span><button hidden type="button" class="profile-cover-edit" data-cover-open><%- icon("image",14) %> 更换背景</button>
     <div class="me-id">
       <%- avatarHTML(user.nickname || user.realName, 56, user.personalAvatar) %>
       <div class="me-id-text">
@@ -18,7 +19,7 @@
       </div>
       <a hidden class="profile-avatar-link" href="#avatarSettings"><%- icon('image',15) %> 更换头像 <%- icon('chevron-right',14) %></a>
       <div class="me-actions" id="accountSettings">
-        <button class="btn btn-ghost" type="button" data-theme-toggle><%- icon('moon', 16) %> 切换主题</button>
+        <button class="btn btn-ghost" type="button" data-theme-toggle><%- icon('moon', 16) %> <span data-theme-label>深色星空</span></button>
         <a class="btn btn-ghost" href="/change-nickname"><%- icon('user', 16) %> 修改网名</a>
         <a class="btn btn-ghost" href="/change-password"><%- icon('lock', 16) %> 修改密码</a>
         <a class="btn btn-ghost me-logout" href="/logout"><%- icon('logout', 16) %> 退出登录</a>
@@ -33,7 +34,7 @@
       <button type="button" data-drawer-panel="drafts"><%- icon('inbox',25) %>草稿箱<b hidden data-drawer-count></b></button>
       <button type="button" data-drawer-panel="notes"><%- icon('pencil',25) %>随手记</button>
       <a href="/student/topics"><%- icon('hash',25) %>话题广场</a>
-      <a href="/student/topics?group=followed"><%- icon('star',25) %>我关注的话题</a>
+      <a href="/student/topics?group=followed"><%- icon('star',25) %>关注话题</a>
     </div>
 
     <a class="mc-item me-notifications" href="/student/notifications">
@@ -53,6 +54,7 @@
 
   <header hidden class="profile-avatar-title"><a href="/student/me" aria-label="返回我的"><%- icon('arrow-left',22) %></a><h1>更换头像</h1></header>
   <%- include('partials/avatar-settings') %>
+<%- include('partials/profile-cover') %>
 </div>
 <%- include('partials/student-shell-end', { section: 'me', guideTitle: '常用入口', guideText: '收藏喜欢的帖子，也可以通过私密信件向管理员反馈。', guideHref: '/student/favorites', guideLink: '查看收藏' }) %>
 <%- include('partials/footer') %>
