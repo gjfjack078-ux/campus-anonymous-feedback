@@ -7,6 +7,7 @@
 
   <p hidden role="status" class="profile-save-feedback"></p>
   <header hidden class="phone-settings-title"><a href="/student/me" aria-label="返回我的"><%- icon('arrow-left',20) %></a><h1>账号设置</h1></header>
+  <%- include('partials/desktop-profile') %>
   <!-- 身份卡片 -->
   <section class="card me-card reveal">
     <div class="me-id">
@@ -32,7 +33,7 @@
       <button type="button" data-drawer-panel="drafts"><%- icon('inbox',25) %>草稿箱<b hidden data-drawer-count></b></button>
       <button type="button" data-drawer-panel="notes"><%- icon('pencil',25) %>随手记</button>
       <a href="/student/topics"><%- icon('hash',25) %>话题广场</a>
-      <a href="#widget-following"><%- icon('star',25) %>我关注的话题</a>
+      <a href="/student/topics?group=followed"><%- icon('star',25) %>我关注的话题</a>
     </div>
 
     <a class="mc-item me-notifications" href="/student/notifications">
@@ -50,7 +51,6 @@
     <% if (!recentPosts.length) { %><a href="/student/posts/new">写下第一篇帖子 <%- icon('plus',18) %></a><% } %>
   </section>
 
-  <a hidden class="mobile-entry profile-tools" href="#mobile-tools"><%- icon('more',18) %> 更多工具与公告 <%- icon('chevron-down',16) %></a>
   <header hidden class="profile-avatar-title"><a href="/student/me" aria-label="返回我的"><%- icon('arrow-left',22) %></a><h1>更换头像</h1></header>
   <%- include('partials/avatar-settings') %>
 </div>

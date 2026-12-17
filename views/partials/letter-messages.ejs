@@ -2,28 +2,34 @@
   <h2 id="letterHistoryTitle">对话记录（<%= messages.length %> 条）</h2>
   <div class="msg-scroll" role="region" aria-labelledby="letterHistoryTitle" tabindex="0">
     <div class="letter-conv" id="letterConv">
-      <% let previousSender, previousDay;
+      <% let previousSender, previousDay, previousTime;
          messages.forEach(message => {
            const day = message.created_at.slice(0, 10);
            const newDay = day !== previousDay;
+           const timestamp = message.created_at.replace(' ', 'T');
+           const currentTime = Date.parse(timestamp + 'Z');
+           const showTime = viewer === 'student' && (newDay || currentTime - previousTime > 5 * 60 * 1000);
+           previousTime = currentTime;
            previousDay = day;
            const ownMessage = message.sender_type === viewer;
-           const sameSender = previousSender === message.sender_type;
+           const sameSender = !showTime && previousSender === message.sender_type;
            previousSender = message.sender_type;
       %>
-        <% if (viewer === 'student' && newDay) { %><div hidden class="mail-day"><%= day %></div><% } %>
+        <% if (showTime) { %>
+          <time class="mail-day" datetime="<%= timestamp %>"><%= newDay ? day + ' ' : '' %><%= timestamp.slice(11, 16) %></time>
+        <% } %>
         <div class="msg-row <%= ownMessage ? 'mine' : 'theirs' %><%= sameSender ? ' grp' : '' %>">
           <% if (sameSender) { %><span class="msg-avatar-ph"></span>
           <% } else { %><%- avatarHTML(message.display_name, 30) %><% } %>
           <div class="msg-bubble">
-            <% if (!sameSender) { %><span class="msg-name"><%= ownMessage ? '我' : message.display_name %></span><% } %>
+            <% if (viewer !== 'student' && !sameSender) { %><span class="msg-name"><%= ownMessage ? '我' : message.display_name %></span><% } %>
             <% if (message.content) { %><p><%= message.content %></p><% } %>
             <% if (message.images && message.images.length) { %>
               <div class="msg-images">
                 <% message.images.forEach(image => { %><img src="<%= image %>" alt="消息图片" loading="lazy" tabindex="0" aria-haspopup="dialog" data-lightbox><% }) %>
               </div>
             <% } %>
-            <time datetime="<%= message.created_at.replace(' ', 'T') %>"><span class="mail-date"><%= day %> </span><%= message.created_at.slice(11, 16) %></time>
+            <% if (viewer !== 'student') { %><time datetime="<%= timestamp %>"><span class="mail-date"><%= day %> </span><%= message.created_at.slice(11, 16) %></time><% } %>
           </div>
         </div>
       <% }); %>

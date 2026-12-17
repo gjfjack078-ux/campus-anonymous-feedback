@@ -2,6 +2,8 @@
 <%- include('partials/student-nav', { active: 'favorites' }) %>
 <%- include('partials/student-shell-start', { active: 'favorites' }) %>
 <div class="container">
+  <style media="(min-width: 768px)">.container > .student-back { display:none; }</style>
+  <%- include('partials/student-back', { href: '/student/me', label: '返回上一级' }) %>
   <%- include('partials/page-hero', { title: '我的收藏', note: '你收藏过的帖子都收在这里。', heroIcon: 'bookmark' }) %>
 
   <% if (posts.length === 0) { %>

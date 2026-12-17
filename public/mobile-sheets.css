@@ -1,5 +1,6 @@
 /* 学生端手机弹层，沿用主题变量与原有列表。 */
 html:has(.mobile-sheet[open]) { overflow:hidden; }
+@media (max-width:767px) {
 dialog.mobile-sheet {
   width:100%; max-width:none;
   padding:10px 16px calc(22px + env(safe-area-inset-bottom)); border-radius:27px 27px 0 0;
@@ -30,12 +31,14 @@ dialog.mobile-sheet::backdrop { background:#102a2a69; backdrop-filter:none; }
 #announcementSheet details[open] summary { border-bottom:1px solid var(--border); }
 #announcementSheet details p { margin:12px 0; line-height:1.75; font-size:15px; }
 #announcementSheet details time { margin:10px 0 14px; }
+}
 :is(#draftGallery,#noteBrowser) {
   background:radial-gradient(circle at 75% 42px,#ffdd8655,transparent 52px),
     radial-gradient(ellipse 95% 175px at 94% 0,#41ccac52,transparent),
     linear-gradient(165deg,#48cfc221,transparent 58%),var(--bg);
   padding-inline:clamp(12px,4vw,24px);
 }
+@media (max-width:767px) {
 dialog.mobile-sheet[open] {
   /* 让浏览器从视口两端定位，避免长列表和地址栏变化将弹层推到屏幕外。 */
   position:fixed;
@@ -71,6 +74,7 @@ dialog.mobile-sheet > .draft-list,
   :is(#draftGallery,#noteBrowser) > h2 { margin:0 40px 8px 0; font-size:19px; }
   :is(#draftGallery,#noteBrowser)::before { margin-bottom:6px; }
   dialog#noteBrowser .sheet-write { min-height:36px; margin-bottom:4px; }
+}
 }
 .mobile-sheet > h2 { margin:8px 40px 2px 4px; font-size:24px; letter-spacing:.03em; }
 .mobile-sheet .sheet-intro { display:block !important; margin:0 0 19px 4px; color:var(--text-muted); font-size:13px; }
@@ -114,3 +118,27 @@ dialog.mobile-sheet > button:last-child::before { content:"×"; font:24px/1 sans
 .draft-zone { grid-area:2/1; justify-self:start; display:block !important; background:var(--soft-bg); color:var(--primary); font-size:12px; padding:3px 7px; border-radius:9px; }
 #draftGallery .draft-link small { grid-area:2/2; font-size:11px; }
 #draftGallery .draft-list button { padding:8px; margin:0; font-size:12px; border:1px solid var(--border); border-left:none; border-radius:0 16px 16px 0; background:var(--surface); color:var(--primary); }
+@media (min-width:768px) {
+  .widget-toolbar:has([aria-haspopup="dialog"]) { margin-bottom:0; }
+  .widget-toolbar .widget-toggle[aria-haspopup="dialog"]::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--primary); }
+  .widget-toolbar .widget-toggle[aria-haspopup="dialog"] { min-height:42px; padding:0 5px; }
+  :is(#draftGallery,#noteBrowser)[open] {
+    display:flex; flex-direction:column; width:min(560px,90vw); min-height:min(480px,75vh);
+    max-height:85vh; padding:24px; overflow:hidden; border-radius:24px;
+    background:radial-gradient(ellipse 90% 150px at 100% 0,#64cabe30,transparent),var(--bg);
+    box-shadow:0 22px 64px #061c2733;
+  }
+  :is(#draftGallery,#noteBrowser) .draft-list { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:5px; }
+  :is(#draftGallery,#noteBrowser) > button:last-child {
+    display:grid; place-items:center; width:36px; height:36px; min-height:0; padding:0; margin:0;
+    color:var(--text); background:var(--soft-bg); border:0; border-radius:50%; box-shadow:none;
+  }
+  .mobile-sheet .sheet-intro::after { right:75px; }
+  #noteBrowser .sheet-write { background:var(--primary); color:var(--bg); border-radius:13px; }
+  #noteBrowser .note-card { flex:none; }
+  .mobile-sheet .draft-link:hover { border-color:var(--primary); }
+  .mobile-sheet .draft-link { cursor:pointer; }
+  .mobile-sheet .note-chip { padding-inline:18px; }
+  #draftGallery .draft-list { align-content:start; }
+  #draftGallery .draft-list button { font-size:14px; padding-inline:16px; }
+}

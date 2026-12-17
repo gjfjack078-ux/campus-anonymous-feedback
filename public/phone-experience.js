@@ -5,6 +5,25 @@
   const all = (s, root = document) => Array.from(root.querySelectorAll(s));
   const body = document.body;
   const mobile = matchMedia('(max-width: 767px)');
+  // 手机软键盘会改变可见高度，有些浏览器还会上移可见区域。
+  if (body.classList.contains('echo-letter')) {
+    const viewport = window.visualViewport;
+    function fitLetter() {
+      if (!mobile.matches) return;
+      const height = viewport?.height || window.innerHeight;
+      const messages = one('#letterDetail .msg-scroll');
+      const atEnd = messages && messages.scrollHeight - messages.scrollTop - messages.clientHeight < 5;
+      body.style.setProperty('--letter-height', height + 'px');
+      body.style.setProperty('--letter-top', (viewport?.offsetTop || 0) + 'px');
+      body.classList.toggle('letter-compact', height < 500);
+      if (atEnd) messages.scrollTop = messages.scrollHeight;
+    }
+    viewport?.addEventListener('resize', fitLetter);
+    viewport?.addEventListener('scroll', fitLetter);
+    window.addEventListener('resize', fitLetter);
+    window.addEventListener('pageshow', fitLetter);
+    fitLetter();
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const light = navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 4;
   const motion = () => mobile.matches && !reduced.matches && !light;

@@ -153,13 +153,36 @@
     if (badge) collapse.appendChild(badge);
     var grip = node('button', 'widget-move', '⠿'); grip.type = 'button'; grip.draggable = true; grip.setAttribute('aria-label', '拖动排序 ' + collapse.textContent);
     var up = node('button', 'widget-move', '↑'), down = node('button', 'widget-move', '↓'); up.type = down.type = 'button'; up.setAttribute('aria-label', '上移卡片'); down.setAttribute('aria-label', '下移卡片');
-    function apply() { var closed = !!settings.collapsed[key]; body.hidden = closed; collapse.setAttribute('aria-expanded', String(!closed)); }
-    collapse.setAttribute('aria-controls', body.id); collapse.onclick = function () { settings.collapsed[key] = !settings.collapsed[key]; apply(); persistSettings(); };
+    var popup = key === 'drafts' || key === 'notes';
+    var wide = matchMedia('(min-width:768px)');
+    function apply() {
+      if (popup && wide.matches) {
+        body.hidden = true;
+        collapse.removeAttribute('aria-expanded');
+        collapse.setAttribute('aria-haspopup', 'dialog');
+        collapse.setAttribute('aria-controls', key === 'drafts' ? 'draftGallery' : 'noteBrowser');
+        return;
+      }
+      collapse.removeAttribute('aria-haspopup');
+      collapse.setAttribute('aria-controls', body.id);
+      var closed = !!settings.collapsed[key]; body.hidden = closed; collapse.setAttribute('aria-expanded', String(!closed)); }
+    if (popup) wide.addEventListener('change', apply);
+    collapse.onclick = function () {
+      if (popup && wide.matches) {
+        body.querySelector(key === 'drafts' ? '[data-browse-drafts]' : '[data-browse]').click();
+        return;
+      }
+      settings.collapsed[key] = !settings.collapsed[key];
+      apply();
+      persistSettings();
+    };
     up.onclick = function () { var before = card.previousElementSibling; if (before && before.dataset.widget) { rail.insertBefore(card, before); persistSettings(); } };
     down.onclick = function () { var next = card.nextElementSibling; if (next && next.dataset.widget) { rail.insertBefore(next, card); persistSettings(); } };
     grip.ondragstart = function (event) { event.dataTransfer.setData('text/plain', key); event.dataTransfer.effectAllowed = 'move'; };
     card.ondragover = function (event) { event.preventDefault(); };
     card.ondrop = function (event) { event.preventDefault(); var other = widgets.find(function (e) { return e.dataset.widget === event.dataTransfer.getData('text/plain'); }); if (other && other !== card) { rail.insertBefore(other, card); persistSettings(); } };
+    var symbol = document.getElementById('rail-widget-' + key);
+    if (symbol) collapse.prepend(symbol.content.cloneNode(true));
     bar.append(collapse, grip, up, down); card.append(bar, body); controls.push(apply); apply();
   });
   var saving = false, queued = false;

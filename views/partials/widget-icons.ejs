@@ -1,0 +1,3 @@
+<% for (const [key,symbol] of Object.entries({announcements:'megaphone',following:'star',drafts:'inbox',notes:'pencil',topics:'flame','zone-topics':'hash'})) { %>
+  <template id="rail-widget-<%= key %>"><span hidden class="rail-symbol <%= symbol %>"><%- icon(symbol,18) %></span></template>
+<% } %>

@@ -1752,7 +1752,11 @@ app.get('/student/me', requireStudent, requirePasswordChanged, (req, res) => {
     notifications: studentNotificationCount(uid)
   };
   const recentPosts = db.prepare(`
-    SELECT id, title, substr(content,1,60) AS excerpt, created_at FROM posts
+    SELECT p.id, p.title, p.zone, substr(p.content,1,60) AS excerpt, p.created_at,
+      (SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id AND c.deleted_at IS NULL) AS replies,
+      (SELECT COUNT(*) FROM post_favorites f WHERE f.post_id=p.id) AS saves
+    FROM posts p
     WHERE user_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 3
   `).all(uid);
   res.render('student-me', { user: req.session.user, title: '我的', recentPosts, counts, nicknameSaved: req.query.nickname === 'saved' });

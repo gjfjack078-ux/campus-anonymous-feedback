@@ -4,9 +4,8 @@ body.student-scope.page-ig { padding: 0 0 calc(85px + env(safe-area-inset-bottom
 body.student-scope .ig-shell { display:block; width:100%; margin:0; padding:12px 10px; }
 body.student-scope .ig-main { display:block; min-width:0; }
 body.student-scope .ig-main > .ig-right { display:none; }
-body.student-scope .ig-main:has(.me-card) > .ig-right,
-body.student-scope .ig-main:has(#composeForm) > .ig-right { display:flex; flex-direction:column; position:static; margin-top:14px; }
-.echo-compose #mobile-tools > :not([data-widget="drafts"]) { display:none; }
+body.student-scope .ig-main:has(.me-card) > .ig-right { display:flex; flex-direction:column; position:static; margin-top:14px; }
+body.student-scope.echo-compose .ig-main > .ig-right { display:none; }
 .student-scope #mobile-tools .home-desktop-ann { display:block; }
 .student-scope .mobile-entry { display:flex !important; gap:10px; align-items:center; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:14px; margin:10px 0; text-decoration:none; }
 .mobile-entry svg:last-child { margin-left:auto; }
@@ -79,7 +78,7 @@ body.student-scope .page-hero { min-height:0; padding:16px; margin-bottom:12px; 
 .echo-mailbox .container:has(.has-unread) .mail-tabs label:last-child::after { content:""; position:absolute; top:5px; right:10px; width:9px; height:9px; border-radius:50%; background:var(--danger); }
 body.echo-mailbox .letter-list { background:none; border:0; box-shadow:none; overflow:visible; }
 .echo-mailbox .mailbox-list-scroll { padding:5px; overflow:visible; }
-body.echo-mailbox .letter-item { padding:18px 13px; margin-bottom:9px; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:17px; box-shadow:0 4px 14px #37241009; }
+body.echo-mailbox .container .letter-item { padding:10px 12px; margin-bottom:7px; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:17px; box-shadow:0 4px 14px #37241009; }
 .echo-mailbox .letter-item .avatar { width:50px !important; height:50px !important; border-radius:50%; }
 .echo-mailbox .lit-body { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; }
 .echo-mailbox .lit-meta { display:contents; }
@@ -99,10 +98,17 @@ body.echo-mailbox .letter-item { padding:18px 13px; margin-bottom:9px; align-ite
 .echo-mailbox .container:has([value=unread]:checked):not(:has(.has-unread)) .mail-no-match { display:block !important; text-align:center; padding:36px 0; }
 
 /* 手机对话页，消息区独立滚动 */
-body.student-scope.echo-letter { padding:0; }
+html:has(body.echo-letter),body.student-scope.echo-letter { overflow:hidden; overscroll-behavior:none; padding:0; }
+body.echo-letter .ig-shell {
+  position:fixed; inset:var(--letter-top,0px) 0 auto;
+  height:100vh; height:var(--letter-height,100dvh); overflow:hidden;
+}
+body.echo-letter .ig-main { height:100%; }
+.echo-letter #letterDetail .letter-composer { flex:none; max-height:45%; overscroll-behavior:contain; }
+.echo-letter #letterDetail .lt-body .msg-scroll { min-height:0; overflow-y:auto; overscroll-behavior-y:contain; }
 body.echo-letter .bottom-nav,.echo-letter .student-back span,.echo-letter .mail-date { display:none; }
 body.echo-letter .ig-shell { padding:0; }
-body.echo-letter .ig-main > .container { display:flex; flex-direction:column; height:100dvh; padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom); }
+body.echo-letter .ig-main > .container { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom); }
 .echo-letter .container > .student-back { position:absolute; top:calc(8px + env(safe-area-inset-top)); left:13px; margin:0; width:42px; height:42px; justify-content:center; z-index:2; padding:0; border-radius:50%; }
 .echo-letter .container > .page-title { flex:none; background:none; border:0; box-shadow:none; padding:14px 0 14px 52px; margin:0; }
 .echo-letter .page-title h1 { font-size:21px; margin:0; }
@@ -117,13 +123,12 @@ body.echo-letter .ig-main > .container { display:flex; flex-direction:column; he
 .echo-letter #letterDetail .msg-scroll { flex:1; padding:0; background:none; max-height:none; scrollbar-gutter:auto; scrollbar-width:thin; }
 .echo-letter .mail-day { display:block !important; margin:12px auto; padding:4px 12px; background:var(--soft-bg); color:var(--text-muted); font-size:12px; border-radius:18px; }
 .echo-letter #letterDetail .msg-row { align-items:flex-start; margin:10px 0; }
-.echo-letter #letterDetail .msg-bubble { border-radius:17px; padding:12px 15px; font-size:16px; line-height:1.6; max-width:78%; }
+.echo-letter #letterDetail .msg-bubble { border-radius:17px; padding:8px 12px; font-size:16px; line-height:1.5; max-width:78%; }
 .echo-letter #letterDetail .mine .msg-bubble { background:linear-gradient(120deg,#077d73,#14856d); color:white; }
-.echo-letter #letterDetail .msg-bubble time { text-align:right; font-size:12px; opacity:.88; }
-.echo-letter #letterDetail .letter-composer { order:1; padding:9px 0; background:var(--surface); border:0; border-top:1px solid var(--border); border-radius:0; box-shadow:none; max-height:42dvh; overflow:auto; }
+.echo-letter #letterDetail .letter-composer { order:1; padding:9px 0; background:var(--surface); border:0; border-top:1px solid var(--border); border-radius:0; box-shadow:none; overflow:auto; }
 .echo-letter .letter-composer form { grid-template-columns:42px minmax(0,1fr) 44px; gap:4px; align-items:center; }
 .echo-letter .letter-composer-actions { display:contents; }
-.echo-letter .letter-composer :is(label[for=letterReply],summary span,button span,.reply-status:empty) { display:none; }
+.echo-letter .letter-composer :is(summary span,.reply-status:empty) { display:none; }
 .echo-letter #letterReply { grid-area:1/2; height:46px; min-height:0; padding:11px 13px; border-radius:23px; resize:none; line-height:22px; }
 .echo-letter .letter-composer .char-counter { grid-area:2/2; font-size:11px; }
 .echo-letter .letter-attachments { grid-area:1/1; }
@@ -134,9 +139,12 @@ body.echo-letter .ig-main > .container { display:flex; flex-direction:column; he
 .echo-letter .letter-attachments[open] summary span { display:inline; }
 .echo-letter #letterDetail .letter-composer-actions button { grid-area:1/3; width:43px; min-width:0; height:43px; margin:0; padding:0; border-radius:50%; }
 .echo-letter .letter-composer button svg { width:20px; height:20px; }
-@media (max-height:520px) {
-  body.echo-letter .ig-main > .container { min-height:570px; }
-}
+.echo-letter.letter-compact .mail-privacy { display:none !important; }
+.echo-letter.letter-compact #letterDetail .lt-head { padding:4px 10px; }
+.echo-letter.letter-compact .container > .page-title { padding-block:8px; }
+.echo-letter.letter-compact .container > .student-back { top:env(safe-area-inset-top); }
+.echo-letter.letter-compact #letterDetail .lt-body { padding-top:3px; }
+.echo-letter.letter-compact #letterDetail .letter-composer { padding-block:4px; }
 .student-scope :is(input,textarea,select),.echo-compose #composeForm :is(#postTitle,#postContent,#postTags) { font-size:16px; }
 .echo-letter .lt-head .post-head-line { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:5px 8px; align-items:center; }
 .echo-letter .lt-head .avatar { grid-row:1/3; }

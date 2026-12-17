@@ -8,7 +8,7 @@
 <aside id="mobile-tools" class="ig-right" aria-label="话题与公告">
   <%- include('followed-topics') %>
   <% if ((typeof railAnnouncements !== 'undefined') && railAnnouncements.length) { %>
-    <div class="home-desktop-ann">
+    <div class="home-desktop-ann ig-side-card">
       <%- include('home-announcements', { announcements: railAnnouncements }) %>
     </div>
   <% } %>

@@ -654,7 +654,22 @@
   var letterStatus = document.getElementById('letterPaneStatus');
   var letterRequest;
   if (pane) {
-    document.querySelectorAll('.letter-item').forEach(function (item) {
+    const desktopMail = window.matchMedia('(min-width: 768px)');
+    const items = Array.from(document.querySelectorAll('.letter-item'));
+    const filters = document.querySelector('.mail-tabs');
+    function filterLetters() {
+      const value = filters.querySelector('input:checked').value;
+      let count = 0;
+      for (const item of items) {
+        item.hidden = desktopMail.matches && !(value === 'all' || item.dataset.state === value ||
+          (value === 'unread' && item.classList.contains('has-unread')));
+        if (!item.hidden) count++;
+      }
+      const empty = document.querySelector('.mail-no-match');
+      if (empty) empty.hidden = !!count;
+    }
+    filters.addEventListener('change', filterLetters);
+    items.forEach(function (item) {
       item.addEventListener('click', async function (event) {
         if (!window.matchMedia('(min-width: 768px)').matches ||
             event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -683,17 +698,22 @@
           scrollLetter(pane);
           var current = document.querySelector('.letter-item[aria-current]');
           if (current) current.removeAttribute('aria-current');
-          var badge = document.querySelector('.student-navigation a[href="/student/letters"] .campus-count');
-          var freshBadge = doc.querySelector('.student-navigation a[href="/student/letters"] .campus-count');
-          if (badge && freshBadge) badge.replaceWith(freshBadge);
-          else if (badge) badge.remove();
+          for (const selector of ['.ig-nav .ig-badge', '.bottom-nav .mobile-dot']) {
+            const [nav, indicator] = selector.split(' ');
+            const query = nav + ' a[href="/student/letters"] ' + indicator;
+            const badge = document.querySelector(query);
+            const fresh = doc.querySelector(query);
+            if (badge && fresh) badge.replaceWith(fresh);
+            else if (badge) badge.remove();
+          }
           item.setAttribute('aria-current', 'true');
           item.classList.remove('has-unread');
           var dot = item.querySelector('.unread-dot');
           if (dot) dot.remove();
-          history.replaceState(history.state, '', item.href);
+          filterLetters();
+          history.replaceState(history.state, '', location.pathname + '#letter-' + item.dataset.letter);
           letterStatus.textContent = '';
-          if (event.detail === 0) {
+          if (event.isTrusted && event.detail === 0) {
             var conversationHeader = pane.querySelector('.lt-head');
             if (conversationHeader) conversationHeader.focus({ preventScroll: true });
           }
@@ -707,6 +727,14 @@
         }
       });
     });
+    function openInitialLetter() {
+      filterLetters();
+      if (!desktopMail.matches || pane.querySelector('#letterDetail') || letterRequest) return;
+      const initial = items.find(item => '#letter-' + item.dataset.letter === location.hash) || items[0];
+      if (initial) initial.click();
+    }
+    desktopMail.addEventListener('change', openInitialLetter);
+    openInitialLetter();
   }
 
   /* ---------- 信件回复：保留失败输入，由用户决定是否重试 ---------- */

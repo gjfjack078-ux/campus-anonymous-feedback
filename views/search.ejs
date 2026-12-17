@@ -7,7 +7,7 @@
   <%- include('partials/page-hero', { title: '搜索帖子', note: '输入关键词，配合下方筛选，快速找到想看的帖子。', heroIcon: 'search' }) %>
 
   <form class="search-inline reveal" method="GET" action="/student/search">
-    <span class="si-icon"><%- icon('search', 17) %></span>
+    <button type="submit" class="si-icon" aria-label="搜索" style="padding: 8px; margin: 0 -4px; border: 0; background: transparent; cursor: pointer"><%- icon('search', 17) %></button>
     <input type="search" name="q" value="<%= q %>" placeholder="搜索标题、正文或话题" aria-label="搜索关键词">
     <select name="zone" aria-label="区域筛选">
       <option value="">全部区域</option>
@@ -16,7 +16,6 @@
     </select>
     <input type="hidden" name="sort" value="<%= sort %>">
     <% ['time','image','identity','type','solved'].forEach(function(key) { %><input type="hidden" name="<%= key %>" value="<%= filters[key] || '' %>"><% }) %>
-    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>
 
   <!-- 最近搜索（localStorage 记录最近 5 个词） -->

@@ -37,14 +37,13 @@
       <% if (canReply) { %>
         <% if (error) { %><div class="alert alert-error" role="alert" tabindex="-1" data-form-error><%= error %></div><% } %>
         <form method="POST" action="/student/letters/<%= letter.id %>/reply" enctype="multipart/form-data" data-ajax-form>
-          <label for="letterReply">回复老师</label>
-          <textarea id="letterReply" name="content" maxlength="1000" data-max="1000" rows="2" required data-ctrl-enter placeholder="输入回复"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
+          <textarea id="letterReply" aria-label="输入回复" name="content" maxlength="1000" data-max="1000" rows="1" required data-ctrl-enter placeholder="输入回复"><%= typeof replyContent !== 'undefined' ? replyContent : '' %></textarea>
           <div class="letter-composer-actions">
             <details class="letter-attachments">
               <summary aria-label="添加图片"><%- icon('image', 16) %> <span>添加图片</span></summary>
               <input id="letterReplyImages" type="file" name="images" aria-label="添加图片，最多 9 张" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
             </details>
-            <button type="submit" class="btn btn-primary" aria-label="发送回复"><%- icon('send', 16) %> <span>发送回复</span></button>
+            <button type="submit" class="btn btn-primary" aria-label="发送回复"><%- icon('send', 20) %></button>
           </div>
           <p class="reply-status" role="status" data-reply-status></p>
         </form>

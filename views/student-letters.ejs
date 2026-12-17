@@ -9,16 +9,16 @@
     <div class="mail-title"><h1>信件</h1><small><%= letters.length %> 封</small>
       <a href="/student/letters/new"><%- icon('pencil',17) %> 写信</a>
     </div>
-    <div class="mail-tabs" role="group" aria-label="筛选信件">
-      <% [['all','全部'],['open','进行中'],['closed','已结束'],['unread','未读']].forEach(([key,label]) => { %>
-        <label><input type="radio" name="mailFilter" value="<%= key %>" <%= key === 'all' ? 'checked' : '' %>><%= label %></label>
-      <% }) %>
-    </div>
   </header>
   <div class="letters-layout">
     <!-- 左栏：信件列表 -->
     <aside class="letter-list reveal">
       <div class="mailbox-list-head"><h2>我的信件</h2><span><%= letters.length %> 封</span></div>
+    <div class="mail-tabs" role="group" aria-label="筛选信件">
+      <% [['all','全部'],['open','进行中'],['closed','已结束'],['unread','未读']].forEach(([key,label]) => { %>
+        <label><input type="radio" name="mailFilter" value="<%= key %>" <%= key === 'all' ? 'checked' : '' %>><%= label %></label>
+      <% }) %>
+    </div>
       <div class="mailbox-list-scroll">
       <% if (letters.length === 0) { %>
         <div class="empty-state">
@@ -52,7 +52,7 @@
 
     <!-- 右栏：对话区（桌面点击左侧条目直接载入；移动端点击进入详情页） -->
     <div class="letter-panel">
-      <div class="mailbox-panel-head"><h2><%- icon('envelope', 18) %> 信件对话</h2><span>选择信件后查看详情与回复</span></div>
+      <div class="mailbox-panel-head"><h2><%- icon('envelope', 18) %> 信件对话</h2><span>仅写信人与收信人可查看</span></div>
       <p class="letter-pane-status" id="letterPaneStatus" role="status"></p>
       <section class="letter-pane" id="letterPane" aria-label="信件对话" tabindex="0">
       <div class="pane-placeholder">

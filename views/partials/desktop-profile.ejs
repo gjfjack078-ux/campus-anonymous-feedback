@@ -1,0 +1,41 @@
+<div hidden class="desk-profile">
+  <section class="card profile-overview">
+    <div class="echo-hero">
+      <div class="echo-hero-copy">
+        <%- avatarHTML(user.nickname || user.realName, 94, user.personalAvatar) %>
+        <div>
+          <h1><%= user.nickname || user.realName %></h1>
+          <p><%= user.realName %> · 学号 <%= user.studentNo || '' %></p>
+          <a href="#avatarSettings"><%- icon('image',16) %> 更换头像</a>
+        </div>
+      </div>
+      <div class="echo-hero-art" aria-hidden="true"><span class="echo-hero-plane"><%- icon('user',70) %></span></div>
+    </div>
+    <div class="profile-numbers">
+      <% for (const [key,label,symbol,url] of [['posts','我的帖子','document','me/posts'],['comments','我的评论','message','me/comments'],['favorites','我的收藏','bookmark','favorites']]) { %>
+        <a href="/student/<%= url %>"><span class="profile-symbol <%= symbol %>"><%- icon(symbol,24) %></span><span><strong><%= counts[key] %></strong><%= label %></span></a>
+      <% } %>
+    </div>
+  </section>
+  <section class="card profile-posts">
+    <h2><%- icon('document',22) %>最近发布<a href="/student/me/posts">全部帖子 <%- icon('chevron-right',15) %></a></h2>
+    <% for (const p of recentPosts) { %>
+      <a class="profile-entry" href="<%= postDetailHref(p.id, '/student/me') %>">
+        <div><b><%= p.title || p.excerpt || '图片帖子' %></b><small class="<%= p.zone %>"><%= p.zone === 'study' ? '学习区' : '生活区' %></small><time datetime="<%= p.created_at.replace(' ','T') %>"><%= p.created_at.slice(5,16) %></time></div>
+        <% if (p.title && p.excerpt) { %><p><%= p.excerpt %></p><% } %>
+        <footer><% for (const [symbol,label,num] of [['heart','点赞',p.likes],['message','评论',p.replies],['bookmark','收藏',p.saves]]) { %><span><%- icon(symbol,15) %><span class="sr-only"><%= label %></span><%= num %></span><% } %></footer>
+      </a>
+    <% } %>
+    <% if (!recentPosts.length) { %><a class="profile-entry" href="/student/posts/new">写下第一篇帖子 <%- icon('plus',16) %></a><% } %>
+  </section>
+  <section class="card profile-account">
+    <h2><%- icon('settings',23) %>账户管理</h2>
+    <% for (const [symbol,label,url] of [['bell','消息通知','/student/notifications'],['moon','切换主题',''],['pencil','修改网名','/change-nickname'],['lock','修改密码','/change-password'],['logout','退出登录','/logout']]) { %>
+      <% if (url) { %><a href="<%= url %>"><% } else { %><button type="button" data-theme-toggle><% } %>
+        <span class="profile-symbol <%= symbol %>"><%- icon(symbol,18) %></span><%= label %>
+        <% if (symbol === 'bell' && counts.notifications) { %><small><%= counts.notifications %> 条未读</small><% } %>
+        <%- icon('chevron-right',16) %>
+      <% if (url) { %></a><% } else { %></button><% } %>
+    <% } %>
+  </section>
+</div>

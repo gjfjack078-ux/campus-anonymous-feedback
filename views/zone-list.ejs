@@ -19,9 +19,8 @@
 
   <!-- 与首页一致：只提交关键词；聚焦输入框即跳转搜索页（见 main.js）；筛选统一收进搜索页 -->
   <form class="search-inline reveal" method="GET" action="/student/search">
-    <span class="si-icon"><%- icon('search', 17) %></span>
+    <button type="submit" class="si-icon" aria-label="搜索" style="padding: 8px; margin: 0 -4px; border: 0; background: transparent; cursor: pointer"><%- icon('search', 17) %></button>
     <input type="search" name="q" placeholder="搜索标题、正文或话题" aria-label="搜索关键词" autocomplete="off">
-    <button type="submit" class="si-btn" aria-label="搜索"><%- icon('search', 17) %></button>
   </form>
   </div>
 
