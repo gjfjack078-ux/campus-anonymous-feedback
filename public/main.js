@@ -537,6 +537,11 @@
       cell.className = 'preview-cell';
       var img = document.createElement('img');
       img.src = url;
+      if (input.id === 'postImages') {
+        img.tabIndex = 0;
+        img.setAttribute('data-lightbox', '');
+        img.setAttribute('aria-haspopup', 'dialog');
+      }
       img.alt = '第 ' + (i + 1) + ' 张预览';
       var del = document.createElement('button');
       del.type = 'button';

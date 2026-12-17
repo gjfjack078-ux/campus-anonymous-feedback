@@ -22,6 +22,11 @@
       JSON.parse(images.value || '[]').forEach(function (path) {
         var cell = node('div', 'preview-cell');
         var img = node('img'); img.src = path; img.alt = '草稿图片';
+        if (form.id === 'composeForm') {
+          img.tabIndex = 0;
+          img.setAttribute('data-lightbox', '');
+          img.setAttribute('aria-haspopup', 'dialog');
+        }
         var remove = node('button', 'preview-del', '×'); remove.type = 'button'; remove.setAttribute('aria-label', '从草稿移除这张图片');
         remove.onclick = function () { if (busy) return; images.value = JSON.stringify(JSON.parse(images.value).filter(function (p) { return p !== path; })); pictureList(); changed(); };
         cell.append(img, remove); list.appendChild(cell);
