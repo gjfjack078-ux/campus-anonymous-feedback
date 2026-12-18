@@ -209,6 +209,10 @@
   widgets.forEach(function (c) { c.querySelectorAll('.widget-toolbar button').forEach(function (b) { b.disabled = true; }); });
   json('/student/sidebar-settings').then(function (data) {
     settings = data;
+    if (matchMedia('(min-width:768px)').matches) {
+      settings.collapsed.announcements = false;
+      settings.collapsed.topics = false;
+    }
     settings.order.forEach(function (key) { var card = widgets.find(function (c) { return c.dataset.widget === key; }); if (card) rail.appendChild(card); });
     controls.forEach(function (apply) { apply(); });
   }).catch(function (error) { console.warn('侧栏设置读取失败，沿用默认顺序：', error && error.message); status.textContent = '侧栏设置读取失败，修改后可重试保存。'; }).finally(function () {

@@ -18,7 +18,7 @@
       <a href="/student/topics">全部话题 <%- icon('chevron-down', 14) %></a>
     </div>
     <div class="echo-topic-list">
-      <% (railTopics.length ? railTopics : railStarterTopics).forEach(function(t) { %>
+      <% (railTopics.length ? railTopics : railStarterTopics.slice(0, 5)).forEach(function(t) { %>
         <a class="echo-topic" href="/student/tag/<%= encodeURIComponent(t.name) %>">
           <span>#<%= t.name %></span><% if (t.count) { %><small><%= t.count %> 帖</small><% } %>
         </a>

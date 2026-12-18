@@ -439,11 +439,11 @@ app.use((req,res,next) => {
   next();
 });
 function loadStudentRail(res) {
-  res.locals.railTopics = hotTopics(30, 8);
+  res.locals.railTopics = hotTopics(30, 5);
   const railStudy = zoneTopics('study');
   const railLife = zoneTopics('life');
   res.locals.railStarterTopics = [...new Set([...railStudy.slice(0, 4), ...railLife.slice(0, 4)])].map(name => ({ name }));
-  res.locals.railAnnouncements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+  res.locals.railAnnouncements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY id DESC LIMIT 3').all();
 }
 
 app.use((req, res, next) => {
@@ -810,13 +810,13 @@ app.get('/student', requireStudent, requirePasswordChanged, (req, res) => {
   if (res.locals.channelOnly) return renderChannel(res,'home','平台首页',{feedPosts});
   const navigation = studentNavigation(req.session.user.id);
   // 近 30 天没有带标签的帖子时，首页列出预设话题供浏览。
-  const homeTopics = hotTopics(30, 8);
+  const homeTopics = hotTopics(30, 5);
   const studyTopics = zoneTopics('study');
   const lifeTopics = zoneTopics('life');
   const starterTopics = [...new Set([...studyTopics.slice(0, 4), ...lifeTopics.slice(0, 4)])]
     .map(name => ({ name }));
-  // 站内公告：置顶优先，最多展示 3 条（独立表，不参与帖子列表排序）
-  const announcements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 3').all();
+  // 首页和统一侧栏均展示最新 3 条公告。
+  const announcements = db.prepare('SELECT id, title, content, pinned, created_at FROM announcements ORDER BY id DESC LIMIT 3').all();
   const followedTopics = followStats(req.session.user.id);
   // 信息流（IG 风格卡片）：最近 10 条帖子，含类型/标签/图片/互动数/我的点赞收藏状态。
   // 仅取展示字段，绝不取 user_id / 真实姓名 / 学号。
