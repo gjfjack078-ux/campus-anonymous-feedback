@@ -198,6 +198,7 @@
           target.replaceChildren(...fresh.childNodes);
         });
         refreshTimes();
+        if (action === 'comment' || action === 'comments') refreshPostStates();
         if (action === 'comment') {
           if (commentError) commentError.remove();
           var content = form.elements.namedItem('content');
@@ -417,7 +418,6 @@
 
   // 历史返回可能恢复旧页面快照。以数据库状态更新图标，保持滚动和已加载内容。
   function refreshPostStates() {
-    if (!matchMedia('(max-width: 767px)').matches) return;
     var buttons = Array.from(document.querySelectorAll('button[data-like],button[data-favorite]'));
     var snapshots = buttons.map(function (button) {
       return { button: button, revision: button.__toggleRevision || 0 };
@@ -433,6 +433,10 @@
         .then(function (data) {
           if (!data.ok || !Array.isArray(data.posts)) return;
           var states = new Map(data.posts.map(function (post) { return [String(post.id),post]; }));
+          document.querySelectorAll('[data-comment-count]').forEach(function (counter) {
+            var post = states.get(counter.dataset.commentCount);
+            if (post) counter.textContent = post.comments;
+          });
           snapshots.forEach(function (snapshot) {
             var button = snapshot.button;
             if (!button.isConnected || button.disabled || (button.__toggleRevision || 0) !== snapshot.revision) return;
@@ -453,6 +457,7 @@
     var navigation = performance.getEntriesByType('navigation')[0];
     if (event.persisted || navigation?.type === 'back_forward') refreshPostStates();
   });
+  document.addEventListener('echo:channel', refreshPostStates);
 
   /* ---------- 帖子详情：点赞 / 收藏局部刷新（不刷新页面） ---------- */
   function bindToggleBtn(btn, kind) {

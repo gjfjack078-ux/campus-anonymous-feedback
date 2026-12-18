@@ -1417,7 +1417,8 @@ app.get('/api/student/post-states', requireStudent, requirePasswordChanged, (req
       EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id=p.id AND l.user_id=?) AS liked,
       EXISTS(SELECT 1 FROM post_favorites f WHERE f.post_id=p.id AND f.user_id=?) AS favorited,
       (SELECT COUNT(*) FROM post_likes l WHERE l.post_id=p.id) AS likes,
-      (SELECT COUNT(*) FROM post_favorites f WHERE f.post_id=p.id) AS favorites
+      (SELECT COUNT(*) FROM post_favorites f WHERE f.post_id=p.id) AS favorites,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id AND c.deleted_at IS NULL) AS comments
     FROM posts p WHERE p.deleted_at IS NULL AND p.id IN (${ids.map(() => '?').join(',')})
   `).all(uid, uid, ...ids);
   res.json({ ok: true, posts });

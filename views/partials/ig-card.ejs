@@ -65,7 +65,7 @@ if (!pt) pt = (String(p.content || '').split('\n')[0].trim().slice(0, 20)) || '�
       <span class="act-ic"><%- icon('heart', 19, p.liked_by_me ? 'is-fill' : '') %></span><i class="num"><%= p.like_count %></i>
     </button>
     <a class="ig-act" href="<%= postDetailHref(p.id, postSource, '#comments') %>" aria-label="评论">
-      <span class="act-ic"><%- icon('message', 19) %></span><i class="num"><%= p.comment_count %></i>
+      <span class="act-ic"><%- icon('message', 19) %></span><i class="num" data-comment-count="<%= p.id %>"><%= p.comment_count %></i>
     </a>
     <button type="button" class="ig-act<%= p.favorited_by_me ? ' active' : '' %>" data-favorite="<%= p.id %>" aria-pressed="<%= p.favorited_by_me ? 'true' : 'false' %>" aria-label="收藏">
       <span class="act-ic"><%- icon('bookmark', 19, p.favorited_by_me ? 'is-fill' : '') %></span><i class="num"><%= p.favorite_count %></i>
