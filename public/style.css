@@ -4545,7 +4545,7 @@ button.draft-link { width: 100%; background: transparent; text-align: start; ali
     margin-bottom: 10px;
   }
   .ig-right .home-desktop-ann .home-announcement summary { padding-block: 10px; }
-  .ig-right .widget-toggle .rail-symbol {
+  .ig-right .widget-toolbar .rail-symbol {
     display: inline-grid !important; place-items: center; flex: none;
     width: 28px; height: 28px; border-radius: 50%;
     color: var(--primary); background: color-mix(in srgb, currentColor 11%, transparent);
@@ -4557,4 +4557,23 @@ button.draft-link { width: 100%; background: transparent; text-align: start; ali
     border: 0; background: transparent; padding: 0; border-radius: 0;
   }
   .ig-right .home-desktop-ann .widget-toolbar:has([aria-expanded="false"]) { margin-bottom: 0; }
+}
+
+@media (min-width:768px) {
+  .ig-right .widget-toolbar .rail-heading {
+    display:flex; flex:1; align-items:center; gap:7px; margin:0; padding:0 5px;
+    font:600 14px/1.5 var(--font-ui); min-height:42px;
+  }
+  .ig-right [data-widget="following"] .widget-toggle { padding:0 5px; min-height:42px; }
+  .ig-right [data-widget="following"] .widget-toggle::before,
+  .ig-right .rail-heading::before {
+    content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--primary);
+  }
+  .ig-right > [data-widget]:has(> .widget-body[hidden]) > .widget-toolbar { margin-bottom:0; }
+  .ig-right .echo-topic-list { display:grid; grid-template-columns:minmax(0,1fr); counter-reset:rank; }
+  .ig-right .echo-topic { counter-increment:rank; gap:9px; }
+  .ig-right .echo-topic::before { content:counter(rank); color:var(--text-muted); font-weight:700; min-width:1em; text-align:center; }
+  .ig-right .echo-topic:nth-child(-n+3)::before { color:var(--primary); }
+  .ig-right .echo-topic span { overflow-wrap:anywhere; }
+  .ig-right .echo-topic small { margin-left:auto; white-space:nowrap; }
 }

@@ -160,7 +160,20 @@
     var up = node('button', 'widget-move', '↑'), down = node('button', 'widget-move', '↓'); up.type = down.type = 'button'; up.setAttribute('aria-label', '上移卡片'); down.setAttribute('aria-label', '下移卡片');
     var popup = key === 'drafts' || key === 'notes';
     var wide = matchMedia('(min-width:768px)');
+    var fixed = key === 'announcements' || key === 'topics';
+    var following = key === 'following';
     function apply() {
+      if (fixed) {
+        heading.hidden = !wide.matches;
+        collapse.hidden = wide.matches;
+        if (wide.matches) { body.hidden = false; return; }
+      }
+      if (following && wide.matches) {
+        body.hidden = true;
+        collapse.removeAttribute('aria-expanded');
+        collapse.removeAttribute('aria-controls');
+        return;
+      }
       if (popup && wide.matches) {
         body.hidden = true;
         collapse.removeAttribute('aria-expanded');
@@ -171,8 +184,12 @@
       collapse.removeAttribute('aria-haspopup');
       collapse.setAttribute('aria-controls', body.id);
       var closed = !!settings.collapsed[key]; body.hidden = closed; collapse.setAttribute('aria-expanded', String(!closed)); }
-    if (popup) wide.addEventListener('change', apply);
+    if (popup || fixed || following) wide.addEventListener('change', apply);
     collapse.onclick = function () {
+      if (following && wide.matches) {
+        location.assign('/student/topics?group=followed');
+        return;
+      }
       if (popup && wide.matches) {
         body.querySelector(key === 'drafts' ? '[data-browse-drafts]' : '[data-browse]').click();
         return;
@@ -188,6 +205,11 @@
     card.ondrop = function (event) { event.preventDefault(); var other = widgets.find(function (e) { return e.dataset.widget === event.dataTransfer.getData('text/plain'); }); if (other && other !== card) { rail.insertBefore(other, card); persistSettings(); } };
     var symbol = document.getElementById('rail-widget-' + key);
     if (symbol) collapse.prepend(symbol.content.cloneNode(true));
+    if (fixed) {
+      var heading = node('h2', 'rail-heading');
+      heading.append(...Array.from(collapse.childNodes, function (part) { return part.cloneNode(true); }));
+      bar.appendChild(heading);
+    }
     bar.append(collapse, grip, up, down); card.append(bar, body); controls.push(apply); apply();
   });
   var saving = false, queued = false;
@@ -209,10 +231,6 @@
   widgets.forEach(function (c) { c.querySelectorAll('.widget-toolbar button').forEach(function (b) { b.disabled = true; }); });
   json('/student/sidebar-settings').then(function (data) {
     settings = data;
-    if (matchMedia('(min-width:768px)').matches) {
-      settings.collapsed.announcements = false;
-      settings.collapsed.topics = false;
-    }
     settings.order.forEach(function (key) { var card = widgets.find(function (c) { return c.dataset.widget === key; }); if (card) rail.appendChild(card); });
     controls.forEach(function (apply) { apply(); });
   }).catch(function (error) { console.warn('侧栏设置读取失败，沿用默认顺序：', error && error.message); status.textContent = '侧栏设置读取失败，修改后可重试保存。'; }).finally(function () {
@@ -221,6 +239,10 @@
       if (!['#widget-following', '#widget-announcements'].includes(location.hash)) return;
       var target = document.getElementById(location.hash.slice(1));
       if (!target) return;
+      if (matchMedia('(min-width:768px)').matches) {
+        target.parentElement.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       target.hidden = false;
       var toggle = target.parentElement.querySelector('.widget-toggle');
       toggle.setAttribute('aria-expanded', 'true');
