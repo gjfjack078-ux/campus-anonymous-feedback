@@ -389,33 +389,42 @@
     const dialog = one('.phone-reply-dialog');
     const field = one('#commentContent');
     const section = field.closest('section');
-    const anchor = document.createComment('comment form');
-    section.before(anchor);
-    function placeReplyForm() { if (mobile.matches) dialog.append(section); else anchor.after(section); }
-    placeReplyForm();
+    const column = section.closest('.container');
+    dialog.append(section);
+    section.classList.remove('reveal');
+    function alignBar() {
+      if (mobile.matches) return;
+      const rect = column.getBoundingClientRect();
+      bar.style.setProperty('--column-left',rect.left+'px');
+      bar.style.setProperty('--column-width',rect.width+'px');
+    }
+    alignBar();
+    new ResizeObserver(alignBar).observe(column);
+    window.addEventListener('resize',alignBar);
+    bar.classList.add('reply-ready');
     function openReply() {
-      if (!mobile.matches) return;
-      placeReplyForm();
       dialog.showModal();
       field.focus();
     }
     one('[data-reply-open]').onclick = openReply;
     one('.comment-jump').onclick = e => {
-      if (!mobile.matches) return;
       e.preventDefault();
       openReply();
     };
     one('[data-reply-close]').onclick = () => dialog.close();
     dialog.addEventListener('close', () => {
-      if (!mobile.matches) anchor.after(section);
+
       one('[data-reply-open] span').textContent = field.value.trim() || '写下你的想法…';
     });
-    dialog.onclick = e => { if (e.target === dialog && e.clientY < dialog.getBoundingClientRect().top) dialog.close(); };
+    dialog.onclick = e => {
+      const rect = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientY < rect.top || e.clientY > rect.bottom || e.clientX < rect.left || e.clientX > rect.right)) dialog.close();
+    };
     new MutationObserver(() => {
       if (dialog.open && !field.value && !one('[data-form-error]',section)) dialog.close();
     }).observe(one('#comments'),{childList:true,subtree:true});
-    mobile.addEventListener('change', () => { if (dialog.open) dialog.close(); placeReplyForm(); });
-    if (mobile.matches && one('[data-form-error]',section)) queueMicrotask(openReply);
+    mobile.addEventListener('change', alignBar);
+    if (one('[data-form-error]',section)) queueMicrotask(openReply);
     for (const proxy of all('[data-proxy]',bar)) {
       const btn = one('.post-card [data-'+proxy.dataset.proxy+']');
       function sync() {

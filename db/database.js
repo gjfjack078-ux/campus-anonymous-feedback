@@ -28,6 +28,7 @@ function migrate(db) {
 
   // 执行建表语句（IF NOT EXISTS，可重复执行）
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  const addExamTopic = !db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='post_files'").get();
   db.exec(schema);
   if (!db.prepare('PRAGMA table_info(student_notes)').all().some(column => column.name === 'pinned')) {
     db.exec('ALTER TABLE student_notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
@@ -76,6 +77,7 @@ function migrate(db) {
     console.log('[初始化] 已写入默认分区话题（学习 7 个 / 生活 8 个，管理员可在后台调整）');
   }
   initDefaultTopics();
+  if (addExamTopic) db.prepare("INSERT OR IGNORE INTO zone_topics(zone,name,sort_order) VALUES('study','往年真题',99)").run();
 }
 
 function close() {

@@ -1118,6 +1118,8 @@ app.post('/student/topics/:name/unfollow', requireStudent, requirePasswordChange
 });
 
 // 发布帖子页
+const documents = require('./lib/post-files');
+documents.register(app, db, [requireStudent, requirePasswordChanged]);
 require('./lib/student-personalization')(app, db, [requireStudent, requirePasswordChanged], imageUpload, cleanupUploadedFiles, parseTags);
 app.post('/student/avatar', requireStudent, requirePasswordChanged, (req, res) => {
   const personal = str(req.body.personal_avatar), anonymous = str(req.body.anonymous_avatar);
@@ -1152,6 +1154,7 @@ async function publishStudentPost(req, res) {
   const content = str(req.body.content);
   const is_anonymous = str(req.body.is_anonymous) === '1' ? 1 : 0;
   const draft = req.body.draft_id ? db.prepare('SELECT * FROM post_drafts WHERE id=? AND user_id=? AND published_post_id IS NULL').get(Number(req.body.draft_id) || 0, req.session.user.id) : null;
+  const files = documents.selection(db, req, draft);
   let retainedImages = [];
   // 校验失败时回显用户已输入的内容，避免重填
   const values = { title, content, tags: str(req.body.tags), post_type: str(req.body.post_type), help_solved: str(req.body.help_solved), is_anonymous: !!is_anonymous };
@@ -1161,13 +1164,14 @@ async function publishStudentPost(req, res) {
     loadStudentRail(res);
     res.render('create-post', {
       user: req.session.user, title: '发布帖子', zone: z,
-      error: msg + (hadImages ? '。请重新选择附件。' : ''), values, draft: draft ? { ...draft, version: Number(req.body.draft_version) || draft.version, images: JSON.stringify(retainedImages) } : null,
+      selectedFiles: files || [], error: msg + (hadImages ? '。请重新选择附件。' : ''), values, draft: draft ? { ...draft, version: Number(req.body.draft_version) || draft.version, images: JSON.stringify(retainedImages) } : null,
       zoneTopics: { study: zoneTopics('study'), life: zoneTopics('life') },
       fromHome, backHref: fromHome ? '/student' : '/student/zone/' + z
     });
   };
 
   if (req.body.draft_id && (!draft || Number(req.body.draft_version) !== draft.version)) return renderError('草稿已更新或发布，请先打开最新草稿再发布', zone);
+  if (!files) return renderError('附件已失效，请重新添加', zone);
   try { retainedImages = JSON.parse(req.body.draft_images || '[]'); } catch { return renderError('附件信息不正确', zone); }
   if (!Array.isArray(retainedImages) || retainedImages.some(p => !draft || !JSON.parse(draft.images).includes(p))) return renderError('附件不属于当前草稿', zone);
   if (retainedImages.length + (req.files || []).length > 9) return renderError('最多添加 9 张图片', zone);
@@ -1228,6 +1232,7 @@ async function publishStudentPost(req, res) {
     retainedImages.forEach(p => ins.run(result.lastInsertRowid, p));
     (req.files || []).forEach(f => ins.run(result.lastInsertRowid, '/uploads/' + f.filename));
   }
+  documents.attach(db, files, draft?.id || null, result.lastInsertRowid);
   if (draft) db.prepare('UPDATE post_drafts SET published_post_id=? WHERE id=? AND user_id=?').run(result.lastInsertRowid, draft.id, req.session.user.id);
   db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); cleanupUploadedFiles(req); throw error; }

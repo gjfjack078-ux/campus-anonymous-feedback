@@ -1,0 +1,12 @@
+<% const docs = postFiles(post.id); if (docs.length) { %>
+<section class="post-docs" aria-label="帖子附件">
+  <% for (const file of docs) { %>
+    <div class="doc-row">
+      <strong><%= file.name %></strong>
+      <small><%= Math.ceil(file.size/1024) %> KB</small>
+      <% if (/\.pdf$/i.test(file.name)) { %><a href="/post-files/<%= file.id %>?preview=1" target="_blank" rel="noopener">预览</a><% } %>
+      <a href="/post-files/<%= file.id %>">下载</a>
+    </div>
+  <% } %>
+</section>
+<% } %>

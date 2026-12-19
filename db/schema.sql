@@ -303,3 +303,22 @@ CREATE TABLE IF NOT EXISTS student_notes (
   updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_student_notes_owner ON student_notes(user_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS post_files (
+  id TEXT PRIMARY KEY,
+  owner INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  draft_id INTEGER REFERENCES post_drafts(id) ON DELETE CASCADE,
+  post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+  note_id INTEGER REFERENCES student_notes(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  body BLOB NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_files_post ON post_files(post_id);
+CREATE INDEX IF NOT EXISTS idx_files_draft ON post_files(draft_id);
+CREATE INDEX IF NOT EXISTS idx_files_note ON post_files(note_id);
+CREATE TRIGGER IF NOT EXISTS remove_post_files AFTER UPDATE OF deleted_at ON posts
+WHEN NEW.deleted_at IS NOT NULL BEGIN
+  DELETE FROM post_files WHERE post_id=NEW.id;
+END;

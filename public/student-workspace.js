@@ -15,6 +15,56 @@
     var id = form.elements.draft_id, version = form.elements.draft_version, images = form.elements.draft_images;
     var dirty = false, busy = false, publishing = false, timer, revision = 0;
     var draftKey = node('input'); draftKey.type = 'hidden'; draftKey.name = 'draft_key'; draftKey.value = crypto.randomUUID(); form.appendChild(draftKey);
+    const picker = form.querySelector('#postFiles');
+    let uploading = false;
+    if (picker) {
+      const list = form.querySelector('#docList'), message = form.querySelector('#docStatus');
+      const choose = form.querySelector('#chooseFiles');
+      let docs = JSON.parse(list.dataset.files);
+      function drawFiles() {
+        form.elements.document_ids.value = JSON.stringify(docs.map(doc => doc.id));
+        list.replaceChildren();
+        for (const doc of docs) {
+          const row = node('div','doc-row');
+          const link = node('a','',doc.name);
+          link.href = '/post-files/' + doc.id;
+          const remove = node('button','','移除');
+          remove.type = 'button';
+          remove.onclick = () => {
+            docs = docs.filter(item => item.id !== doc.id);
+            drawFiles();
+            changed();
+          };
+          row.append(link,node('small','',Math.ceil(doc.size/1024)+' KB'),remove);
+          list.append(row);
+        }
+      }
+      drawFiles();
+      choose.onclick = () => picker.click();
+      picker.onchange = async () => {
+        const files = Array.from(picker.files);
+        picker.value = '';
+        uploading = choose.disabled = true;
+        const errors = [];
+        try {
+          for (const [i,doc] of files.entries()) {
+            message.textContent = '正在上传 ' + (i+1) + '/' + files.length + ' · ' + doc.name;
+            try {
+              if (doc.size > 10*1024*1024) throw Error('超过 10 MB');
+              const body = new FormData();
+              body.append('file',doc);
+              docs.push(await json('/student/post-files',{method:'POST',body}));
+              drawFiles();
+              changed();
+            } catch (err) { errors.push(doc.name + '：' + err.message); }
+          }
+        } finally {
+          uploading = choose.disabled = false;
+          message.textContent = errors.join('；');
+          if (dirty) changed();
+        }
+      };
+    }
     function pictureList() {
       var list = form.querySelector('[data-saved-draft-images]');
       if (!list) return;
@@ -41,8 +91,9 @@
     async function persist(manual) {
       clearTimeout(timer);
       if (busy || publishing) return;
+      if (uploading) { status.textContent = '文件上传完成后自动保存。'; return; }
       if (file && file.__uploadPending) { status.textContent = '图片正在准备，稍后自动保存。'; timer = setTimeout(function () { persist(false); }, 1500); return; }
-      if (!form.elements.title.value.trim() && !form.elements.content.value.trim() && !(file && file.files.length) && !JSON.parse(images.value).length) { status.textContent = '先写一点内容或添加图片吧。'; dirty = false; return; }
+      if (!id.value && !JSON.parse(form.elements.document_ids?.value || '[]').length && !form.elements.title.value.trim() && !form.elements.content.value.trim() && !(file && file.files.length) && !JSON.parse(images.value).length) { status.textContent = '先写一点内容或添加图片吧。'; dirty = false; return; }
       if (!dirty && id.value) { if (manual) status.textContent = '草稿已保存。'; return; }
       var snapshot = new FormData(form), mark = revision;
       busy = true; save.disabled = true; if (file) file.disabled = true;
@@ -65,6 +116,7 @@
     save.onclick = function () { persist(true); };
     form.addEventListener('submit', function (event) {
       if (form.id !== 'composeForm') { event.preventDefault(); event.stopImmediatePropagation(); persist(true); return; }
+      if (uploading) { event.preventDefault(); event.stopImmediatePropagation(); status.textContent = '请等待文件上传完成再发布。'; return; }
       if (busy) { event.preventDefault(); event.stopImmediatePropagation(); status.textContent = '草稿正在保存，请保存完成后再发布。'; return; }
       clearTimeout(timer); publishing = true;
       setTimeout(function () { if (event.defaultPrevented) { publishing = false; if (dirty) timer = setTimeout(function () { persist(false); }, 1800); } }, 0);

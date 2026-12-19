@@ -4577,3 +4577,48 @@ button.draft-link { width: 100%; background: transparent; text-align: start; ali
   .ig-right .echo-topic span { overflow-wrap:anywhere; }
   .ig-right .echo-topic small { margin-left:auto; white-space:nowrap; }
 }
+
+.post-docs { margin:12px 0; min-width:0; font-size:14px; overflow-wrap:anywhere; }
+.post-docs small { color:var(--text-muted); }
+.post-docs .doc-row { display:flex; align-items:center; gap:10px; padding:12px; margin-top:8px; border:1px solid var(--border); border-radius:12px; background:var(--soft-bg); }
+.doc-row > :first-child { flex:1; min-width:0; }
+.doc-row > :not(:first-child) { white-space:nowrap; }
+.doc-row button { background:none; color:var(--danger); border:0; cursor:pointer; }
+#docStatus { color:var(--danger); }
+.note-file { display:block; overflow-wrap:anywhere; }
+
+@media (min-width:768px) {
+  #my-followed-topics [data-followed-total] { display:none !important; }
+  .thread-page .container:has(#comments) { padding-bottom:102px; }
+  .thread-page #comments { scroll-margin-bottom:100px; }
+  .thread-page .phone-reply-bar.reply-ready {
+    display:flex !important; align-items:center; gap:10px;
+    position:fixed; z-index:50; bottom:18px; left:var(--column-left); width:var(--column-width);
+    padding:10px 14px; border-radius:22px; border:1px solid var(--border);
+    background:var(--surface); box-shadow:0 6px 30px #082d3626; backdrop-filter:blur(22px);
+  }
+  .thread-page .phone-reply-bar button,.thread-page [data-reply-close] {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:0 12px; height:44px; border:none; border-radius:24px;
+    color:var(--text); background:transparent; font:inherit; cursor:pointer;
+  }
+  .thread-page .phone-reply-bar [data-reply-open] {
+    flex:1; min-width:0; justify-content:start; background:var(--soft-bg); color:var(--text-muted); padding:0 18px;
+  }
+  .thread-page [data-reply-open] span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .thread-page .phone-reply-bar button:hover,.thread-page [data-reply-close]:hover { background:var(--soft-bg); color:var(--primary); }
+  .thread-page .phone-reply-bar [aria-pressed=true] { color:var(--primary); }
+  .thread-page .phone-reply-bar [aria-pressed=true] svg { fill:currentColor; }
+  .thread-page .phone-reply-dialog {
+    position:fixed; inset:0; margin:auto; padding:24px; width:min(560px,90vw); max-height:85dvh;
+    border-radius:22px; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    box-shadow:0 20px 65px #071e3240;
+  }
+  .thread-page .phone-reply-dialog::backdrop { background:#07252c70; backdrop-filter:blur(4px); }
+  .thread-page [data-reply-close] { position:absolute; right:16px; top:14px; z-index:2; font-size:14px; }
+  .thread-page .phone-reply-dialog .comment-composer { padding:0; margin:0; background:none; box-shadow:none; border:none; }
+  .thread-page .comment-composer h2 { font-size:20px; margin:0 0 15px; }
+  .thread-page #commentContent { min-height:112px; }
+  .thread-page .comment-composer button[type=submit] { width:100%; margin-top:12px; }
+  html:has(.phone-reply-dialog[open]) { overflow:hidden; }
+}

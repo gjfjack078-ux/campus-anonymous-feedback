@@ -28,6 +28,15 @@
           <input type="file" id="postImages" name="images" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-preview>
         </div>
       </div>
+      <% const initialFiles = typeof selectedFiles !== 'undefined' ? selectedFiles : savedDraft ? draftFiles(savedDraft.id) : []; %>
+      <div class="post-docs">
+        <input type="hidden" name="document_ids" value="<%= JSON.stringify(initialFiles.map(f=>f.id)) %>">
+        <input hidden id="postFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+        <button type="button" class="btn btn-ghost btn-sm" id="chooseFiles"><%- icon('document',17) %> 添加文件</button>
+        <small>PDF、Word、Excel、PPT · 每个最大 10 MB</small>
+        <div id="docList" data-files="<%= JSON.stringify(initialFiles) %>"></div>
+        <div role="status" id="docStatus"></div>
+      </div>
       <label for="postTitle">标题（可选）</label>
       <div class="post-title-box">
       <input type="text" id="postTitle" name="title" maxlength="40" value="<%= values.title %>" placeholder="请输入标题（不超过 40 字）">

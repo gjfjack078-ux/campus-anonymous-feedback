@@ -35,6 +35,14 @@
     reader.querySelector('h2').textContent = note.title || '随手记';
     reader.querySelector('[data-meta]').textContent = [note.category, note.updated_at].filter(Boolean).join(' · ');
     reader.querySelector('[data-content]').textContent = note.content;
+    reader.querySelectorAll('.note-file').forEach(a => a.remove());
+    for (const file of note.files || []) {
+      const link = document.createElement('a');
+      link.className = 'note-file';
+      link.textContent = '下载 · ' + file.name;
+      link.href = '/post-files/' + file.id;
+      reader.querySelector('[data-images]').before(link);
+    }
     reader.querySelector('[data-images]').replaceChildren(...note.images.map((path, index) => {
       const view = button('', () => {
         photo.querySelector('img').src = path;
